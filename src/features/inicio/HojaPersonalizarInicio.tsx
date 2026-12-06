@@ -15,7 +15,7 @@
 // Ganchos de React: estado, efectos y valores que se guardan entre dibujos.
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 // Componentes básicos de React Native, animaciones y gestos con el dedo.
-import { Animated, Easing, PanResponder, Platform, Pressable, Text, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -51,6 +51,8 @@ const ES_WEB = Platform.OS === 'web';
 const SEPARACION = espacio.s;
 // Duración de los movimientos de las filas (milisegundos).
 const DURACION = 180;
+// Duración de levantar el bloque al cogerlo (milisegundos).
+const DURACION_LEVANTAR = 140;
 
 // Componente de la hoja.
 export function HojaPersonalizarInicio() {
@@ -103,6 +105,8 @@ function ListaBloques({ diseno, onCambiar }: { diseno: DisenoInicio; onCambiar: 
   const [medidas] = useState(() => new Map<IdBloqueInicio, { y: number; alto: number }>());
   // Bloque que se está arrastrando (o null): sirve para levantarlo y dibujarlo encima.
   const [arrastrado, setArrastrado] = useState<IdBloqueInicio | null>(null);
+  // Cuánto está levantado el bloque arrastrado (0 = en la lista, 1 = levantado): se anima al cogerlo y al soltarlo.
+  const [elevacion] = useState(() => new Animated.Value(0));
   // Arrastre en curso (no hace falta redibujar cada vez que cambia).
   const arrastre = useRef<Arrastre | null>(null);
   // ¿Hay que devolver las filas a su sitio en cuanto se dibuje el orden nuevo?
@@ -128,9 +132,16 @@ function ListaBloques({ diseno, onCambiar }: { diseno: DisenoInicio; onCambiar: 
     const altos = diseno.orden.map((otro) => medidas.get(otro)?.alto ?? 0);
     // Guardamos el arrastre.
     arrastre.current = { id, desde, destino: desde, arriba, altos };
-    // Levantamos el bloque.
+    // Levantamos el bloque (se marca como arrastrado y se eleva con suavidad).
     setArrastrado(id);
-  }, [diseno, medidas]);
+    // Sube su tarjeta.
+    Animated.timing(elevacion, {
+      toValue: 1, // Levantado.
+      duration: DURACION_LEVANTAR, // Muy rápido.
+      easing: Easing.out(Easing.cubic), // Frena al final.
+      useNativeDriver: false, // En la web no hay animación nativa.
+    }).start();
+  }, [diseno, medidas, elevacion]);
 
   // Al mover el dedo «dy» píxeles desde donde empezó.
   const mover = useCallback((id: IdBloqueInicio, dy: number) => {
@@ -172,13 +183,24 @@ function ListaBloques({ diseno, onCambiar }: { diseno: DisenoInicio; onCambiar: 
     if (!datos || datos.id !== id) return;
     // Ya no hay arrastre.
     arrastre.current = null;
-    // El bloque cae con suavidad en su hueco.
-    Animated.timing(valorDe(desplazamientos, id), {
-      toValue: desplazamientoFinal(datos.arriba, datos.altos, datos.desde, datos.destino), // Su hueco.
-      duration: DURACION, // Rápido.
-      easing: Easing.out(Easing.cubic), // Frena al final.
-      useNativeDriver: false, // En la web no hay animación nativa.
-    }).start(() => {
+    // El bloque cae con suavidad en su hueco y, a la vez, vuelve a posarse en la lista
+    // (así, al guardar el orden nuevo, ya está igual que las demás filas y no se nota ningún cambio).
+    Animated.parallel([
+      // Cae en su hueco.
+      Animated.timing(valorDe(desplazamientos, id), {
+        toValue: desplazamientoFinal(datos.arriba, datos.altos, datos.desde, datos.destino), // Su hueco.
+        duration: DURACION, // Rápido.
+        easing: Easing.out(Easing.cubic), // Frena al final.
+        useNativeDriver: false, // En la web no hay animación nativa.
+      }),
+      // Se posa.
+      Animated.timing(elevacion, {
+        toValue: 0, // En la lista.
+        duration: DURACION, // Igual que la caída.
+        easing: Easing.out(Easing.cubic), // Frena al final.
+        useNativeDriver: false, // En la web no hay animación nativa.
+      }),
+    ]).start(() => {
       // Si ha cambiado de puesto, guardamos el orden nuevo y quitamos los desplazamientos al dibujarlo.
       if (datos.destino !== datos.desde) {
         // Quitar los desplazamientos en cuanto se dibuje.
@@ -189,7 +211,7 @@ function ListaBloques({ diseno, onCambiar }: { diseno: DisenoInicio; onCambiar: 
       // Ya no está levantado.
       setArrastrado(null);
     });
-  }, [diseno, desplazamientos, onCambiar]);
+  }, [diseno, desplazamientos, elevacion, onCambiar]);
 
   // Dibujamos la lista.
   return (
@@ -202,6 +224,7 @@ function ListaBloques({ diseno, onCambiar }: { diseno: DisenoInicio; onCambiar: 
           primero={indice === 0} // ¿Es el primero?
           ultimo={indice === diseno.orden.length - 1} // ¿Es el último?
           levantado={arrastrado === id} // ¿Se está arrastrando?
+          elevacion={elevacion} // Cuánto está levantado (si es el arrastrado).
           desplazamiento={valorDe(desplazamientos, id)} // Desplazamiento animado.
           alMedir={(evento) => medidas.set(id, { y: evento.nativeEvent.layout.y, alto: evento.nativeEvent.layout.height })} // Guarda su posición.
           alEmpezar={empezar} // Empieza a arrastrar.
@@ -222,6 +245,7 @@ interface PropsFila {
   primero: boolean; // ¿Es el primero de la lista?
   ultimo: boolean; // ¿Es el último?
   levantado: boolean; // ¿Se está arrastrando?
+  elevacion: Animated.Value; // Cuánto está levantado el bloque arrastrado (0 a 1).
   desplazamiento: Animated.Value; // Desplazamiento vertical animado.
   alMedir: (evento: LayoutChangeEvent) => void; // Al medirse.
   alEmpezar: (id: IdBloqueInicio) => void; // Al poner el dedo en las tres rayas.
@@ -232,7 +256,7 @@ interface PropsFila {
 }
 
 // Una fila: icono, nombre y detalle, el ojo y las tres rayas para arrastrar.
-function FilaBloque({ id, visible, primero, ultimo, levantado, desplazamiento, alMedir, alEmpezar, alMover, alSoltar, alMoverUno, alCambiarVisible }: PropsFila) {
+function FilaBloque({ id, visible, primero, ultimo, levantado, elevacion, desplazamiento, alMedir, alEmpezar, alMover, alSoltar, alMoverUno, alCambiarVisible }: PropsFila) {
   // Colores y textos del modo actual.
   const { colores, texto } = useTema();
   // Estilos.
@@ -255,6 +279,9 @@ function FilaBloque({ id, visible, primero, ultimo, levantado, desplazamiento, a
     [id, alEmpezar, alMover, alSoltar],
   );
 
+  // Tamaño: crece un poco mientras está levantada (solo la arrastrada).
+  const escala = levantado ? elevacion.interpolate({ inputRange: [0, 1], outputRange: [1, 1.03] }) : 1;
+
   // Dibujamos la fila.
   return (
     <Animated.View
@@ -262,10 +289,12 @@ function FilaBloque({ id, visible, primero, ultimo, levantado, desplazamiento, a
       style={[
         estilos.fila, // Forma.
         !visible && estilos.apagada, // Más apagada si está oculta.
-        levantado && estilos.levantada, // Levantada mientras se arrastra.
-        { transform: [{ translateY: desplazamiento }, { scale: levantado ? 1.03 : 1 }] }, // Sigue al dedo o se aparta.
+        levantado && estilos.encima, // La arrastrada, por encima de las demás.
+        { transform: [{ translateY: desplazamiento }, { scale: escala }] }, // Sigue al dedo o se aparta.
       ]}
     >
+      {/* Tarjeta de debajo de la fila arrastrada: aparece al cogerla y se desvanece al soltarla. */}
+      {levantado ? <Animated.View pointerEvents="none" style={[estilos.tarjetaLevantada, { opacity: elevacion }]} /> : null}
       {/* Icono y textos. */}
       <GemaIcono icono={info.icono} color={visible ? colores.primario : colores.textoSecundario} tamano={34} />
       <View style={estilos.flexible}>
@@ -345,9 +374,11 @@ const useEstilos = crearEstilos((c) => ({
   lista: { gap: SEPARACION },
   // Fila de un bloque (con esquinas redondeadas para cuando se levanta).
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingVertical: espacio.xs, paddingLeft: espacio.xs, borderRadius: radio.m, borderWidth: 1, borderColor: 'transparent' },
-  // Fila levantada: tarjeta opaca con sombra alta (no deja ver las filas de debajo y, sin desenfoque, se mueve
-  // sin esfuerzo en móviles antiguos), por encima de las demás.
-  levantada: { ...superficieCristal(c, 3), backgroundColor: c.tarjeta, zIndex: 10 },
+  // Fila arrastrada: por encima de las demás.
+  encima: { zIndex: 10 },
+  // Tarjeta de la fila levantada: opaca con sombra alta (no deja ver las filas de debajo y, sin desenfoque,
+  // se mueve sin esfuerzo en móviles antiguos). Cubre toda la fila, canto incluido.
+  tarjetaLevantada: { ...superficieCristal(c, 3), ...StyleSheet.absoluteFill, top: -1, left: -1, right: -1, bottom: -1, borderRadius: radio.m, backgroundColor: c.tarjeta },
   // Fila de un bloque oculto: más apagada.
   apagada: { opacity: 0.55 },
   // Ocupa el espacio sobrante.
