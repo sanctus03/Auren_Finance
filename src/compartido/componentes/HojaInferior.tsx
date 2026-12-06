@@ -8,13 +8,16 @@
 //     de fecha y de periodo.
 //   - Solo el título y una "X" para cerrar (si no hay onAceptar): para menús,
 //     como el de "¿Qué quieres apuntar?".
-// Al abrirse, el fondo se funde y la hoja sube con una curva suave (sin
-// animación si está activado "Reducir movimiento"). Deja libre la barra de
-// inicio del iPhone (la rayita de abajo).
+// Al abrirse, el fondo se funde y la hoja sube con una curva suave; al
+// cerrarse, baja y el fondo se aclara (sin animación si está activado
+// "Reducir movimiento"). Deja libre la barra de inicio del iPhone (la rayita
+// de abajo).
 // =============================================================================
 
 // ReactNode es el tipo de "cualquier cosa que se puede dibujar".
 import type { ReactNode } from 'react';
+// Ganchos de React: estado y efectos.
+import { useEffect, useState } from 'react';
 // Componentes básicos de React Native.
 import { Modal, Platform, Pressable, StyleSheet, Text, View, type ViewStyle } from 'react-native';
 // Márgenes que el móvil reserva abajo (la barra de inicio del iPhone).
@@ -40,15 +43,56 @@ interface Props {
   children: ReactNode; // Contenido de la hoja.
 }
 
+// Lo que tarda la hoja en bajar al cerrarse en la web (milisegundos).
+const DURACION_CIERRE = 240;
+// Margen antes de quitarla: la animación empieza en el siguiente fotograma, así que se le deja terminar
+// del todo (ya fuera de la pantalla) antes de quitar la ventana; si no, se vería un salto al final.
+const MARGEN_CIERRE = 90;
+
+// Lo que muestra la hoja (se guarda para que no cambie mientras baja al cerrarse).
+interface Mostrado {
+  titulo: string; // Título.
+  onAceptar?: () => void; // Botón "Hecho" (si hay).
+  children: ReactNode; // Contenido.
+}
+
 // Componente HojaInferior.
 export function HojaInferior({ visible, titulo, onCerrar, onAceptar, children }: Props) {
+  // ¿Sin animaciones?
+  const reducido = useMovimientoReducido();
+  // En la web la hoja baja animada al cerrarse (en el móvil ya lo hace el propio Modal).
+  const animarCierre = Platform.OS === 'web' && !reducido;
+  // ¿Sigue en pantalla? (también mientras baja, aunque ya no sea "visible").
+  const [enPantalla, setEnPantalla] = useState(visible);
+  // Lo último que se vio con la hoja abierta: mientras baja se sigue viendo igual
+  // (aunque la pantalla de debajo ya haya borrado lo que mostraba).
+  const [ultimo, setUltimo] = useState<Mostrado>({ titulo, onAceptar, children });
+  // Al abrirse, vuelve a estar en pantalla.
+  if (visible && !enPantalla) setEnPantalla(true);
+  // Mientras está abierta, guardamos lo que muestra.
+  if (visible && (ultimo.titulo !== titulo || ultimo.onAceptar !== onAceptar || ultimo.children !== children)) setUltimo({ titulo, onAceptar, children });
+  // Se está cerrando: ya no es visible, pero aún baja.
+  const cerrando = animarCierre && !visible && enPantalla;
+  // Al terminar de bajar, se quita.
+  useEffect(() => {
+    // Solo mientras se cierra.
+    if (!cerrando) return;
+    // Cuando acaba la animación...
+    const espera = setTimeout(() => setEnPantalla(false), DURACION_CIERRE + MARGEN_CIERRE);
+    // ...(o antes, si se vuelve a abrir, se cancela).
+    return () => clearTimeout(espera);
+  }, [cerrando]);
+  // ¿Se dibuja? Abierta o bajando.
+  const mostrar = visible || cerrando;
+  // Lo que se muestra: lo actual si está abierta; lo último que se vio si está bajando.
+  const actual: Mostrado = visible ? { titulo, onAceptar, children } : ultimo;
   // Ventana transparente (las animaciones las hacemos nosotros); el botón "atrás" de Android la cierra.
   return (
-    <Modal visible={visible} transparent animationType={Platform.OS === 'web' ? 'none' : 'slide'} onRequestClose={onCerrar}>
+    <Modal visible={mostrar} transparent animationType={Platform.OS === 'web' ? 'none' : 'slide'} onRequestClose={onCerrar}>
       {/* El contenido solo existe mientras se ve (así empieza siempre de nuevo). */}
-      {visible ? (
-        <ContenidoHoja titulo={titulo} onCerrar={onCerrar} onAceptar={onAceptar}>
-          {children}
+      {mostrar ? (
+        <ContenidoHoja titulo={actual.titulo} onCerrar={onCerrar} onAceptar={actual.onAceptar} cerrando={cerrando}>
+          {actual.children}
         </ContenidoHoja>
       ) : null}
     </Modal>
@@ -56,7 +100,7 @@ export function HojaInferior({ visible, titulo, onCerrar, onAceptar, children }:
 }
 
 // Contenido de la hoja: fondo oscuro y la hoja con su cabecera.
-function ContenidoHoja({ titulo, onCerrar, onAceptar, children }: Omit<Props, 'visible'>) {
+function ContenidoHoja({ titulo, onCerrar, onAceptar, cerrando, children }: Omit<Props, 'visible'> & { cerrando: boolean }) {
   // Colores del modo actual.
   const { colores } = useTema();
   // Estilos del modo actual.
@@ -67,12 +111,12 @@ function ContenidoHoja({ titulo, onCerrar, onAceptar, children }: Omit<Props, 'v
   const reducido = useMovimientoReducido();
   // En la web se animan con CSS (en el móvil, el Modal ya sube solo).
   const animar = Platform.OS === 'web' && !reducido;
-  // Dibujamos la hoja.
+  // Dibujamos la hoja (mientras baja al cerrarse no recibe toques).
   return (
-    <View style={estilos.pantalla}>
+    <View style={estilos.pantalla} pointerEvents={cerrando ? 'none' : 'auto'}>
       {/* Fondo oscurecido y desenfocado: al tocarlo se cierra sin cambiar nada. */}
       <Pressable
-        style={[estilos.fondo, desenfoque(colores, 6) as ViewStyle, animar && estilosWeb.fundido]} // Velo.
+        style={[estilos.fondo, desenfoque(colores, 6) as ViewStyle, animar && (cerrando ? estilosWeb.aclarado : estilosWeb.fundido)]} // Velo.
         onPress={onCerrar} // Cierra.
         accessibilityLabel={t('Cerrar sin cambiar')} // Texto leído.
       />
@@ -82,7 +126,7 @@ function ContenidoHoja({ titulo, onCerrar, onAceptar, children }: Omit<Props, 'v
           estilos.hoja, // Forma y cristal.
           desenfoque(colores, 30) as ViewStyle, // Desenfoque de lo de detrás.
           { paddingBottom: espacio.l + margenes.bottom, boxShadow: sombraCristal(colores, 3) } as ViewStyle, // Hueco abajo y sombra.
-          animar && estilosWeb.subida, // Sube desde abajo.
+          animar && (cerrando ? estilosWeb.bajada : estilosWeb.subida), // Sube desde abajo (o baja al cerrarse).
         ]}
         accessibilityViewIsModal // Los lectores de pantalla solo leen la hoja.
       >
@@ -183,5 +227,19 @@ const estilosWeb = StyleSheet.create({
     animationKeyframes: [{ '0%': { transform: 'translateY(100%)' }, '100%': { transform: 'translateY(0)' } }], // De fuera a su sitio.
     animationDuration: '380ms', // Algo más lenta que el velo.
     animationTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)', // Arranca rápido y frena suave.
+  } as ViewStyle,
+  // Al cerrarse, el velo se aclara...
+  aclarado: {
+    animationKeyframes: [{ '0%': { opacity: 1 }, '100%': { opacity: 0 } }], // De visible a invisible.
+    animationDuration: `${DURACION_CIERRE}ms`, // Lo que tarda en cerrarse.
+    animationTimingFunction: 'ease-in', // Acelera al final.
+    animationFillMode: 'forwards', // Se queda invisible.
+  } as ViewStyle,
+  // ...y la hoja baja hasta salir por abajo.
+  bajada: {
+    animationKeyframes: [{ '0%': { transform: 'translateY(0)' }, '100%': { transform: 'translateY(100%)' } }], // De su sitio a fuera.
+    animationDuration: `${DURACION_CIERRE}ms`, // Lo que tarda en cerrarse.
+    animationTimingFunction: 'cubic-bezier(0.4, 0, 1, 1)', // Arranca suave y acelera (como al dejarla caer).
+    animationFillMode: 'forwards', // Se queda fuera.
   } as ViewStyle,
 });

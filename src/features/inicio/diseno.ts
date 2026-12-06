@@ -119,6 +119,21 @@ export function moverBloque(diseno: DisenoInicio, id: IdBloqueInicio, direccion:
   return { ...diseno, orden };
 }
 
+// Lleva un bloque a un puesto concreto (al soltarlo tras arrastrar sus tres rayas).
+// Si el puesto no existe o es el mismo, no cambia nada.
+export function moverBloqueA(diseno: DisenoInicio, id: IdBloqueInicio, hasta: number): DisenoInicio {
+  // Puesto actual.
+  const desde = diseno.orden.indexOf(id);
+  // Sin el bloque, puesto fuera de la lista o el mismo puesto: sin cambios.
+  if (desde < 0 || hasta < 0 || hasta >= diseno.orden.length || hasta === desde) return diseno;
+  // Orden sin el bloque.
+  const orden = diseno.orden.filter((otro) => otro !== id);
+  // Lo metemos en su puesto nuevo.
+  orden.splice(hasta, 0, id);
+  // Diseño nuevo.
+  return { ...diseno, orden };
+}
+
 // Muestra u oculta un bloque (los fijos siempre se ven).
 export function cambiarVisible(diseno: DisenoInicio, id: IdBloqueInicio, visible: boolean): DisenoInicio {
   // Un bloque fijo no se puede ocultar.

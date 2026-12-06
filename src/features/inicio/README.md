@@ -19,7 +19,7 @@ Si todavía no hay cuentas, la página invita a empezar por las cuentas (o a pro
 
 ## Novedades de la 1.7
 
-- **Inicio a tu gusto**: los bloques (dinero total, accesos rápidos, tu mes, tus cuentas, objetivos de ahorro, inversión y asistente, y la nota de los saldos) se **ordenan y se ocultan** en la hoja **«Personalizar Inicio»** (`HojaPersonalizarInicio.tsx`). Se abre manteniendo pulsada la **pestaña Inicio**, con el enlace del final de Inicio o en **Ajustes → Apariencia** (`TarjetaPersonalizarInicio.tsx`). El diseño (`diseno.ts`) se guarda en el dispositivo con el resto de los datos (`inicio`). Las baldosas de **inversión y asistente no se pueden ocultar**: son el único acceso al asistente. Al leer un diseño guardado se quitan los bloques desconocidos o repetidos y los bloques nuevos de versiones futuras entran en su sitio.
+- **Inicio a tu gusto**: los bloques (dinero total, accesos rápidos, tu mes, tus cuentas, objetivos de ahorro, inversión y asistente, y la nota de los saldos) se **ordenan y se ocultan** en la hoja **«Personalizar Inicio»** (`HojaPersonalizarInicio.tsx`). Para ordenarlos se **arrastran sus tres rayas (≡)**: el bloque sigue al dedo, los demás se apartan para dejarle hueco y al soltarlo cae en su sitio (las cuentas del arrastre están en `arrastre.ts`). Con un lector de pantalla, las tres rayas ofrecen «Subir» y «Bajar». Se abre manteniendo pulsada la **pestaña Inicio**, con el enlace del final de Inicio o en **Ajustes → Apariencia** (`TarjetaPersonalizarInicio.tsx`). El diseño (`diseno.ts`) se guarda en el dispositivo con el resto de los datos (`inicio`). Las baldosas de **inversión y asistente no se pueden ocultar**: son el único acceso al asistente. Al leer un diseño guardado se quitan los bloques desconocidos o repetidos y los bloques nuevos de versiones futuras entran en su sitio.
 - **Objetivos de ahorro**: un bloque nuevo con tus 3 metas más cercanas (ver [`../objetivos`](../objetivos/README.md)).
 - **Modo privado**: el **ojo** de la cabecera oculta todas las cifras (ver [`../privacidad`](../privacidad/README.md)).
 
@@ -45,7 +45,8 @@ El gráfico de anillo en sí es un componente reutilizable que vive en [`src/com
 
 | `diseno.ts` | Bloques de Inicio, diseño de fábrica, lectura limpia del diseño guardado, mover y ocultar (1.7). Pruebas en `diseno.test.ts`. |
 | `personalizar.ts` | Si está abierta la hoja «Personalizar Inicio» y cómo abrirla desde cualquier sitio. |
-| `HojaPersonalizarInicio.tsx` | La hoja con las flechas y el ojo de cada bloque, y «Restablecer». |
+| `HojaPersonalizarInicio.tsx` | La hoja con las tres rayas para arrastrar y el ojo de cada bloque, y «Restablecer». |
+| `arrastre.ts` | Cuentas del arrastre: a qué puesto va el bloque, cuánto se apartan los demás, dónde cae al soltarlo y hasta dónde puede llegar (con sus pruebas en `arrastre.test.ts`). |
 | `TarjetaPersonalizarInicio.tsx` | La tarjeta de Ajustes → Apariencia que abre la hoja. |
 
 ## Cómo se calculan los porcentajes

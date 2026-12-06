@@ -29,6 +29,9 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
     <td align="center"><img src="docs/capturas/suscripciones.png" width="180" alt="Suscripciones detectadas en el Plan, con la subida de precio de Spotify" /><br /><sub>Suscripciones detectadas</sub></td>
     <td align="center"><img src="docs/capturas/inicio-privado.png" width="180" alt="Inicio con el modo privado: todas las cifras se ven como •••• €" /><br /><sub>Modo privado</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/capturas/personalizar-inicio.png" width="180" alt="Personalizar Inicio: un bloque levantado mientras se arrastra por sus tres rayas para cambiar el orden" /><br /><sub>Ordenar Inicio arrastrando</sub></td>
+  </tr>
 </table>
 
 ## Índice

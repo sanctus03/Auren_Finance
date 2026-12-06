@@ -1,0 +1,114 @@
+// =============================================================================
+// PRUEBAS AUTOMÁTICAS · ORDENAR INICIO ARRASTRANDO
+// -----------------------------------------------------------------------------
+// Comprueban las cuentas del arrastre de la hoja «Personalizar Inicio»: a qué
+// puesto va un bloque, cuánto se apartan los demás, dónde cae al soltarlo y
+// que no se sale de la lista.
+// =============================================================================
+
+// Funciones a probar.
+import { desplazamientoFila, desplazamientoFinal, destinoArrastre, limitarArrastre } from './arrastre';
+// Mover un bloque a un puesto concreto.
+import { DISENO_INICIAL, moverBloqueA } from './diseno';
+
+// Cuatro filas: tres de 50 px y una de 70 px, con 8 px de separación.
+const ALTOS = [50, 50, 70, 50];
+// Donde empieza cada una: 0, 58, 116 y 194.
+const ARRIBA = [0, 58, 116, 194];
+
+// Puesto al que va el bloque.
+describe('destinoArrastre', () => {
+  // Sin moverse, se queda en su sitio.
+  test('se queda en su puesto si apenas se mueve', () => {
+    // Movimientos pequeños hacia arriba y abajo.
+    expect(destinoArrastre(ARRIBA, ALTOS, 1, 0)).toBe(1);
+    expect(destinoArrastre(ARRIBA, ALTOS, 1, 20)).toBe(1);
+    expect(destinoArrastre(ARRIBA, ALTOS, 1, -20)).toBe(1);
+  });
+
+  // Al pasar la mitad de otra fila, ocupa su puesto.
+  test('baja o sube cuando su borde pasa la mitad de otra fila', () => {
+    // Fila 1 (58 a 108). La mitad de la 2 está en 151: bajando 50 px su borde llega a 158 y la pasa.
+    expect(destinoArrastre(ARRIBA, ALTOS, 1, 50)).toBe(2);
+    // Bajando 40 px se queda en 148: aún no.
+    expect(destinoArrastre(ARRIBA, ALTOS, 1, 40)).toBe(1);
+    // Bajando mucho llega al final.
+    expect(destinoArrastre(ARRIBA, ALTOS, 1, 500)).toBe(3);
+    // Subiendo 40 px su borde de arriba llega a 18 (por encima de la mitad de la 0, que es 25).
+    expect(destinoArrastre(ARRIBA, ALTOS, 1, -40)).toBe(0);
+    // La última fila (194) sube 120 px hasta 74: pasa la mitad de la 2 (151) y la de la 1 (83).
+    expect(destinoArrastre(ARRIBA, ALTOS, 3, -120)).toBe(1);
+  });
+
+  // Con el movimiento máximo siempre se llega al primer y al último puesto (aunque las filas midan distinto).
+  test('siempre se alcanza el primer y el último puesto', () => {
+    // Una fila alta (90 px) al final y otra baja (30 px) al principio.
+    const altos = [30, 50, 90];
+    // Empiezan en 0, 38 y 96.
+    const arriba = [0, 38, 96];
+    // La alta sube todo lo que le dejan y llega al primer puesto.
+    expect(destinoArrastre(arriba, altos, 2, limitarArrastre(arriba, altos, 2, -999))).toBe(0);
+    // La baja baja todo lo que le dejan y llega al último.
+    expect(destinoArrastre(arriba, altos, 0, limitarArrastre(arriba, altos, 0, 999))).toBe(2);
+  });
+});
+
+// Hueco que dejan las demás filas.
+describe('desplazamientoFila', () => {
+  // Bajando del 0 al 2, las filas 1 y 2 suben; la 3 no se mueve.
+  test('las filas saltadas se apartan hacia el lado contrario', () => {
+    // Paso del bloque: 58 px.
+    expect([0, 1, 2, 3].map((i) => desplazamientoFila(i, 0, 2, 58))).toEqual([0, -58, -58, 0]);
+    // Subiendo del 3 al 1, las filas 1 y 2 bajan.
+    expect([0, 1, 2, 3].map((i) => desplazamientoFila(i, 3, 1, 58))).toEqual([0, 58, 58, 0]);
+    // En su sitio, nadie se mueve.
+    expect([0, 1, 2, 3].map((i) => desplazamientoFila(i, 2, 2, 78))).toEqual([0, 0, 0, 0]);
+  });
+});
+
+// Dónde cae el bloque al soltarlo.
+describe('desplazamientoFinal', () => {
+  // Cae justo en el hueco que han dejado las demás.
+  test('cae en el hueco del puesto nuevo', () => {
+    // Del 0 al 2: su borde de abajo pasa de 50 a 186 (136 px).
+    expect(desplazamientoFinal(ARRIBA, ALTOS, 0, 2)).toBe(136);
+    // Del 3 al 1: su borde de arriba pasa de 194 a 58 (-136 px).
+    expect(desplazamientoFinal(ARRIBA, ALTOS, 3, 1)).toBe(-136);
+    // En su sitio: nada.
+    expect(desplazamientoFinal(ARRIBA, ALTOS, 2, 2)).toBe(0);
+  });
+});
+
+// Sin salirse de la lista.
+describe('limitarArrastre', () => {
+  // No pasa del principio ni del final.
+  test('no deja salir el bloque de la lista', () => {
+    // La fila 1 sube como mucho 58 px y baja como mucho 136 px.
+    expect(limitarArrastre(ARRIBA, ALTOS, 1, -300)).toBe(-58);
+    expect(limitarArrastre(ARRIBA, ALTOS, 1, 300)).toBe(136);
+    // Dentro de los límites, igual.
+    expect(limitarArrastre(ARRIBA, ALTOS, 1, 40)).toBe(40);
+    // Puesto raro: sin moverse.
+    expect(limitarArrastre(ARRIBA, ALTOS, 9, 40)).toBe(0);
+  });
+});
+
+// Cambiar el orden al soltar.
+describe('moverBloqueA', () => {
+  // Saca el bloque de su sitio y lo pone en el puesto nuevo.
+  test('lleva un bloque a cualquier puesto', () => {
+    // «Objetivos» (puesto 4) sube al puesto 1, justo debajo del dinero total.
+    expect(moverBloqueA(DISENO_INICIAL, 'objetivos', 1).orden).toEqual(['total', 'objetivos', 'accesos', 'mes', 'cuentas', 'baldosas', 'nota']);
+    // «Dinero total» baja al final.
+    expect(moverBloqueA(DISENO_INICIAL, 'total', 6).orden).toEqual(['accesos', 'mes', 'cuentas', 'objetivos', 'baldosas', 'nota', 'total']);
+  });
+
+  // Puestos fuera de la lista o el mismo puesto: sin cambios.
+  test('no cambia nada si el puesto no vale', () => {
+    // El mismo puesto.
+    expect(moverBloqueA(DISENO_INICIAL, 'mes', 2)).toBe(DISENO_INICIAL);
+    // Fuera de la lista.
+    expect(moverBloqueA(DISENO_INICIAL, 'mes', 9)).toBe(DISENO_INICIAL);
+    expect(moverBloqueA(DISENO_INICIAL, 'mes', -1)).toBe(DISENO_INICIAL);
+  });
+});
