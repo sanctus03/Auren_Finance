@@ -37,13 +37,13 @@ jobs:
       security-events: write # Publicar los resultados en la pestaña Security.
     steps:
       # Descarga el código (sin guardar la credencial de GitHub en el disco).
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       # Prepara CodeQL para JavaScript/TypeScript (no hace falta compilar) con las reglas ampliadas de seguridad.
-      - uses: github/codeql-action/init@v3
+      - uses: github/codeql-action/init@v4
         with:
           languages: javascript-typescript
           queries: security-extended
       # Analiza el código y sube los resultados.
-      - uses: github/codeql-action/analyze@v3
+      - uses: github/codeql-action/analyze@v4
