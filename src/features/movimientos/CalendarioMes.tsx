@@ -17,6 +17,8 @@ import { FilaDato } from '@/compartido/componentes/Listas';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas: hoy y fecha legible.
 import { fechaLegible, hoyTexto, nombreMes } from '@/compartido/fechas';
+// Cifra muy corta para las casillas de los días (45 · 1,2k).
+import { abreviarImporte } from '@/compartido/formato';
 // Tema visual.
 import { BRILLO_TECLA, crearEstilos, espacio, radio, relieveInterior, sombraTecla, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero.
@@ -45,14 +47,6 @@ interface Props {
 // Iniciales de los días de la semana, empezando en lunes (X = miércoles).
 const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-// Cifra abreviada sin moneda para que quepa en la casilla: 45 · 999 · 1,2k.
-function abreviar(importe: number): string {
-  // A partir de mil, en miles con un decimal (sin el ",0").
-  if (importe >= 1000) return `${(importe / 1000).toFixed(1).replace('.', ',').replace(',0', '')}k`;
-  // Por debajo, sin decimales.
-  return String(Math.round(importe));
-}
-
 // Añade transparencia a un color '#RRGGBB' (alfa de 0 a 1).
 function conTransparencia(color: string, alfa: number): string {
   // Alfa en hexadecimal de dos cifras.
@@ -74,7 +68,7 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
   // ¿Modo privado? (las cifras de las casillas también se ocultan).
   const privado = usePrivado();
   // Cifra corta de una casilla, u oculta.
-  const corta = (importe: number) => (privado ? CIFRA_OCULTA : abreviar(importe));
+  const corta = (importe: number) => (privado ? CIFRA_OCULTA : abreviarImporte(importe));
   // Totales de cada día.
   const totales = totalesPorDia(movimientos);
   // Casillas del mes (con huecos al principio).
@@ -102,9 +96,9 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
               <Pressable
                 key={opcion} // Clave única.
                 onPress={() => onCambiarMes?.(opcion)} // Ver ese mes.
-                accessibilityRole="button" // Botón.
+                accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
                 accessibilityLabel={t('Ver {0}', nombreMes(opcion))} // Texto leído.
-                accessibilityState={{ selected: activo }} // ¿Es el que se ve?
+                aria-checked={activo} // ¿Es el que se ve?
                 style={[estilos.pildoraMes, activo && { borderColor: colores.primario, backgroundColor: colores.primarioSuave, boxShadow: sombraTecla(colores, colores.primario) }]} // Estilo.
               >
                 <Text style={[estilos.textoPildora, activo && { color: colores.primario, fontWeight: '700' }]}>
@@ -146,8 +140,8 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
             <View key={fecha} style={estilos.casilla}>
               <Pressable
                 onPress={() => onSeleccionar(elegido ? null : fecha)} // Elegir o quitar el día.
-                accessibilityRole="button" // Es un botón.
-                accessibilityState={{ selected: elegido }} // Si está elegido.
+                accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
+                aria-checked={elegido} // Si está elegido.
                 accessibilityLabel={t('{0}: gastos {1}, ingresos {2}', fechaLegible(fecha), dinero(total.gastos), dinero(total.ingresos))} // Lectura.
                 style={({ pressed }) => [
                   estilos.dia, // Base.

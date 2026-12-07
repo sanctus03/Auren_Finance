@@ -52,8 +52,11 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      # Instala exactamente las versiones de librerías de package-lock.json.
-      - run: npm ci
+      # Instala exactamente las versiones de librerías de package-lock.json SIN ejecutar sus programas de
+      # instalación (--ignore-scripts): si alguien colara código malicioso en una librería, no se ejecutaría aquí,
+      # en el ordenador que publica la web. Ninguna librería de la app lo necesita (la única que tiene uno,
+      # @parcel/watcher, solo lo usa para compilarse a mano y trae su versión ya compilada).
+      - run: npm ci --ignore-scripts
       # Revisa si alguna librería que llega a la app publicada tiene vulnerabilidades conocidas graves (solo avisa).
       - run: npm audit --omit=dev --audit-level=high || echo "::warning::npm audit ha encontrado vulnerabilidades en las librerías"
       # Comprueba los tipos de TypeScript.

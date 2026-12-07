@@ -81,7 +81,7 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
           onPress={onIncluir} // Marca o desmarca.
           hitSlop={8} // Zona de toque algo mayor.
           accessibilityRole="checkbox" // Es una casilla.
-          accessibilityState={{ checked: incluida }} // Marcada o no.
+          aria-checked={incluida} // Marcada o no.
           accessibilityLabel={incluida ? t('No añadir este movimiento') : t('Añadir este movimiento')} // Lectura.
           style={[estilos.casilla, incluida && { backgroundColor: colores.primario, borderColor: colores.primario, boxShadow: sombraGel(colores.primario) }]}
         >
@@ -134,8 +134,8 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
                 <Pressable
                   key={c.id} // Clave única.
                   onPress={() => onCategoria(c.id)} // Elegir esta categoría.
-                  accessibilityRole="button" // Es un botón.
-                  accessibilityState={{ selected: elegida }} // Si está elegida.
+                  accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
+                  aria-checked={elegida} // Si está elegida.
                   style={[estilos.pildora, elegida && { borderColor: c.color, backgroundColor: c.color + '1A', boxShadow: sombraTecla(colores, c.color) }]}
                 >
                   {/* Icono de la categoría. */}

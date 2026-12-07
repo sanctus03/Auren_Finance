@@ -2,7 +2,11 @@
 
 // Importamos las funciones que vamos a probar.
 import {
+  abreviarImporte,
+  agruparMiles,
+  ESPACIO_FIJO,
   formatearCompacto,
+  formatearMoneda,
   formatearPorcentaje,
   numeroATexto,
   parsearImporte,
@@ -57,8 +61,8 @@ describe('redondear', () => {
 describe('formatearPorcentaje', () => {
   // Convierte proporciones en porcentajes redondeados.
   it('muestra proporciones como porcentaje', () => {
-    expect(formatearPorcentaje(0.456)).toBe('46 %'); // Redondea al entero.
-    expect(formatearPorcentaje(1)).toBe('100 %'); // Completo.
+    expect(formatearPorcentaje(0.456)).toBe(`46${ESPACIO_FIJO}%`); // Redondea al entero.
+    expect(formatearPorcentaje(1)).toBe(`100${ESPACIO_FIJO}%`); // Completo.
   });
 });
 
@@ -68,12 +72,61 @@ describe('numeroATexto, porcentajeATexto y formatearCompacto', () => {
   it('muestra números y porcentajes con coma decimal', () => {
     expect(numeroATexto(12.8205)).toBe('12,82'); // Redondea a 2 decimales.
     expect(numeroATexto(15)).toBe('15'); // Sin decimales sobrantes.
-    expect(porcentajeATexto(12.5)).toBe('12,5 %'); // Porcentaje.
+    expect(porcentajeATexto(12.5)).toBe(`12,5${ESPACIO_FIJO}%`); // Porcentaje.
   });
   // Cifras abreviadas para los ejes.
   it('abrevia los importes grandes', () => {
-    expect(formatearCompacto(950, 'EUR')).toBe('950 €'); // Menos de mil.
-    expect(formatearCompacto(10500, 'EUR')).toBe('10,5 mil €'); // Miles.
-    expect(formatearCompacto(2300000, 'EUR')).toBe('2,3 M€'); // Millones.
+    expect(formatearCompacto(950, 'EUR')).toBe(`950${ESPACIO_FIJO}€`); // Menos de mil.
+    expect(formatearCompacto(10500, 'EUR')).toBe(`10,5${ESPACIO_FIJO}mil${ESPACIO_FIJO}€`); // Miles.
+    expect(formatearCompacto(2300000, 'EUR')).toBe(`2,3${ESPACIO_FIJO}M€`); // Millones.
+  });
+});
+
+// Pruebas del formato de dinero (1.7.5: miles siempre separados y formateador reutilizado).
+describe('formatearMoneda', () => {
+  // Los números de 4 cifras también llevan el punto de los miles, como los de 5 o más.
+  it('separa siempre los miles con punto', () => {
+    expect(formatearMoneda(8000, 'EUR')).toBe(`8.000,00${ESPACIO_FIJO}€`); // 4 cifras.
+    expect(formatearMoneda(10000, 'EUR')).toBe(`10.000,00${ESPACIO_FIJO}€`); // 5 cifras.
+    expect(formatearMoneda(1234567.891, 'EUR')).toBe(`1.234.567,89${ESPACIO_FIJO}€`); // Millones y redondeo.
+    expect(formatearMoneda(999.5, 'EUR')).toBe(`999,50${ESPACIO_FIJO}€`); // Menos de mil: sin punto.
+  });
+  // Los negativos conservan su signo y sus miles.
+  it('formatea los negativos', () => {
+    expect(formatearMoneda(-2450.3, 'EUR')).toBe(`-2.450,30${ESPACIO_FIJO}€`); // Gasto.
+  });
+  // El resultado es el mismo al llamarla muchas veces (usa el formateador guardado).
+  it('da lo mismo con el formateador reutilizado', () => {
+    expect(formatearMoneda(1500, 'USD')).toBe(formatearMoneda(1500, 'USD')); // Dos llamadas, mismo texto.
+  });
+});
+
+// Pruebas del agrupador de miles.
+describe('agruparMiles', () => {
+  // Solo toca la parte entera (la de antes de la coma).
+  it('pone los puntos solo en la parte entera', () => {
+    expect(agruparMiles('8000,00 EUR')).toBe('8.000,00 EUR'); // Con el código de la moneda.
+    expect(agruparMiles('12,50 €')).toBe('12,50 €'); // Nada que agrupar.
+  });
+});
+
+// Pruebas de la cifra muy corta del calendario (antes vivía dentro de la pantalla, sin pruebas).
+describe('abreviarImporte', () => {
+  // Por debajo de mil, entero; desde mil, en miles con un decimal como mucho.
+  it('abrevia como en las casillas del calendario', () => {
+    expect(abreviarImporte(45.2)).toBe('45'); // Sin decimales.
+    expect(abreviarImporte(999)).toBe('999'); // Justo debajo de mil.
+    expect(abreviarImporte(1000)).toBe('1k'); // Sin ",0".
+    expect(abreviarImporte(1234)).toBe('1,2k'); // Un decimal.
+    expect(abreviarImporte(12000)).toBe('12k'); // Miles redondos.
+  });
+});
+
+// porcentajeATexto con menos decimales (lo usa el asistente).
+describe('porcentajeATexto con decimales', () => {
+  // Con 0 o 1 decimal.
+  it('respeta los decimales pedidos', () => {
+    expect(porcentajeATexto(19.8, 0)).toBe(`20${ESPACIO_FIJO}%`); // Sin decimales.
+    expect(porcentajeATexto(2.27, 1)).toBe(`2,3${ESPACIO_FIJO}%`); // Un decimal.
   });
 });

@@ -223,7 +223,7 @@ function ChatAsistente({ privado }: { privado: boolean }) {
             disabled={!puedeEnviar} // Apagado si no hay texto.
             accessibilityRole="button" // Es un botón.
             accessibilityLabel={t('Enviar')} // Nombre para lectores de pantalla.
-            accessibilityState={{ disabled: !puedeEnviar }} // Si está apagado.
+            aria-disabled={!puedeEnviar} // Si está apagado.
             testID="enviar-asistente" // Para las pruebas.
             style={({ pressed }) => [estilos.enviar, !puedeEnviar && estilos.enviarApagado, pressed && estilos.pulsado]} // Estilo.
           >

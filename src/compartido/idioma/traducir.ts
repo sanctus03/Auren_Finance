@@ -36,12 +36,15 @@ export function idiomaDeLaApp(): Idioma {
   return idiomaActual;
 }
 
+// Espacio que no se puede partir: el de «10 %» (así el «%» nunca baja solo a la línea siguiente).
+const ANTES_DE_PORCENTAJE = /\u0020%/g;
+
 // Traduce un texto al idioma actual y sustituye {0}, {1}... por los valores dados.
 export function t(texto: string, ...valores: (string | number)[]): string {
   // En inglés buscamos la traducción; si no existe (o en español), usamos el original.
   const traducido = idiomaActual === 'en' ? (en[texto] ?? texto) : texto;
-  // Sin valores, el texto tal cual.
-  if (valores.length === 0) return traducido;
-  // Con valores: cada {n} se cambia por el valor n (o nada, si falta).
-  return traducido.replace(/\{(\d+)\}/g, (_, posicion: string) => String(valores[Number(posicion)] ?? ''));
+  // Con valores: cada {n} se cambia por el valor n (o nada, si falta). Sin valores, el texto tal cual.
+  const completo = valores.length === 0 ? traducido : traducido.replace(/\{(\d+)\}/g, (_, posicion: string) => String(valores[Number(posicion)] ?? ''));
+  // El espacio de antes de cada «%» pasa a ser un espacio fijo (solo si hay alguno, para no copiar el texto).
+  return completo.includes(' %') ? completo.replace(ANTES_DE_PORCENTAJE, '\u00A0%') : completo;
 }

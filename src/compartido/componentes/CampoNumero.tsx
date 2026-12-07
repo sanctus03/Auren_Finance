@@ -92,7 +92,7 @@ const useEstilos = crearEstilos((c) => ({
     flex: 1, // Ocupa el sitio.
     minWidth: 0, // Puede encogerse.
     paddingVertical: espacio.s + 2, // Relleno vertical.
-    fontSize: tipografia.normal, // Tamaño de letra.
+    fontSize: tipografia.campo, // Tamaño de letra (16 px: el iPhone no amplía la página al escribir).
     fontWeight: '700', // Negrita.
     color: c.texto, // Color del texto.
     textAlign: 'right', // Número a la derecha, junto al símbolo.

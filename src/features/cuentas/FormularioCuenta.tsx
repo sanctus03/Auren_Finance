@@ -188,7 +188,7 @@ export default function FormularioCuenta() {
                   key={opcion.color} // Clave única.
                   onPress={() => setColor(opcion.color)} // Al tocar, elegimos ese color.
                   accessibilityRole="radio" // Es una opción de una lista.
-                  accessibilityState={{ selected: opcion.color === color }} // Si está elegido.
+                  aria-checked={opcion.color === color} // Si está elegido.
                   accessibilityLabel={opcion.nombre} // Nombre del color para lectores de pantalla.
                   style={[estilos.circulo, { backgroundColor: opcion.color }, opcion.color === color && estilos.circuloElegido]} // Círculo.
                 >

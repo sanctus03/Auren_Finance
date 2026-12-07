@@ -103,7 +103,7 @@ export const paletaClara: Colores = {
   ingresoSuave: '#E6F5EA', // Verde muy claro.
   gasto: '#DC2626', // Rojo.
   gastoSuave: '#FDECEC', // Rojo muy claro.
-  aviso: '#D97706', // Naranja.
+  aviso: '#B45309', // Ámbar oscuro: se lee bien como texto sobre el cristal claro (4,6:1; el naranja de antes daba 2,9:1).
   avisoSuave: '#FEF3E2', // Naranja muy claro.
   ahorro: '#2563EB', // Azul.
   inversion: '#7C3AED', // Morado.
@@ -238,6 +238,7 @@ export const tipografia = {
   titulo: 22, // Títulos de sección.
   subtitulo: 17, // Subtítulos y títulos de tarjeta.
   normal: 15, // Texto normal.
+  campo: 16, // Lo que se escribe en los campos: con menos de 16, el iPhone amplía la página al tocar un campo.
   pequeno: 13, // Texto pequeño: notas y etiquetas.
   diminuto: 11, // Texto muy pequeño: ejes de los gráficos.
 } as const;

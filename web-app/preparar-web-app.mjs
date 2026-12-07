@@ -78,6 +78,10 @@ export const CSP = [
   "base-uri 'self'", // Nadie puede cambiar la dirección base de la página.
   "form-action 'none'", // Ningún formulario puede enviar datos a otra web.
   'upgrade-insecure-requests', // Todo por https.
+  // Tipos de confianza (1.7.5): nada de HTML ni código escrito como texto (innerHTML, document.write, eval...);
+  // solo se carga código de esta web, a través de la política "default" de iniciar-web-app.js.
+  "require-trusted-types-for 'script'",
+  'trusted-types default', // Solo puede existir esa política (nadie puede crear otra más permisiva).
 ].join('; ');
 // Nombre completo de la app.
 const NOMBRE = web.name ?? expo.name;
@@ -125,11 +129,12 @@ writeFileSync(join(DIST, 'manifest.webmanifest'), JSON.stringify(manifiesto, nul
 // Leemos el index.html que generó Expo.
 let html = readFileSync(join(DIST, 'index.html'), 'utf8');
 // Sustituimos la etiqueta "viewport":
-//   - maximum-scale=1 evita que el iPhone haga zoom solo al tocar un campo de texto.
+//   - Sin "maximum-scale": se puede ampliar la página con dos dedos (quien ve poco lo necesita; WCAG 1.4.4).
+//     El iPhone ampliaba solo al tocar un campo con letra de menos de 16 px; desde la 1.7.5 los campos tienen 16.
 //   - viewport-fit=cover usa toda la pantalla (incluida la zona de la barra inferior del iPhone).
 html = html.replace(
   /<meta name="viewport"[^>]*>/, // Etiqueta original.
-  '<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />', // Nueva.
+  '<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />', // Nueva.
 );
 // La política de seguridad debe ir lo primero (antes de cargar nada), justo después de <meta charset>.
 html = html.replace(

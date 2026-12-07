@@ -17,6 +17,7 @@ Divisas y criptomonedas van en tiempo real. Algunas bolsas (por ejemplo, la de M
 - `sandbox` le quita el permiso de cambiar la página de la app; solo puede abrir pestañas nuevas cuando tocas un valor.
 - `referrerPolicy="no-referrer"`: TradingView no sabe desde qué página se le llama. Solo recibe la lista de valores (la misma para todo el mundo).
 - La política de seguridad de la web (CSP) solo permite marcos de los dominios de TradingView.
+- **Sin conexión** (1.7.5): en lugar de una caja en blanco se avisa de que los mercados necesitan internet, y el marco se carga solo al volver la conexión. Mientras carga se ve «Cargando mercados…».
 
 ## Archivos
 

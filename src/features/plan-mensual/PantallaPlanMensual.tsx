@@ -82,8 +82,8 @@ export default function PantallaPlanMensual() {
     const categoria = buscarCategoria(recurrente.categoriaId);
     // Nombre de la cuenta asociada, si la hay.
     const cuenta = cuentas.find((c) => c.id === recurrente.cuentaId)?.nombre;
-    // Texto del estado: "Cobrado"/"Pagado" o "Previsto".
-    const estado = marcado ? (recurrente.tipo === 'ingreso' ? t('Cobrado') : t('Pagado')) : t('Previsto');
+    // Texto del estado: "Cobrado"/"Pagado" (sin marcar no se dice nada: lo dice la casilla vacía y así cabe la cuenta).
+    const estado = marcado ? (recurrente.tipo === 'ingreso' ? t('Cobrado') : t('Pagado')) : null;
     // Devolvemos la fila.
     return (
       <FilaLista
@@ -92,6 +92,7 @@ export default function PantallaPlanMensual() {
         colorIcono={categoria.color} // Color de la categoría.
         titulo={recurrente.nombre} // Nombre.
         subtitulo={[t('Día {0}', recurrente.diaDelMes), estado, cuenta].filter(Boolean).join(' · ')} // Detalles.
+        lineasSubtitulo={2} // Si no cabe (cuentas con nombre largo), pasa a una segunda línea en vez de cortarse.
         valor={dinero(importe)} // Importe.
         colorValor={recurrente.tipo === 'ingreso' ? colores.ingreso : colores.gasto} // Verde o rojo.
         onPress={() => abrirRecurrente(recurrente.id, recurrente.tipo)} // Editar.
@@ -101,7 +102,7 @@ export default function PantallaPlanMensual() {
             onPress={() => marcarRecurrente(recurrente.id, mes, !marcado)} // Cambia el estado.
             hitSlop={8} // Zona táctil ampliada.
             accessibilityRole="checkbox" // Es una casilla.
-            accessibilityState={{ checked: marcado }} // Marcada o no.
+            aria-checked={marcado} // Marcada o no.
             accessibilityLabel={t('Marcar {0} como {1}', recurrente.nombre, recurrente.tipo === 'ingreso' ? t('cobrado') : t('pagado'))}
             style={[estilos.casilla, marcado && estilos.casillaMarcada]} // Estilo.
           >

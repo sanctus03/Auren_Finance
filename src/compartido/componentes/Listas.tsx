@@ -39,6 +39,7 @@ interface PropsFila {
   colorIcono: string; // Color del icono (el fondo será ese color muy suave).
   titulo: string; // Texto principal.
   subtitulo?: string; // Texto secundario debajo del título.
+  lineasSubtitulo?: number; // Líneas que puede ocupar el subtítulo antes de cortarse con "..." (1 si no se dice).
   valor?: string; // Texto a la derecha (normalmente un importe).
   colorValor?: string; // Color del valor (verde, rojo...).
   extra?: ReactNode; // Elemento adicional a la derecha (por ejemplo, un botón).
@@ -46,20 +47,14 @@ interface PropsFila {
 }
 
 // Fila de lista con icono, textos y valor.
-export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorValor, extra, onPress }: PropsFila) {
+export function FilaLista({ icono, colorIcono, titulo, subtitulo, lineasSubtitulo = 1, valor, colorValor, extra, onPress }: PropsFila) {
   // Textos del modo actual.
   const { texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Devolvemos la fila.
-  return (
-    // Pressable para que la fila se pueda tocar; si no hay onPress, no hace nada.
-    <Pressable
-      onPress={onPress} // Acción al tocar.
-      disabled={!onPress} // Desactivada si no hay acción.
-      accessibilityRole={onPress ? 'button' : undefined} // Botón solo si es pulsable.
-      style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]} // Estilo.
-    >
+  // Contenido de la fila: icono, textos y valor.
+  const contenido = (
+    <>
       {/* Burbuja de cristal del color de la categoría con el icono en blanco. */}
       <GemaIcono icono={icono} color={colorIcono} tamano={42} tamanoIcono={20} />
       {/* Textos en columna que ocupan el espacio central. */}
@@ -68,18 +63,49 @@ export function FilaLista({ icono, colorIcono, titulo, subtitulo, valor, colorVa
         <Text style={[texto.normal, estilos.titulo]} numberOfLines={1}>
           {titulo}
         </Text>
-        {/* Subtítulo opcional. */}
+        {/* Subtítulo opcional (en una línea, o en las que se pidan). */}
         {subtitulo ? (
-          <Text style={texto.secundario} numberOfLines={1}>
+          <Text style={texto.secundario} numberOfLines={lineasSubtitulo}>
             {subtitulo}
           </Text>
         ) : null}
       </View>
       {/* Valor de la derecha, si lo hay. */}
       {valor ? <Text style={[estilos.valor, colorValor ? { color: colorValor } : null]}>{valor}</Text> : null}
-      {/* Elemento extra, si lo hay. */}
+    </>
+  );
+  // Sin elemento extra: toda la fila es un botón (o una fila quieta si no hay acción).
+  if (!extra) {
+    // Pressable para que la fila se pueda tocar; si no hay onPress, no hace nada.
+    return (
+      <Pressable
+        onPress={onPress} // Acción al tocar.
+        disabled={!onPress} // Desactivada si no hay acción.
+        accessibilityRole={onPress ? 'button' : undefined} // Botón solo si es pulsable.
+        style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]} // Estilo.
+      >
+        {contenido}
+      </Pressable>
+    );
+  }
+  // Con elemento extra (por ejemplo, la casilla de «pagado»): la fila es una caja con DOS controles uno al
+  // lado del otro, el botón de la fila y el extra. Antes el extra iba DENTRO del botón de la fila, y un
+  // control dentro de otro confunde a los lectores de pantalla (no se sabe cuál se pulsa).
+  return (
+    // Caja de la fila (mismo aspecto que antes).
+    <View style={estilos.fila}>
+      {/* Botón con el icono, los textos y el valor. */}
+      <Pressable
+        onPress={onPress} // Acción al tocar.
+        disabled={!onPress} // Desactivada si no hay acción.
+        accessibilityRole={onPress ? 'button' : undefined} // Botón solo si es pulsable.
+        style={({ pressed }) => [estilos.filaPrincipal, pressed && estilos.pulsada]} // Ocupa todo menos el extra.
+      >
+        {contenido}
+      </Pressable>
+      {/* Elemento extra, al lado (no dentro). */}
       {extra}
-    </Pressable>
+    </View>
   );
 }
 
@@ -204,6 +230,8 @@ const useEstilos = crearEstilos((c) => ({
   // Fila con icono, textos y valor (con esquinas para el resaltado al pulsar).
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s, paddingHorizontal: espacio.xs, marginHorizontal: -espacio.xs, borderRadius: radio.m },
   // Al pulsar: un resaltado de cristal detrás de la fila.
+  // Parte pulsable de una fila con extra: icono, textos y valor en fila, ocupando todo el ancho que deja el extra.
+  filaPrincipal: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: espacio.m, borderRadius: radio.m },
   pulsada: { backgroundColor: c.cristal },
   // Columna de textos que ocupa el espacio central.
   textos: { flex: 1, gap: 2 },

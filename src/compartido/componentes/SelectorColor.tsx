@@ -40,9 +40,9 @@ export function SelectorColor({ colores: opciones, valor, onCambiar }: Props) {
           <Pressable
             key={opcion} // Clave única.
             onPress={() => onCambiar(opcion)} // Elegirlo.
-            accessibilityRole="button" // Botón.
+            accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
             accessibilityLabel={t('Color {0}', opcion)} // Texto leído.
-            accessibilityState={{ selected: elegido }} // ¿Elegido?
+            aria-checked={elegido} // ¿Elegido?
             style={[estilos.opcion, { backgroundColor: opcion }, elegido && { borderColor: colores.texto }]} // Estilo.
           >
             {elegido ? <Icono nombre="checkmark" tamano={18} color={colores.blanco} /> : null}

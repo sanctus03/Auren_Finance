@@ -67,7 +67,9 @@ export function SelectorPeriodo({ soloMes = false }: Props) {
       <Pressable
         onPress={() => setAbierta(true)} // Abre la ventana.
         accessibilityRole="button" // Botón para lectores de pantalla.
-        accessibilityLabel={t('Periodo: {0}. Toca para cambiarlo', nombrePeriodo(periodo))} // Texto leído.
+        // Texto leído: empieza por lo mismo que se ve («Mes Diciembre 2026»), para que quien maneja el móvil con la voz
+        // pueda decir lo que lee en pantalla.
+        accessibilityLabel={t('{0} {1}. Toca para cambiarlo', esUnMes(periodo) ? t('Mes') : t('{0} meses', mesesDelPeriodo(periodo).length), nombrePeriodo(periodo))}
         style={({ pressed }) => [estilos.boton, pressed && estilos.pulsado]} // Estilo.
       >
         {/* Icono de calendario en un círculo suave. */}
@@ -199,8 +201,8 @@ function HojaPeriodo({ inicial, soloMes, onAceptar, onCerrar }: PropsHoja) {
                 <Pressable
                   key={atajo.nombre} // Clave única.
                   onPress={() => ponerRango(atajo.rango)} // Pone el rango.
-                  accessibilityRole="button" // Botón.
-                  accessibilityState={{ selected: marcado }} // ¿Marcado?
+                  accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
+                  aria-checked={marcado} // ¿Marcado?
                   style={[estilos.atajo, marcado && estilos.atajoMarcado]} // Estilo.
                 >
                   <Text style={[estilos.textoAtajo, marcado && estilos.textoAtajoMarcado]}>{atajo.nombre}</Text>
@@ -237,8 +239,8 @@ function Segmento({ titulo, activo, onPress }: { titulo: string; activo: boolean
   return (
     <Pressable
       onPress={onPress} // Cambia de modo.
-      accessibilityRole="button" // Botón.
-      accessibilityState={{ selected: activo }} // ¿Activo?
+      accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
+      aria-checked={activo} // ¿Activo?
       style={[estilos.segmento, activo && estilos.segmentoActivo]} // Estilo.
     >
       <Text style={[estilos.textoSegmento, activo && estilos.textoSegmentoActivo]}>{titulo}</Text>
@@ -254,9 +256,9 @@ function CajaExtremo({ titulo, mes, activo, onPress }: { titulo: string; mes: st
   return (
     <Pressable
       onPress={onPress} // Elige este extremo.
-      accessibilityRole="button" // Botón.
+      accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
       accessibilityLabel={`${titulo}: ${nombrePeriodo({ desde: mes, hasta: mes })}`} // Texto leído.
-      accessibilityState={{ selected: activo }} // ¿Elegido?
+      aria-checked={activo} // ¿Elegido?
       style={[estilos.extremo, activo && estilos.extremoActivo]} // Estilo.
     >
       <Text style={estilos.tituloExtremo}>{titulo}</Text>

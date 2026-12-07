@@ -69,5 +69,5 @@ const useEstilos = crearEstilos((c) => ({
     paddingHorizontal: espacio.m + 2, // Relleno lateral.
   },
   // Entrada que ocupa el espacio sobrante.
-  entrada: { flex: 1, paddingVertical: espacio.s + 3, fontSize: tipografia.normal, color: c.texto },
+  entrada: { flex: 1, paddingVertical: espacio.s + 3, fontSize: tipografia.campo, color: c.texto }, // 16 px: sin zoom al escribir.
 }));

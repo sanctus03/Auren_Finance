@@ -129,6 +129,9 @@ export function ConfiguracionReparto() {
     setCambios(null);
   }
 
+  // Reparto actual en una línea: «Gasto 65 % · Ahorro 20 % · …» (se ve bajo el título y lo leen los lectores de pantalla).
+  const resumenReparto = reparto.filter((sec) => sec.porcentaje > 0).map((sec) => `${sec.nombre} ${porcentajeATexto(sec.porcentaje)}`).join(' · ');
+
   // Dibujamos el bloque: una sola tarjeta desplegable.
   return (
     <Tarjeta>
@@ -136,8 +139,8 @@ export function ConfiguracionReparto() {
       <Pressable
         onPress={() => setAbierta((a) => !a)} // Abre o cierra la tarjeta.
         accessibilityRole="button" // Es un botón.
-        accessibilityState={{ expanded: abierta }} // ¿Abierta?
-        accessibilityLabel={t('Plantillas del reparto. {0} opciones', abierta ? t('Ocultar') : t('Ver'))} // Texto leído.
+        aria-expanded={abierta} // ¿Abierta?
+        accessibilityLabel={`${t('Plantillas del reparto')}. ${resumenReparto}`} // Texto leído: lo mismo que se ve (si está abierta lo dice aria-expanded).
         style={({ pressed }) => [estilos.cabecera, pressed && estilos.pulsada]} // Estilo.
       >
         {/* Icono en un círculo. */}
@@ -146,7 +149,7 @@ export function ConfiguracionReparto() {
         <View style={estilos.flexible}>
           <Text style={estilos.titulo}>{t('Plantillas del reparto')}</Text>
           <Text style={texto.secundario} numberOfLines={2}>
-            {reparto.filter((sec) => sec.porcentaje > 0).map((sec) => `${sec.nombre} ${porcentajeATexto(sec.porcentaje)}`).join(' · ')}
+            {resumenReparto}
           </Text>
         </View>
         {/* Flecha de desplegar. */}

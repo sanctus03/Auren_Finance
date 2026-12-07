@@ -133,6 +133,7 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
       {/* Zona con scroll. keyboardShouldPersistTaps permite tocar botones con el teclado abierto. */}
       <ScrollView
         ref={scroll} // Para subir arriba.
+        role="main" // Contenido principal de la pantalla (los lectores de pantalla saltan aquí directamente).
         contentContainerStyle={[estilos.contenido, { paddingTop: huecoArriba + espacio.s, paddingBottom: huecoAbajo }]} // Huecos.
         keyboardShouldPersistTaps="handled" // Toques con el teclado abierto.
         onScroll={conCabecera || enPestanas ? alDesplazar : undefined} // Con cabecera o en pestañas.

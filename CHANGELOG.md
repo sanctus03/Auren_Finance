@@ -8,6 +8,46 @@ La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con
 
 ---
 
+## 1.7.5 · Más clara, más accesible y más segura
+
+*7 de diciembre de 2026* · [Cambios respecto a la 1.7](https://github.com/sanctus03/Auren_Finance/compare/v1.7...v1.7.5)
+
+Revisión completa de todas las pantallas: diseño, accesibilidad, seguridad y fluidez. No hay funciones nuevas: todo lo que ya tenías se ve, se lee y responde mejor. El detalle de la revisión está en [`docs/revisiones/1.7.5.md`](docs/revisiones/1.7.5.md).
+
+### Diseño
+
+- **Cifras con el punto de los miles siempre**: antes se veía «8000,00 €» al lado de «10.000,00 €»; ahora todas las cantidades llevan su punto («8.000,00 €»), como en los bancos.
+- El **«%» y el «€» ya no se quedan solos** en la línea de abajo (por ejemplo, en el resumen de las plantillas del reparto).
+- **Plan mensual**: las filas de ingresos y gastos fijos enseñan la cuenta entera (antes «Cuenta nómi…»); el «Previsto» sobraba, porque ya lo dice la casilla vacía.
+- **Gráfico de Resumen** más limpio: solo marca los días en los que cambia algo, el último y el que tocas (antes un mes sin ingresos ponía 19 bolitas seguidas sobre el cero).
+- **Ajustes → Modo claro u oscuro**: «Automático» ya cabe en su caja (el icono va encima del nombre).
+- **Avisos en ámbar más oscuro** en modo claro («Te quedan 12,65 €», «Ha subido de precio», «Sin código»): se leen bien sobre el cristal.
+- **Mercados sin conexión**: en lugar de una caja en blanco, un aviso de que hace falta internet; los mercados se cargan solos al volver la conexión, y mientras cargan se ve «Cargando mercados…».
+
+### Accesibilidad
+
+- Los lectores de pantalla (VoiceOver, TalkBack) **ya saben qué está elegido**: qué pestaña, qué opción, qué casilla está marcada y qué tarjeta está abierta. En la web app esa información se perdía.
+- **Se puede ampliar la página con dos dedos** (antes estaba bloqueado). Los campos de texto pasan a 16 px para que el móvil no amplíe solo al escribir.
+- La casilla de «cobrado/pagado» del Plan ya no está dentro del botón de la fila (dos controles uno dentro de otro confundían a los lectores de pantalla).
+- Los nombres que leen los lectores de pantalla empiezan por lo que se ve escrito (útil para quien maneja el móvil con la voz), los gráficos se anuncian como imagen, la página tiene sus zonas (contenido principal y navegación) y los iconos ya no se leen como símbolos raros.
+- Una prueba automática impide volver a usar la forma antigua de indicar estos estados.
+
+### Seguridad
+
+- **Tipos de confianza (Trusted Types)** en la política de seguridad de la web: el navegador prohíbe meter HTML o código escrito como texto en la página (la vía típica de los ataques XSS) y solo deja cargar código de la propia app. Probado con todo: importar un extracto en PDF, el asistente, la copia en Dropbox y el funcionamiento sin conexión.
+- **Publicación más segura**: al construir la web en GitHub, las librerías se instalan **sin ejecutar sus programas de instalación**; si alguien colara código en una librería, no se ejecutaría en el ordenador que publica la app.
+- `npm audit`: siguen los 3 avisos moderados de la 1.7, solo en las herramientas de compilación (no llegan a la app).
+
+### Fluidez
+
+- Las cifras se escriben con un formateador que se prepara **una sola vez** por moneda (crearlo cada vez costaba unas 90 veces más). Al cambiar de pestaña, el tiempo en que la app está ocupada baja un **30 %** (medido con el procesador 4 veces más lento, 3 pasadas).
+
+### Por dentro
+
+- Revisión de arquitectura de la versión ([`docs/arquitectura`](docs/arquitectura/README.md)): los porcentajes y las cifras cortas del calendario se escriben en un solo módulo (`formato.ts`), con pruebas nuevas.
+
+---
+
 ## 1.7 · Objetivos, presupuestos y privacidad
 
 *3 de diciembre de 2026* · [Cambios respecto a la 1.6.8](https://github.com/sanctus03/Auren_Finance/compare/v1.6.8...v1.7)
