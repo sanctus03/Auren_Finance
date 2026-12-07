@@ -8,14 +8,16 @@
 // Navegación.
 import { router, type Href } from 'expo-router';
 // Componentes básicos de React Native.
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { crearEstilos, espacio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Utilidades.
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -63,11 +65,12 @@ export function PrimerosPasos() {
       {/* Lista de pasos. */}
       {pasos.map((paso, indice) => (
         // Cada paso es pulsable y lleva a su pantalla.
-        <Pressable
+        <Pulsable
+          variante="fila" // Resaltado de fila de lista.
           key={paso.texto} // Clave única.
           onPress={() => router.navigate(paso.destino)} // Navega al destino.
           accessibilityRole="button" // Es un botón.
-          style={({ pressed }) => [estilos.paso, pressed && estilos.pulsado]} // Estilo.
+          style={estilos.paso} // Estilo (el resaltado lo pone Pulsable).
         >
           {/* Icono: marca verde si está hecho; número si no. */}
           {paso.hecho ? (
@@ -81,7 +84,7 @@ export function PrimerosPasos() {
           <Text style={[texto.normal, estilos.flexible, paso.hecho && estilos.hecho]}>{paso.texto}</Text>
           {/* Flecha. */}
           <Icono nombre="chevron-forward" color={colores.textoSecundario} tamano={18} />
-        </Pressable>
+        </Pulsable>
       ))}
       {/* Botón para probar la app con datos de ejemplo. */}
       <Boton titulo={t('Probar con datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
@@ -92,7 +95,7 @@ export function PrimerosPasos() {
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
   // Fila de cada paso.
-  paso: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.xs },
+  paso: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.xs, borderRadius: radio.s }, // Esquinas para el resaltado al pulsar.
   // Opacidad al pulsar.
   pulsado: { opacity: 0.6 },
   // Número en blanco y negrita.

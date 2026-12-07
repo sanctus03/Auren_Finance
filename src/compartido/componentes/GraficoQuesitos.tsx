@@ -5,18 +5,18 @@
 // proporcional a su valor. El centro queda hueco para poner un texto (por
 // ejemplo, el total).
 //
-// Desde la 1.6.6 la tarta está SIEMPRE en 3D, como una pieza de cristal de
-// colores vista en perspectiva:
-//   - inclinada hacia atrás y con grosor (se ven sus paredes),
-//   - con la luz llegando desde arriba a la izquierda: un brillo sobre la cara
-//     de arriba, las paredes más oscuras en los lados (parecen curvas) y un
-//     reflejo fino en el borde de atrás,
-//   - con un filo de luz en el canto de cada quesito (aspecto de cristal) y,
-//     desde la 1.6.7, los bordes de cada cara redondeados como una burbuja,
-//   - y una sombra suave debajo.
+// Desde la 1.7.6 la tarta es un objeto físico bien iluminado (estética Apple):
+//   - inclinada hacia atrás y con un grosor fino (se ven sus paredes),
+//   - UNA sola luz, arriba a la izquierda: la cara de arriba lleva un degradado
+//     muy leve (algo más clara hacia la luz y algo más profunda al otro lado),
+//   - las paredes se sombrean según hacia dónde miran (Lambert) y son más
+//     oscuras abajo, con un filo de luz finísimo donde la cara de arriba
+//     se encuentra con la pared de fuera (el canto que pilla la luz),
+//   - y una sombra de contacto muy suave y desenfocada en el suelo.
+// Sin reflejos pintados, cúpulas ni rayas de luz.
 // Al tocar un quesito, la tarta se inclina un poco más con una animación: ese
-// quesito se levanta y se separa del resto, y los demás se apagan un poco. Al
-// tocarlo otra vez (o fuera de la tarta), vuelve a su postura.
+// quesito se levanta y se separa del resto, y los demás se atenúan (opacidad,
+// sin teñirse de pastel). Al tocarlo otra vez (o fuera de la tarta), vuelve.
 //
 // Los cálculos de la perspectiva están en geometria3d.ts. Con "Reducir
 // movimiento" (del móvil o de Ajustes → Efectos) el cambio es inmediato.
@@ -27,7 +27,7 @@ import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 // Componentes básicos de React Native.
 import { View, type GestureResponderEvent } from 'react-native';
 // Piezas de dibujo vectorial.
-import Svg, { ClipPath, Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
+import Svg, { Defs, Ellipse, G, LinearGradient, Path, RadialGradient, Stop } from 'react-native-svg';
 
 // Tema visual.
 import { crearEstilos, useTema } from '../tema';
@@ -35,13 +35,15 @@ import { crearEstilos, useTema } from '../tema';
 import { movimientoReducidoAhora } from '../efectos/efectos';
 // Cálculos de la perspectiva.
 import {
+  bordeArco,
   caraCorte,
   caraCorteVisible,
   caraSuperior,
   desplazamiento,
+  luzPared,
   medidasTarta,
+  oscuridadLuz,
   pared,
-  proyectar,
   puntoEnTarta,
   sombrear,
   suavizar,
@@ -70,6 +72,11 @@ interface Props {
 
 // Separación entre quesitos, en grados.
 const HUECO_GRADOS = 1.6;
+// Negro de las sombras y blanco de la luz (neutros físicos: no son colores de marca).
+const NEGRO = '#000000';
+const BLANCO = '#FFFFFF';
+// Opacidad a la que se atenúan los demás quesitos cuando hay uno elegido.
+const OPACIDAD_APAGADO = 0.72;
 // Duración de la animación (milisegundos).
 const DURACION = 380;
 
@@ -171,7 +178,7 @@ export function GraficoQuesitos({ quesitos, seleccionado = null, onSeleccionar, 
   const levantado = trozos.find((q) => q.id === elevado) ?? null;
   const resto = trozos.filter((q) => q !== levantado);
   // Opacidad de los demás cuando hay uno elegido (se apagan poco a poco).
-  const opacidadResto = levantado ? 1 - 0.5 * p : 1;
+  const opacidadResto = levantado ? 1 - (1 - OPACIDAD_APAGADO) * p : 1;
   // Vista del quesito levantado: separado hacia fuera en su dirección.
   const mover = levantado ? desplazamiento(vista, levantado.medio, separacion) : { x: 0, y: 0 };
   const vistaLevantado: Vista3D = { ...vista, cx: vista.cx + mover.x, cy: vista.cy + mover.y };
@@ -179,59 +186,66 @@ export function GraficoQuesitos({ quesitos, seleccionado = null, onSeleccionar, 
   const delante = levantado ? Math.max(0, -Math.cos((levantado.medio * Math.PI) / 180)) : 0; // 1 justo delante, 0 a los lados o detrás.
   const intrusion = Math.max(0, elevacion - mover.y) * delante; // Píxeles que tapa del hueco por abajo (sube "elevacion" y baja lo que se acerca).
 
-  // Luz de la cara de arriba: centro del brillo arriba a la izquierda de la tarta.
-  const luzX = cx - exterior * 0.45;
-  const luzY = cy - arriba - exterior * vista.k * 0.75;
-  // Intensidades de los brillos (más suaves en modo oscuro).
-  const brilloCara = oscuro ? 0.26 : 0.42; // Brillo de la cara de arriba.
-  const filo = oscuro ? 'rgba(255, 255, 255, 0.22)' : 'rgba(255, 255, 255, 0.6)'; // Filo de luz del canto.
-  const reflejo = oscuro ? 'rgba(255, 255, 255, 0.35)' : 'rgba(255, 255, 255, 0.85)'; // Reflejo del borde de atrás.
-  // Reflejo fino en el borde de atrás de la cara de arriba (de 300° a 50°, pasando por arriba).
-  const inicioReflejo = proyectar(vista, exterior - 1.5, 300, arriba);
-  const finReflejo = proyectar(vista, exterior - 1.5, 410, arriba);
-  // Trazo del reflejo: un arco de la elipse.
-  const trazoReflejo = `M ${inicioReflejo.x} ${inicioReflejo.y} A ${exterior - 1.5} ${(exterior - 1.5) * vista.k} 0 0 1 ${finReflejo.x} ${finReflejo.y}`;
+  // Altura (y) de la base de la tarta y media altura de su elipse (para colocar los degradados).
+  const yCara = cy - arriba;
+  const medioAlto = exterior * vista.k;
+  // Intensidades de la luz de la cara de arriba (algo más suave en modo oscuro, donde el blanco deslumbra).
+  const luzCara = oscuro ? 0.1 : 0.16; // Aclarado hacia la luz (arriba a la izquierda).
+  const sombraCara = oscuro ? 0.18 : 0.12; // Oscurecido en el lado opuesto.
+  // Filo de luz del canto (donde la cara de arriba se une a la pared de fuera).
+  const filo = oscuro ? 'rgba(255, 255, 255, 0.28)' : 'rgba(255, 255, 255, 0.55)';
+  // Paradas del degradado horizontal de la pared de fuera: la luz de cada ángulo (de 270° a 90° pasando por 180°, de izquierda a derecha).
+  const paradasExterior = [270, 240, 210, 180, 150, 120, 90].map((grados) => ({
+    // Posición horizontal relativa (0 = borde izquierdo, 1 = derecho): x = radio·sen(ángulo).
+    desplazamiento: (1 + Math.sin((grados * Math.PI) / 180)) / 2,
+    // Oscuridad según la luz que recibe la normal de la pared (apunta hacia fuera, al mismo ángulo).
+    opacidad: oscuridadLuz(luzPared(grados), 0, 0.3),
+  }));
+  // Lo mismo para la pared del hueco (mitad de atrás, de 270° a 90° pasando por 0°); su normal apunta hacia el centro (ángulo + 180°).
+  const paradasInterior = [270, 300, 330, 0, 30, 60, 90].map((grados) => ({
+    desplazamiento: (1 + Math.sin((grados * Math.PI) / 180)) / 2, // Posición horizontal relativa.
+    opacidad: oscuridadLuz(luzPared(grados + 180), 0.1, 0.4), // Dentro del hueco siempre algo más oscuro (menos luz ambiental).
+  }));
 
   // Dibuja las paredes (de fuera y del hueco) de un quesito, con su cara de arriba a la altura "tope".
   function paredes(q: (typeof trozos)[number], v: Vista3D, tope: number) {
     // Lista de trazos.
     return [
-      // Pared del hueco (la de atrás), más oscura porque está "dentro".
-      ...tramosParedInterior(q.desde, q.fin).map(([a, b]) => (
-        <Path key={`i${a}`} d={pared(v, interior, a, b, tope, grosor)} fill={sombrear(q.color, 0.45)} />
-      )),
-      // Pared de fuera (la de delante): su color algo oscurecido y, encima, la luz de cilindro.
-      ...tramosParedExterior(q.desde, q.fin).flatMap(([a, b]) => [
-        <Path key={`e${a}`} d={pared(v, exterior, a, b, tope, grosor)} fill={sombrear(q.color, 0.22)} />,
-        <Path key={`el${a}`} d={pared(v, exterior, a, b, tope, grosor)} fill={`url(#pared${id})`} />,
-      ]),
+      // Pared del hueco (la de atrás): color algo oscurecido y encima la sombra según hacia dónde mira.
+      ...tramosParedInterior(q.desde, q.fin).flatMap(([a, b]) => {
+        // Misma forma para el color y para su sombra.
+        const d = pared(v, interior, a, b, tope, grosor);
+        return [
+          <Path key={`i${a}`} d={d} fill={sombrear(q.color, 0.3)} />,
+          <Path key={`il${a}`} d={d} fill={`url(#paredInt${id})`} />,
+        ];
+      }),
+      // Pared de fuera (la de delante): color, sombra según la luz y, abajo, algo más oscura.
+      ...tramosParedExterior(q.desde, q.fin).flatMap(([a, b]) => {
+        // Misma forma para el color y sus dos sombras.
+        const d = pared(v, exterior, a, b, tope, grosor);
+        return [
+          <Path key={`e${a}`} d={d} fill={sombrear(q.color, 0.1)} />,
+          <Path key={`el${a}`} d={d} fill={`url(#paredExt${id})`} />,
+          <Path key={`ev${a}`} d={d} fill={`url(#paredAbajo${id})`} />,
+          // Filo de luz finísimo en el canto de arriba (el bisel que pilla la luz).
+          <Path key={`ef${a}`} d={bordeArco(v, exterior, a, b, tope)} stroke={filo} strokeWidth={0.8} strokeLinecap="round" fill="none" />,
+        ];
+      }),
     ];
   }
 
-  // Cara de arriba de un quesito: su color, el brillo de la luz y el filo del canto.
+  // Cara de arriba de un quesito: su color con el degradado leve de la luz (sin brillos ni bordes pintados).
   function cara(q: (typeof trozos)[number], v: Vista3D, tope: number, aclarar = 0) {
     // Trazo de la cara.
     const d = caraSuperior(v, exterior, interior, q.desde, q.fin, tope);
-    // Número del quesito (para dar un nombre único a su recorte).
-    const indice = trozos.indexOf(q);
-    // Color y, encima, la luz con el filo.
+    // Color y, encima, el degradado de la luz.
     return (
       <G key={`c${q.id}`}>
-        {/* Color del quesito (un poco más claro si está levantado). */}
+        {/* Color del quesito (apenas más claro si está levantado, porque recibe más luz). */}
         <Path d={d} fill={aclarar ? sombrear(q.color, -aclarar) : q.color} />
-        {/* Brillo de la luz y filo de cristal en el canto. */}
-        <Path d={d} fill={`url(#luz${id})`} stroke={filo} strokeWidth={0.8} strokeLinejoin="round" />
-        {/* Bordes redondeados (1.6.7): una franja por dentro de todos los bordes, clara en los de atrás y
-            oscura en los de delante, recortada a la cara; así cada quesito parece una burbuja de cristal. */}
-        <ClipPath id={`recorte${id}${indice}`}>
-          <Path d={d} />
-        </ClipPath>
-        <G clipPath={`url(#recorte${id}${indice})`}>
-          {/* Cinco franjas de distinto ancho, una encima de otra: juntas se ven más fuertes en el borde y se funden hacia dentro (curva suave). */}
-          {[14, 10, 7, 4, 2].map((ancho) => (
-            <Path key={`b${ancho}`} d={d} fill="none" stroke={`url(#bisel${id})`} strokeOpacity={0.3} strokeWidth={ancho} strokeLinejoin="round" />
-          ))}
-        </G>
+        {/* Degradado de la luz: más claro hacia arriba a la izquierda y algo más profundo al otro lado. */}
+        <Path d={d} fill={`url(#luz${id})`} />
       </G>
     );
   }
@@ -261,9 +275,14 @@ export function GraficoQuesitos({ quesitos, seleccionado = null, onSeleccionar, 
     onSeleccionar(!tocado || tocado.id === seleccionado ? null : tocado.id);
   }
 
-  // Radio medio y ancho del anillo (para la sombra).
-  const radioMedio = (exterior + interior) / 2;
-  const anchoAnillo = exterior - interior;
+  // Opacidad máxima de la sombra del suelo: unos 18 % en claro; más fuerte en oscuro (negro sobre casi negro).
+  const sombraSuelo = oscuro ? 0.42 : 0.18;
+  // Las dos sombras: desplazamiento, tamaño relativo a la tarta e intensidad; "hueco" y "borde" son dónde acaba el hueco y dónde está el canto
+  // de la tarta dentro de su elipse (de 0 en el centro a 1 en el borde), para dejar el hueco limpio y poner el máximo justo fuera del canto.
+  const sombrasSuelo = [
+    { dx: 3, dy: 8, escala: 1.1, intensidad: 0.75 }, // Amplia y difusa.
+    { dx: 2, dy: 4, escala: 1.03, intensidad: 1 }, // Pegada a la base.
+  ].map((sombra) => ({ ...sombra, hueco: interior / (exterior * sombra.escala), borde: 1 / sombra.escala }));
 
   // Dibujamos el gráfico.
   return (
@@ -272,42 +291,49 @@ export function GraficoQuesitos({ quesitos, seleccionado = null, onSeleccionar, 
       <Svg width={tamano} height={alto}>
         {/* Degradados de la luz. */}
         <Defs>
-          {/* Luz de la cara de arriba: brillo arriba a la izquierda que se apaga hacia abajo a la derecha. */}
-          <RadialGradient id={`luz${id}`} cx={luzX} cy={luzY} r={exterior * 1.7} gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={brilloCara} />
-            <Stop offset="0.42" stopColor="#FFFFFF" stopOpacity={0} />
-            <Stop offset="1" stopColor="#000000" stopOpacity={0.16} />
-          </RadialGradient>
-          {/* Bordes redondeados de las caras de arriba: claro arriba (la curva mira a la luz) y oscuro abajo (se curva hacia la pared). */}
-          <LinearGradient id={`bisel${id}`} x1={0} y1={cy - arriba - exterior * vista.k - elevacion} x2={0} y2={cy - arriba + exterior * vista.k + 4} gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor="#FFFFFF" stopOpacity={oscuro ? 0.3 : 0.55} />
-            <Stop offset="0.5" stopColor="#FFFFFF" stopOpacity={oscuro ? 0.08 : 0.16} />
-            <Stop offset="1" stopColor="#000000" stopOpacity={oscuro ? 0.3 : 0.2} />
+          {/* Cara de arriba: de la luz (arriba a la izquierda) a la sombra (abajo a la derecha), muy leve. */}
+          <LinearGradient id={`luz${id}`} x1={cx - exterior * 0.75} y1={yCara - medioAlto * 0.75} x2={cx + exterior * 0.75} y2={yCara + medioAlto * 0.75} gradientUnits="userSpaceOnUse">
+            <Stop offset="0" stopColor={BLANCO} stopOpacity={luzCara} />
+            <Stop offset="0.5" stopColor={BLANCO} stopOpacity={0} />
+            <Stop offset="1" stopColor={NEGRO} stopOpacity={sombraCara} />
           </LinearGradient>
-          {/* Luz de la pared de fuera: oscura en los lados (se curva) y con un brillo vertical a la izquierda. */}
-          <LinearGradient id={`pared${id}`} x1={cx - exterior} y1={0} x2={cx + exterior} y2={0} gradientUnits="userSpaceOnUse">
-            <Stop offset="0" stopColor="#000000" stopOpacity={0.4} />
-            <Stop offset="0.2" stopColor="#000000" stopOpacity={0.08} />
-            <Stop offset="0.38" stopColor="#FFFFFF" stopOpacity={oscuro ? 0.1 : 0.22} />
-            <Stop offset="0.6" stopColor="#000000" stopOpacity={0.04} />
-            <Stop offset="1" stopColor="#000000" stopOpacity={0.42} />
+          {/* Pared de fuera: sombra de izquierda (iluminada) a derecha (de espaldas a la luz), según su normal. */}
+          <LinearGradient id={`paredExt${id}`} x1={cx - exterior} y1={0} x2={cx + exterior} y2={0} gradientUnits="userSpaceOnUse">
+            {paradasExterior.map((parada) => (
+              <Stop key={`pe${parada.desplazamiento}`} offset={parada.desplazamiento} stopColor={NEGRO} stopOpacity={parada.opacidad} />
+            ))}
           </LinearGradient>
+          {/* Pared de fuera: más oscura hacia abajo (llega menos luz al pie). Por defecto se mide con la caja de cada pared. */}
+          <LinearGradient id={`paredAbajo${id}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={NEGRO} stopOpacity={0} />
+            <Stop offset="1" stopColor={NEGRO} stopOpacity={0.22} />
+          </LinearGradient>
+          {/* Pared del hueco: misma idea, según hacia dónde mira (hacia el centro). */}
+          <LinearGradient id={`paredInt${id}`} x1={cx - interior} y1={0} x2={cx + interior} y2={0} gradientUnits="userSpaceOnUse">
+            {paradasInterior.map((parada) => (
+              <Stop key={`pi${parada.desplazamiento}`} offset={parada.desplazamiento} stopColor={NEGRO} stopOpacity={parada.opacidad} />
+            ))}
+          </LinearGradient>
+          {/* Sombras del suelo: una por elipse; el hueco queda casi limpio (se ve el suelo) y la sombra es más fuerte justo fuera del canto y se funde hacia fuera. */}
+          {sombrasSuelo.map((sombra) => (
+            <RadialGradient key={`gs${sombra.dy}`} id={`suelo${sombra.dy}${id}`} cx="0.5" cy="0.5" r="0.5">
+              <Stop offset="0" stopColor={NEGRO} stopOpacity={0} />
+              <Stop offset={Math.max(0, sombra.hueco - 0.08)} stopColor={NEGRO} stopOpacity={0} />
+              <Stop offset={Math.min(0.95, sombra.borde)} stopColor={NEGRO} stopOpacity={sombraSuelo} />
+              <Stop offset="1" stopColor={NEGRO} stopOpacity={0} />
+            </RadialGradient>
+          ))}
         </Defs>
-        {/* Sombra suave bajo la tarta: dos elipses con borde ancho (una amplia y otra más pegada), sin tapar el hueco. */}
-        {[
-          { y: 9, ancho: 1.25, opacidad: 0.06 }, // Amplia y difusa.
-          { y: 4, ancho: 0.95, opacidad: 0.1 }, // Pegada.
-        ].map((s) => (
+        {/* Sombra de contacto en el suelo: una elipse amplia y otra más pegada, desplazadas un poco a la derecha (la luz viene de la izquierda). */}
+        {sombrasSuelo.map((sombra) => (
           <Ellipse
-            key={`s${s.y}`}
-            cx={cx} // Centro horizontal.
-            cy={cy + s.y} // Un poco por debajo de la base.
-            rx={radioMedio} // Radio medio del anillo.
-            ry={radioMedio * vista.k} // Aplastado como la tarta.
-            stroke="#000000" // Sombra negra...
-            strokeOpacity={vacio ? s.opacidad / 2 : s.opacidad} // ...muy suave.
-            strokeWidth={anchoAnillo * s.ancho} // Ancho del anillo.
-            fill="none" // Sin relleno: el hueco queda limpio.
+            key={`s${sombra.dy}`}
+            cx={cx + sombra.dx} // Algo a la derecha de la tarta.
+            cy={cy + sombra.dy} // Un poco por debajo de la base.
+            rx={exterior * sombra.escala} // Del tamaño de la tarta (más grande la difusa).
+            ry={exterior * sombra.escala * vista.k} // Aplastada como la tarta.
+            fill={`url(#suelo${sombra.dy}${id})`} // Degradado radial que se desvanece.
+            opacity={vacio ? sombra.intensidad / 2 : sombra.intensidad} // Más suave si no hay datos.
           />
         ))}
         {/* El resto de quesitos: primero todas las paredes y después las caras de arriba (así nada tapa lo que no debe). */}
@@ -316,24 +342,22 @@ export function GraficoQuesitos({ quesitos, seleccionado = null, onSeleccionar, 
             <G key={`p${q.id}`}>{paredes(q, vista, arriba)}</G>
           ))}
           {resto.map((q) => cara(q, vista, arriba))}
-          {/* Reflejo fino en el borde de atrás (la luz pegando en el canto); se apaga al levantar un quesito. */}
-          <Path d={trazoReflejo} stroke={reflejo} strokeOpacity={1 - p} strokeWidth={1.4} strokeLinecap="round" fill="none" />
         </G>
         {/* El quesito levantado, el último para que quede por encima de todo. */}
         {levantado ? (
           <G>
             {/* Paredes. */}
             {paredes(levantado, vistaLevantado, arriba + elevacion)}
-            {/* Cara de corte del principio (si mira hacia nosotros). */}
+            {/* Cara de corte del principio (si mira hacia nosotros), sombreada según su normal. */}
             {caraCorteVisible(levantado.desde, true) ? (
-              <Path d={caraCorte(vistaLevantado, exterior, interior, levantado.desde, arriba + elevacion, grosor)} fill={sombrear(levantado.color, 0.34)} />
+              <Path d={caraCorte(vistaLevantado, exterior, interior, levantado.desde, arriba + elevacion, grosor)} fill={sombrear(levantado.color, oscuridadLuz(luzPared(levantado.desde - 90), 0.08, 0.38))} />
             ) : null}
             {/* Cara de corte del final (si mira hacia nosotros). */}
             {caraCorteVisible(levantado.fin, false) ? (
-              <Path d={caraCorte(vistaLevantado, exterior, interior, levantado.fin, arriba + elevacion, grosor)} fill={sombrear(levantado.color, 0.34)} />
+              <Path d={caraCorte(vistaLevantado, exterior, interior, levantado.fin, arriba + elevacion, grosor)} fill={sombrear(levantado.color, oscuridadLuz(luzPared(levantado.fin + 90), 0.08, 0.38))} />
             ) : null}
-            {/* Cara de arriba, un poco más clara para que "brille". */}
-            {cara(levantado, vistaLevantado, arriba + elevacion, 0.1 * p)}
+            {/* Cara de arriba, apenas más clara: levantada recibe algo más de luz. */}
+            {cara(levantado, vistaLevantado, arriba + elevacion, 0.04 * p)}
           </G>
         ) : null}
       </Svg>

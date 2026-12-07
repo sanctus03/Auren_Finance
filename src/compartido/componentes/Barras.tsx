@@ -4,18 +4,18 @@
 //   - BarraProgreso: una barra que se llena según una proporción (0 a 1).
 //   - BarraSegmentada: una barra dividida en trozos de colores (el reparto),
 //     con una pequeña separación entre trozos.
-// Desde la 1.6.6 son 3D: el carril es un surco HUNDIDO en el cristal (sombra
-// por dentro arriba y un labio de luz abajo) y lo lleno es un TUBO de gel de
-// color (franja de brillo arriba, más oscuro abajo y un resplandor suave).
+// Estilo 1.7.6: carril en cápsula de gris translúcido (`relleno`) y relleno de
+// color liso con un degradado muy ligero (`rellenoBarra`). Sin tubos de gel,
+// brillos ni resplandores.
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { View, type ViewStyle } from 'react-native';
+import { View } from 'react-native';
 
 // Utilidad para limitar números.
 import { limitar } from '../utilidades';
 // Valores del tema visual.
-import { crearEstilos, hueco, radio, tuboGel, useTema } from '../tema';
+import { crearEstilos, radio, rellenoBarra } from '../tema';
 
 // Propiedades de la barra simple.
 interface PropsProgreso {
@@ -28,16 +28,14 @@ interface PropsProgreso {
 export function BarraProgreso({ proporcion, color, alto = 10 }: PropsProgreso) {
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // ¿Modo oscuro? (el brillo del gel es distinto).
-  const { oscuro } = useTema();
   // Convertimos la proporción en porcentaje entre 0 y 100 (nunca se sale de la barra).
   const porcentaje = limitar(proporcion, 0, 1) * 100;
   // Devolvemos la barra.
   return (
-    // Surco hundido de la barra.
+    // Carril de la barra.
     <View style={[estilos.fondo, { height: alto }]}>
-      {/* Tubo de gel con el ancho proporcional y el color indicado (sin nada si está vacía). */}
-      {porcentaje > 0 ? <View style={[estilos.lleno, { width: `${porcentaje}%` }, tuboGel(color, oscuro) as ViewStyle]} /> : null}
+      {/* Relleno liso con el ancho proporcional y el color indicado (sin nada si está vacía). */}
+      {porcentaje > 0 ? <View style={[estilos.lleno, { width: `${porcentaje}%` }, rellenoBarra(color)]} /> : null}
     </View>
   );
 }
@@ -52,18 +50,16 @@ interface PropsSegmentada {
 export function BarraSegmentada({ segmentos, alto = 14 }: PropsSegmentada) {
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // ¿Modo oscuro? (el brillo del gel es distinto).
-  const { oscuro } = useTema();
   // Devolvemos la barra.
   return (
-    // Surco hundido con los trozos dentro (separados por un hueco de 2 píxeles).
+    // Carril con los trozos dentro (separados por un hueco de 2 píxeles).
     <View style={[estilos.fila, { height: alto }]}>
       {/* Cada trozo ocupa espacio según su valor (flex reparte el ancho proporcionalmente). */}
       {segmentos
         .filter((segmento) => segmento.valor > 0) // Ignoramos los trozos vacíos.
         .map((segmento, indice) => (
-          // Trozo de gel con su color; flex = su valor.
-          <View key={indice} style={[estilos.trozo, { flex: segmento.valor }, tuboGel(segmento.color, oscuro) as ViewStyle]} />
+          // Trozo con su color; flex = su valor.
+          <View key={indice} style={[estilos.trozo, { flex: segmento.valor }, rellenoBarra(segmento.color)]} />
         ))}
     </View>
   );
@@ -71,22 +67,22 @@ export function BarraSegmentada({ segmentos, alto = 14 }: PropsSegmentada) {
 
 // Estilos de las barras (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Surco hundido con esquinas totalmente redondeadas; overflow oculta lo que se salga.
+  // Carril gris con esquinas totalmente redondeadas; overflow oculta lo que se salga.
   fondo: {
-    ...hueco(c), // Hundido en el cristal.
+    backgroundColor: c.relleno, // Gris translúcido del tema.
     width: '100%', // Todo el ancho.
     borderRadius: radio.total, // Píldora.
     overflow: 'hidden', // Nada se sale.
   },
-  // Parte llena: tubo de gel en forma de píldora.
+  // Parte llena: cápsula de color.
   lleno: { height: '100%', borderRadius: radio.total },
-  // Surco con los trozos en fila, separados entre sí, y un relleno fino para que se vean dentro.
+  // Carril con los trozos en fila, separados entre sí, y un relleno fino para que se vean dentro.
   fila: {
-    ...hueco(c), // Hundido en el cristal.
+    backgroundColor: c.relleno, // Gris translúcido del tema.
     width: '100%', // Todo el ancho.
     flexDirection: 'row', // Trozos en fila.
     gap: 2, // Separación entre trozos.
-    padding: 1.5, // Los trozos quedan dentro del surco.
+    padding: 1.5, // Los trozos quedan dentro del carril.
     borderRadius: radio.total, // Píldora.
     overflow: 'hidden', // Nada se sale.
   },

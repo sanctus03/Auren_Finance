@@ -11,7 +11,7 @@ import { router } from 'expo-router';
 // useMemo evita repetir cálculos.
 import { useMemo } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Icono.
 import { Icono } from '@/compartido/componentes/Icono';
@@ -21,8 +21,10 @@ import { mesActual } from '@/compartido/fechas';
 import { formatearPorcentaje } from '@/compartido/formato';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Tema visual.
-import { crearEstilos, espacio, radio, relieveTintado, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tinte, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero (oculto en modo privado).
@@ -37,7 +39,7 @@ import { colorPresupuesto } from './FilaPresupuesto';
 // Componente de los avisos.
 export function AvisosPresupuesto() {
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { colores, texto, oscuro } = useTema();
   // Estilos.
   const estilos = useEstilos();
   // Formato de dinero.
@@ -64,16 +66,16 @@ export function AvisosPresupuesto() {
             : t('Llevas el {0} de tu límite en {1}: te quedan {2}.', formatearPorcentaje(aviso.proporcion), categoria.nombre, dinero(aviso.restante));
         // Aviso pulsable.
         return (
-          <Pressable
+          <Pulsable
             key={aviso.categoriaId} // Clave.
             onPress={() => router.push('/presupuestos')} // Abre los presupuestos.
             accessibilityRole="button" // Botón.
             accessibilityLabel={mensaje} // Texto leído.
-            style={({ pressed }) => [estilos.aviso, relieveTintado(colores, color), pressed && estilos.pulsado]} // Aspecto.
+            style={[estilos.aviso, tinte(color, oscuro)]} // Aspecto teñido y efecto de pulsar.
           >
             <Icono nombre={aviso.estado === 'pasado' ? 'alert-circle' : 'warning-outline'} tamano={20} color={color} />
             <Text style={[texto.secundario, estilos.flexible, { color: colores.texto }]}>{mensaje}</Text>
-          </Pressable>
+          </Pulsable>
         );
       })}
     </View>
@@ -85,9 +87,7 @@ const useEstilos = crearEstilos(() => ({
   // Lista de avisos.
   lista: { gap: espacio.s },
   // Un aviso.
-  aviso: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, padding: espacio.m, borderRadius: radio.m },
+  aviso: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, padding: espacio.m, borderRadius: radio.m, },
   // Ocupa el espacio sobrante.
   flexible: { flex: 1 },
-  // Al pulsar.
-  pulsado: { opacity: 0.8 },
 }));

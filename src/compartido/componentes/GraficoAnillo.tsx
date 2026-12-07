@@ -6,9 +6,9 @@
 // cualquier contenido (por ejemplo, un texto).
 //
 // Es el mismo gráfico que el de quesitos (GraficoQuesitos), con el anillo más
-// fino: siempre en 3D (inclinado, con grosor y luz de cristal); al tocar un
-// trozo, el anillo se inclina un poco más y ese trozo se levanta; al tocarlo
-// otra vez, vuelve a su postura.
+// fino y la misma luz realista (arriba a la izquierda, paredes sombreadas,
+// sombra suave en el suelo); al tocar un trozo, el anillo se inclina un poco
+// más y ese trozo se levanta; al tocarlo otra vez, vuelve a su postura.
 // =============================================================================
 
 // Hooks y tipos de React.

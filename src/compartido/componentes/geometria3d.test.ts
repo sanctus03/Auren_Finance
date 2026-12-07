@@ -2,7 +2,10 @@
 
 // Funciones a probar.
 import {
+  bordeArco,
   caraCorteVisible,
+  luzPared,
+  oscuridadLuz,
   caraSuperior,
   desplazamiento,
   medidasTarta,
@@ -147,5 +150,42 @@ describe('medidasTarta', () => {
       expect(arriba.x).toBeGreaterThanOrEqual(0);
       expect(arriba.x).toBeLessThanOrEqual(tamano);
     }
+  });
+});
+
+// Luz de la tarta (arriba a la izquierda).
+describe('luzPared', () => {
+  // La normal que mira a la luz recibe el máximo y la contraria, el mínimo.
+  it('da 1 hacia la luz y -1 de espaldas', () => {
+    expect(luzPared(315)).toBeCloseTo(1);
+    expect(luzPared(135)).toBeCloseTo(-1);
+    // De canto (arriba a la derecha) no recibe luz directa.
+    expect(luzPared(45)).toBeCloseTo(0);
+  });
+  // La pared de la izquierda está más iluminada que la de la derecha.
+  it('ilumina más la izquierda que la derecha', () => {
+    expect(luzPared(270)).toBeGreaterThan(luzPared(90));
+  });
+});
+
+// Oscuridad según la luz.
+describe('oscuridadLuz', () => {
+  // Extremos y límites.
+  it('va del mínimo (de cara) al máximo (de espaldas)', () => {
+    expect(oscuridadLuz(1)).toBeCloseTo(0.04);
+    expect(oscuridadLuz(-1)).toBeCloseTo(0.34);
+    // Valores fuera de rango se recortan.
+    expect(oscuridadLuz(5)).toBeCloseTo(0.04);
+  });
+});
+
+// Borde de un arco.
+describe('bordeArco', () => {
+  // Es un trazo abierto: empieza con M, lleva un arco y no se cierra.
+  it('es un trazo abierto con un arco', () => {
+    const d = bordeArco(PLANA, 50, 90, 270, 0);
+    expect(d.startsWith('M ')).toBe(true);
+    expect(d).toContain('A ');
+    expect(d).not.toContain('Z');
   });
 });

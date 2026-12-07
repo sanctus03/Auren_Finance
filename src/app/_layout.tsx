@@ -120,8 +120,10 @@ export default function LayoutRaiz() {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     // Color de fondo de la página.
     document.body.style.backgroundColor = colores.fondo;
-    // Aura: manchas de luz de colores que se transparentan a través del cristal (ninguna con "sólida").
+    // Aura: dos luces muy suaves arriba (verde y azul) que se funden con el fondo liso (ninguna con "sólida").
     document.body.style.backgroundImage = fondoAura(colores);
+    // Las luces se pintan una sola vez, arriba (no se repiten hacia abajo).
+    document.body.style.backgroundRepeat = 'no-repeat';
     // Indicamos al navegador si la página es clara u oscura (barras de desplazamiento, formularios...).
     document.documentElement.style.colorScheme = oscuro ? 'dark' : 'light';
   }, [colores, oscuro]);

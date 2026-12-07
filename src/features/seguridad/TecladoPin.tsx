@@ -15,7 +15,9 @@ import { Animated, Pressable, Text, View } from 'react-native';
 // Icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, reflejoCristal, sombraCristal, sombraTecla, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, useTema } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Longitud del PIN.
 import { LONGITUD_PIN } from './cifrado';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -79,17 +81,17 @@ export function TecladoPin({ valor, onCambiar, deshabilitado, temblor = 0, izqui
   function tecla(cifra: string) {
     // Botón redondo con la cifra.
     return (
-      <Pressable
+      <Pulsable
         key={cifra} // Clave única.
         onPress={() => pulsar(cifra)} // Al pulsar, añadimos la cifra.
         disabled={deshabilitado} // Desactivada durante la espera.
         accessibilityRole="button" // Es un botón.
         accessibilityLabel={cifra} // Se lee la cifra.
-        style={({ pressed }) => [estilos.tecla, pressed && estilos.teclaPulsada, deshabilitado && estilos.apagada]} // Estilo.
+        style={(pulsado) => [estilos.tecla, pulsado && estilos.teclaPulsada, deshabilitado && estilos.apagada]} // Estilo con efecto de pulsar.
       >
         {/* Cifra. */}
         <Text style={estilos.cifra}>{cifra}</Text>
-      </Pressable>
+      </Pulsable>
     );
   }
 
@@ -103,7 +105,7 @@ export function TecladoPin({ valor, onCambiar, deshabilitado, temblor = 0, izqui
       >
         {Array.from({ length: LONGITUD_PIN }, (_, i) => (
           // Punto relleno si ya se ha escrito esa cifra.
-          <View key={i} style={[estilos.punto, { borderColor: colores.texto }, i < valor.length && { backgroundColor: colores.texto }]} />
+          <View key={i} style={[estilos.punto, i < valor.length && estilos.puntoLleno]} />
         ))}
       </Animated.View>
       {/* Teclado. */}
@@ -138,7 +140,7 @@ export function TecladoPin({ valor, onCambiar, deshabilitado, temblor = 0, izqui
 }
 
 // Tamaño de cada tecla redonda.
-const TECLA = 74;
+const TECLA = 76;
 
 // Estilos del teclado.
 const useEstilos = crearEstilos((c) => ({
@@ -146,31 +148,29 @@ const useEstilos = crearEstilos((c) => ({
   contenedor: { alignItems: 'center', gap: espacio.xl },
   // Fila de puntos.
   puntos: { flexDirection: 'row', gap: espacio.l },
-  // Cada punto: círculo con borde.
-  punto: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5 },
+  // Cada punto: círculo sencillo con un aro fino (vacío).
+  punto: { width: 14, height: 14, borderRadius: 7, borderWidth: 1.5, borderColor: c.texto },
+  // Punto escrito: relleno del color del texto.
+  puntoLleno: { backgroundColor: c.texto },
   // Teclado: filas con separación.
   teclado: { gap: espacio.m },
   // Fila de tres teclas.
   fila: { flexDirection: 'row', gap: espacio.xl },
-  // Tecla redonda de cristal en 3D (como el teclado de desbloqueo del iPhone, pero con grosor).
+  // Tecla redonda de material (como el teclado de desbloqueo del iPhone): relleno suave, sin brillos.
   tecla: {
     width: TECLA, // Ancho.
     height: TECLA, // Alto.
     borderRadius: TECLA / 2, // Redonda.
-    backgroundColor: c.cristal, // Cristal translúcido.
-    backgroundImage: reflejoCristal(c), // Reflejos del cristal.
-    borderWidth: 1, // Canto...
-    borderColor: c.cristalBorde, // ...luminoso.
-    boxShadow: sombraCristal(c, 1), // Relieve, grosor y sombra.
+    backgroundColor: c.relleno, // Relleno suave que deja ver el aura.
     alignItems: 'center', // Cifra centrada.
     justifyContent: 'center', // Cifra centrada.
   },
-  // Tecla mientras se pulsa: se ilumina y se hunde (pierde el grosor, como una tecla de verdad).
-  teclaPulsada: { backgroundColor: c.primarioSuave, transform: [{ scale: 0.95 }, { translateY: 3 }], boxShadow: sombraTecla(c, c.primario, true) },
+  // Tecla mientras se pulsa: se aclara hacia el color de la marca (la escala la pone el efecto de pulsar).
+  teclaPulsada: { backgroundColor: c.primarioSuave },
   // Tecla apagada (durante la espera).
   apagada: { opacity: 0.4 },
   // Número de la tecla.
-  cifra: { fontSize: 30, fontWeight: '400', color: c.texto },
+  cifra: { fontSize: 32, fontWeight: '300', color: c.texto, fontVariant: ['tabular-nums'] },
   // Hueco del tamaño de una tecla (para Face ID y borrar).
   hueco: { width: TECLA, height: TECLA, alignItems: 'center', justifyContent: 'center' },
 }));

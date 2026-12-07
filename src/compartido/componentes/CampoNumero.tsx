@@ -12,12 +12,12 @@
 // useState guarda lo que se está escribiendo.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Text, TextInput, View } from 'react-native';
+import { Platform, Text, TextInput, View, type ViewStyle } from 'react-native';
 
 // Convertir texto en número y número en texto.
 import { numeroATexto, parsearImporte } from '../formato';
 // Tema visual.
-import { crearEstilos, espacio, hueco, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, fuenteCifras, radio, tipografia, useTema } from '../tema';
 
 // Propiedades del campo.
 interface Props {
@@ -34,6 +34,8 @@ export function CampoNumero({ valor, onCambiar, sufijo, etiqueta, deshabilitado 
   const { colores } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // ¿Tiene el foco? (anillo del color de la marca).
+  const [enfocado, setEnfocado] = useState(false);
   // Texto que se está escribiendo (null = el usuario no está escribiendo en esta caja).
   const [borrador, setBorrador] = useState<string | null>(null);
   // Lo que se ve: lo que se escribe o, si no, el valor formateado.
@@ -53,13 +55,23 @@ export function CampoNumero({ valor, onCambiar, sufijo, etiqueta, deshabilitado 
 
   // Dibujamos la caja.
   return (
-    <View style={[estilos.caja, deshabilitado && estilos.deshabilitada]}>
+    <View style={[estilos.caja, enfocado && estilos.cajaEnfocada, deshabilitado && estilos.deshabilitada]}>
       {/* Caja de texto numérica. */}
       <TextInput
         value={mostrado} // Texto visible.
         onChangeText={cambiarTexto} // Al escribir.
-        onFocus={() => setBorrador(numeroATexto(valor))} // Al entrar, empezamos a editar.
-        onBlur={() => setBorrador(null)} // Al salir, volvemos a mostrar el valor formateado.
+        onFocus={() => {
+          // Al entrar, empezamos a editar...
+          setBorrador(numeroATexto(valor));
+          // ...y se enciende el anillo.
+          setEnfocado(true);
+        }}
+        onBlur={() => {
+          // Al salir, volvemos a mostrar el valor formateado...
+          setBorrador(null);
+          // ...y se apaga el anillo.
+          setEnfocado(false);
+        }}
         keyboardType="decimal-pad" // Teclado numérico con coma.
         editable={!deshabilitado} // Bloqueada si está deshabilitada.
         selectTextOnFocus // Al tocar, se selecciona todo para escribir encima.
@@ -75,16 +87,19 @@ export function CampoNumero({ valor, onCambiar, sufijo, etiqueta, deshabilitado 
 
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Caja hundida en el cristal, en fila con el símbolo.
+  // Caja con relleno gris (sin bordes ni sombras hundidas), en fila con el símbolo.
   caja: {
-    ...hueco(c), // Hundida en el cristal (fondo, borde y sombras).
+    backgroundColor: c.relleno, // Relleno gris.
     flexDirection: 'row', // Número y símbolo en fila.
     alignItems: 'center', // Centrados.
-    borderRadius: radio.m, // Esquinas.
+    borderRadius: radio.s, // Esquinas (12).
+    ...(Platform.OS === 'web' ? ({ transitionProperty: 'box-shadow', transitionDuration: '150ms' } as ViewStyle) : null), // El anillo aparece con un fundido.
     paddingHorizontal: espacio.m, // Relleno lateral.
     flex: 1, // Ocupa el espacio que le den.
     minWidth: 0, // Puede encogerse.
   },
+  // Con el foco: anillo del color de la marca.
+  cajaEnfocada: { boxShadow: `0 0 0 2px ${c.primario}` },
   // Aspecto apagado cuando está deshabilitada.
   deshabilitada: { opacity: 0.5 },
   // El número ocupa el espacio sobrante y va alineado a la derecha.
@@ -93,8 +108,11 @@ const useEstilos = crearEstilos((c) => ({
     minWidth: 0, // Puede encogerse.
     paddingVertical: espacio.s + 2, // Relleno vertical.
     fontSize: tipografia.campo, // Tamaño de letra (16 px: el iPhone no amplía la página al escribir).
-    fontWeight: '700', // Negrita.
+    fontWeight: '600', // Seminegrita.
+    fontFamily: fuenteCifras, // Cifras redondeadas.
+    fontVariant: ['tabular-nums'], // Números de ancho fijo.
     color: c.texto, // Color del texto.
+    outlineWidth: 0, // Sin el contorno del navegador (el anillo lo dibuja la caja).
     textAlign: 'right', // Número a la derecha, junto al símbolo.
   },
   // Símbolo en gris.

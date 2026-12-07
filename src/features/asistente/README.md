@@ -75,3 +75,7 @@ Muchas respuestas llevan un botón **"Ir a..."** a la pantalla de la que hablan 
 | `tipos.ts` | Tipos del asistente. |
 | `conocimiento/` | La base de conocimiento, un archivo por tema (`index.ts` las junta, `crear.ts` añade el tema a cada entrada). |
 | `asistente.test.ts` | Pruebas automáticas. |
+
+## Aspecto (desde la 1.7.6)
+
+Burbujas al estilo de un chat moderno con los colores de la marca: la del usuario, color de la marca con texto blanco; la del asistente, superficie `elevada`; ambas con esquinas de 20 px y la «cola» de 6 px. Las sugerencias son cápsulas teñidas, la barra de escribir es de cristal (`vidrio`) y el botón de enviar es un círculo liso de la marca. Sin brillos.

@@ -15,7 +15,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de porcentajes.
 import { formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, radio, sombraTecla, tipografia, useTema, type Colores } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tinte, tipografia, useTema, type Colores } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Tipos del cálculo.
@@ -23,17 +23,17 @@ import type { EstadoMes, ResumenMes } from './capacidad';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
-// Aspecto de cada estado (texto de la etiqueta, color, fondo e icono) con los colores del modo actual.
+// Aspecto de cada estado (texto de la etiqueta, color e icono) con los colores del modo actual.
 // Se exporta porque la página de Inicio también lo usa.
-export function aspectoEstado(estado: EstadoMes, c: Colores): { texto: string; color: string; fondo: string; icono: NombreIcono } {
+export function aspectoEstado(estado: EstadoMes, c: Colores): { texto: string; color: string; icono: NombreIcono } {
   // Sin ingresos: gris.
-  if (estado === 'sin-ingresos') return { texto: t('Sin datos'), color: c.textoSecundario, fondo: c.tarjetaSuave, icono: 'help-circle' };
+  if (estado === 'sin-ingresos') return { texto: t('Sin datos'), color: c.textoSecundario, icono: 'help-circle' };
   // Bien: verde.
-  if (estado === 'bien') return { texto: t('Vas bien'), color: c.ingreso, fondo: c.ingresoSuave, icono: 'happy-outline' };
+  if (estado === 'bien') return { texto: t('Vas bien'), color: c.ingreso, icono: 'happy-outline' };
   // Justo: naranja.
-  if (estado === 'justo') return { texto: t('Vas justo'), color: c.aviso, fondo: c.avisoSuave, icono: 'warning-outline' };
+  if (estado === 'justo') return { texto: t('Vas justo'), color: c.aviso, icono: 'warning-outline' };
   // Excedido: rojo.
-  return { texto: t('Te has pasado'), color: c.gasto, fondo: c.gastoSuave, icono: 'alert-circle-outline' };
+  return { texto: t('Te has pasado'), color: c.gasto, icono: 'alert-circle-outline' };
 }
 
 // Propiedades de la tarjeta.
@@ -47,7 +47,7 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { colores, texto, oscuro } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Aspecto según el estado del mes.
@@ -64,8 +64,8 @@ export function TarjetaCapacidad({ resumen, media }: Props) {
       titulo={t('Capacidad de gasto')}
       icono="wallet-outline"
       derecha={
-        // Etiqueta de color con icono y texto del estado.
-        <View style={[estilos.etiqueta, { backgroundColor: aspecto.fondo, boxShadow: sombraTecla(colores, aspecto.color) }]}>
+        // Cápsula teñida del color del estado, con icono y texto.
+        <View style={[estilos.etiqueta, tinte(aspecto.color, oscuro)]}>
           <Icono nombre={aspecto.icono} tamano={14} color={aspecto.color} />
           <Text style={[estilos.textoEtiqueta, { color: aspecto.color }]}>{aspecto.texto}</Text>
         </View>
@@ -141,9 +141,8 @@ function Consejo({ icono, color, children }: { icono: NombreIcono; color?: strin
 
 // Estilos de la tarjeta (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos(() => ({
-  // Etiqueta de estado tipo "píldora": una pequeña tecla de cristal teñida (canto de su color).
+  // Etiqueta de estado tipo cápsula (el tinte lo pone el componente).
   etiqueta: {
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
     gap: espacio.xs, // Separación.

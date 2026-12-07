@@ -25,15 +25,15 @@ import { RuedasFecha } from '@/compartido/componentes/RuedaFecha';
 // Funciones de fechas.
 import { mesActual, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, relieveInterior, sombraTecla, superficieCristal, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, elevacion, espacio, material, radio, tipografia, useTema } from '@/compartido/tema';
 // Almacén de datos (aquí viven el mes y el rango elegidos).
 import { useAlmacen } from '@/datos/almacen';
 // Funciones del periodo.
 import { atajosDeRango, esUnMes, mesesDelPeriodo, nombrePeriodo, ordenarRango, periodoActual, periodoEnFrase, type RangoMeses } from './periodo';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
-// Burbuja de cristal de color con un icono.
-import { GemaIcono } from '@/compartido/componentes/GemaIcono';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 
 // Propiedades del selector.
 interface Props {
@@ -64,16 +64,17 @@ export function SelectorPeriodo({ soloMes = false }: Props) {
   return (
     <View style={estilos.fila}>
       {/* Botón principal: abre la ventana con las ruedas. */}
-      <Pressable
+      <Pulsable
+        sombraPulsada // Sombra más corta mientras se pulsa.
         onPress={() => setAbierta(true)} // Abre la ventana.
         accessibilityRole="button" // Botón para lectores de pantalla.
         // Texto leído: empieza por lo mismo que se ve («Mes Diciembre 2026»), para que quien maneja el móvil con la voz
         // pueda decir lo que lee en pantalla.
         accessibilityLabel={t('{0} {1}. Toca para cambiarlo', esUnMes(periodo) ? t('Mes') : t('{0} meses', mesesDelPeriodo(periodo).length), nombrePeriodo(periodo))}
-        style={({ pressed }) => [estilos.boton, pressed && estilos.pulsado]} // Estilo.
+        style={estilos.boton} // Estilo, hundido y sombra corta al pulsar.
       >
-        {/* Icono de calendario en un círculo suave. */}
-        <GemaIcono icono="calendar-outline" tamano={34} tamanoIcono={18} />
+        {/* Símbolo de calendario del color de la marca (sin azulejo). */}
+        <Icono nombre="calendar-outline" tamano={22} color={colores.primario} />
         {/* Textos: qué se está viendo y el nombre del periodo. */}
         <View style={estilos.textos}>
           <Text style={estilos.pista}>{esUnMes(periodo) ? t('Mes') : t('{0} meses', mesesDelPeriodo(periodo).length)}</Text>
@@ -83,17 +84,17 @@ export function SelectorPeriodo({ soloMes = false }: Props) {
         </View>
         {/* Flecha que indica que se despliega. */}
         <Icono nombre="chevron-down" tamano={18} color={colores.textoSecundario} />
-      </Pressable>
+      </Pulsable>
       {/* Si no se ve el mes actual, acceso rápido para volver a él. */}
       {!esMesActual ? (
-        <Pressable
+        <Pulsable
           onPress={() => cambiarMes(mesActual())} // Vuelve al mes actual.
           accessibilityRole="button" // Botón.
           accessibilityLabel={t('Volver al mes actual')} // Texto leído.
-          style={({ pressed }) => [estilos.hoy, pressed && estilos.pulsado]} // Estilo.
+          style={estilos.hoy} // Estilo y efecto de pulsar.
         >
           <Text style={estilos.textoHoy}>{t('Este mes')}</Text>
-        </Pressable>
+        </Pulsable>
       ) : null}
       {/* Ventana con las ruedas (solo existe mientras está abierta). */}
       {abierta ? (
@@ -198,15 +199,15 @@ function HojaPeriodo({ inicial, soloMes, onAceptar, onCerrar }: PropsHoja) {
               const marcado = atajo.rango.desde === resultado.desde && atajo.rango.hasta === resultado.hasta;
               // Píldora del atajo.
               return (
-                <Pressable
+                <Pulsable
                   key={atajo.nombre} // Clave única.
                   onPress={() => ponerRango(atajo.rango)} // Pone el rango.
                   accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
                   aria-checked={marcado} // ¿Marcado?
-                  style={[estilos.atajo, marcado && estilos.atajoMarcado]} // Estilo.
+                  style={[estilos.atajo, marcado && estilos.atajoMarcado]} // Estilo y efecto de pulsar.
                 >
                   <Text style={[estilos.textoAtajo, marcado && estilos.textoAtajoMarcado]}>{atajo.nombre}</Text>
-                </Pressable>
+                </Pulsable>
               );
             })}
           </View>
@@ -271,79 +272,69 @@ function CajaExtremo({ titulo, mes, activo, onPress }: { titulo: string; mes: st
 const useEstilos = crearEstilos((c) => ({
   // Fila con el botón principal y "Este mes".
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
-  // Botón principal: una lámina de cristal en 3D, como una tarjeta.
+  // Botón principal: tarjeta tranquila de material con elevación 1.
   boton: {
-    ...superficieCristal(c), // Cristal en relieve (canto, grosor, reflejos y sombras).
+    ...material(c, 1), // Relleno casi opaco y sombras reales.
     flex: 1, // Ocupa el espacio sobrante.
     flexDirection: 'row', // Icono, textos y flecha en fila.
     alignItems: 'center', // Centrados en vertical.
     gap: espacio.m, // Separación.
     borderRadius: radio.l, // Esquinas redondeadas.
-    paddingVertical: espacio.s, // Relleno vertical.
-    paddingHorizontal: espacio.m, // Relleno lateral.
+    paddingVertical: espacio.s + 2, // Relleno vertical.
+    paddingHorizontal: espacio.l, // Relleno lateral.
   },
-  // Mientras se pulsa: se hunde.
-  pulsado: { opacity: 0.85, transform: [{ scale: 0.99 }, { translateY: 2 }] },
   // Columna de textos.
   textos: { flex: 1 },
   // Texto pequeño de arriba ("Mes" o "3 meses").
   pista: { fontSize: 11, fontWeight: '600', color: c.textoSecundario, textTransform: 'uppercase', letterSpacing: 0.6 },
   // Nombre del periodo.
-  nombre: { fontSize: tipografia.subtitulo, fontWeight: '700', color: c.texto },
-  // Botón "Este mes": una tecla de cristal teñida de la marca.
+  nombre: { fontSize: tipografia.subtitulo, fontWeight: '600', color: c.texto, letterSpacing: -0.2 },
+  // Botón "Este mes": cápsula teñida de la marca.
   hoy: {
     backgroundColor: c.primarioSuave, // Tinte suave.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    borderWidth: 1, // Canto...
-    borderColor: c.cristalBorde, // ...luminoso.
-    boxShadow: sombraTecla(c, c.primario), // Relieve con canto teñido.
-    borderRadius: radio.total, // Píldora.
+    borderRadius: radio.total, // Cápsula.
     paddingHorizontal: espacio.m, // Relleno lateral.
     paddingVertical: espacio.s + 2, // Relleno vertical.
   },
   // Texto de "Este mes".
-  textoHoy: { fontSize: tipografia.pequeno, fontWeight: '700', color: c.primario },
-  // Interruptor de modo: un surco hundido con dos botones.
-  segmentos: { ...hueco(c), flexDirection: 'row', borderRadius: radio.m, padding: 3 },
+  textoHoy: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.primario },
+  // Interruptor de modo: carril gris con dos botones.
+  segmentos: { backgroundColor: c.relleno, flexDirection: 'row', borderRadius: radio.s, padding: 3 },
   // Cada botón del interruptor.
-  segmento: { flex: 1, paddingVertical: espacio.s, borderRadius: radio.s, alignItems: 'center' },
-  // Botón activo: una lámina de cristal que sobresale del surco.
-  segmentoActivo: { ...relieveInterior(c), backgroundColor: c.tarjeta },
+  segmento: { flex: 1, paddingVertical: espacio.s, borderRadius: radio.s - 3, alignItems: 'center' },
+  // Botón activo: pastilla elevada que flota sobre el carril.
+  segmentoActivo: { backgroundColor: c.elevada, boxShadow: elevacion(c, 1) },
   // Texto de los botones.
-  textoSegmento: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
+  textoSegmento: { fontSize: tipografia.pequeno, fontWeight: '500', color: c.textoSecundario },
   // Texto del botón activo.
-  textoSegmentoActivo: { color: c.texto, fontWeight: '700' },
+  textoSegmentoActivo: { color: c.texto, fontWeight: '600' },
   // Fila Desde → Hasta.
   extremos: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
-  // Caja de un extremo: lámina de cristal en relieve.
-  extremo: { ...relieveInterior(c), flex: 1, borderRadius: radio.m, padding: espacio.s, alignItems: 'center' },
-  // Caja del extremo que se está cambiando: teñida de la marca, con su canto verde.
-  extremoActivo: { borderColor: c.primario, backgroundColor: c.primarioSuave, boxShadow: sombraTecla(c, c.primario) },
+  // Caja de un extremo: relleno gris suave.
+  extremo: { backgroundColor: c.relleno, flex: 1, borderRadius: radio.m, padding: espacio.s, alignItems: 'center' },
+  // Caja del extremo que se está cambiando: teñida de la marca.
+  extremoActivo: { backgroundColor: c.primarioSuave },
   // Título "Desde"/"Hasta".
   tituloExtremo: { fontSize: 11, fontWeight: '600', color: c.textoSecundario, textTransform: 'uppercase', letterSpacing: 0.6 },
   // Mes del extremo.
-  mesExtremo: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
+  mesExtremo: { fontSize: tipografia.normal, fontWeight: '600', color: c.texto },
   // Mes del extremo activo.
   mesExtremoActivo: { color: c.primario },
   // Atajos en filas que saltan de línea.
   atajos: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s, justifyContent: 'center' },
-  // Píldora de un atajo: una tecla de cristal.
+  // Cápsula de un atajo: gris suave.
   atajo: {
-    borderRadius: radio.total, // Píldora.
-    borderWidth: 1, // Canto...
-    borderColor: c.cristalBorde, // ...luminoso.
-    backgroundColor: c.cristal, // Cristal.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    boxShadow: sombraTecla(c, c.textoSecundario), // Relieve con canto gris.
+    borderRadius: radio.total, // Cápsula.
+    backgroundColor: c.relleno, // Gris translúcido.
     paddingHorizontal: espacio.m, // Relleno lateral.
     paddingVertical: 6, // Relleno vertical.
   },
-  // Atajo marcado: teñido de la marca, con su canto verde.
-  atajoMarcado: { borderColor: c.primario, backgroundColor: c.primarioSuave, boxShadow: sombraTecla(c, c.primario) },
+  // Atajo marcado: teñido de la marca.
+  atajoMarcado: { backgroundColor: c.primarioSuave },
   // Texto del atajo.
   textoAtajo: { fontSize: tipografia.pequeno, color: c.texto },
   // Texto del atajo marcado.
-  textoAtajoMarcado: { color: c.primario, fontWeight: '700' },
+  textoAtajoMarcado: { color: c.primario, fontWeight: '600' },
   // Periodo resultante en palabras.
   resumen: { textAlign: 'center' },
 }));

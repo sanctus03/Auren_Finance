@@ -9,7 +9,7 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { BarraProgreso } from '@/compartido/componentes/Barras';
@@ -17,7 +17,7 @@ import { Icono } from '@/compartido/componentes/Icono';
 // Formato de porcentajes e importes.
 import { formatearPorcentaje, importeATexto } from '@/compartido/formato';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, sombraTecla, superficieCristal, tipografia, tuboGel, useTema } from '@/compartido/tema';
+import { crearEstilos, esPaletaOscura, espacio, fuenteCifras, material, radio, tinte, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero con la moneda elegida.
 import { useMoneda } from '@/datos/useMoneda';
 // Saber si una cuenta da intereses.
@@ -28,7 +28,9 @@ import { infoTipoCuenta } from '@/features/cuentas/tipos';
 import type { PorcionCuenta } from './calculos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
-// Burbuja de cristal de color con un icono.
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
+// Azulejo de color con un icono.
 import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 
 // Ancho de cada ficha en píxeles (la fila deslizable lo usa para "encajar" las fichas).
@@ -46,7 +48,7 @@ interface PropsFicha {
 // Recuadro con la información de una cuenta.
 export function FichaCuenta({ porcion, onPress }: PropsFicha) {
   // Colores y textos del modo actual.
-  const { colores, texto, oscuro } = useTema();
+  const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Separamos la cuenta y su proporción.
@@ -67,17 +69,16 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
   // Dibujamos la ficha.
   return (
     // Recuadro pulsable.
-    <Pressable
+    <Pulsable
+      sombraPulsada // Sombra más corta mientras se pulsa.
       onPress={onPress} // Abrir el formulario.
       accessibilityRole="button" // Es un botón.
       accessibilityLabel={`${cuenta.nombre}: ${dinero(cuenta.saldo)}`} // Lo que leen los lectores de pantalla.
-      style={({ pressed }) => [estilos.ficha, pressed && estilos.pulsada]} // Estilo.
+      style={estilos.ficha} // Estilo, hundido y sombra corta al pulsar.
     >
-      {/* Franja superior con el color de la cuenta. */}
-      <View style={[estilos.franja, tuboGel(cuenta.color, oscuro) as ViewStyle]} />
       {/* Fila superior: icono a la izquierda y porcentaje a la derecha. */}
       <View style={estilos.filaSuperior}>
-        {/* Círculo con el icono del tipo, en el color de la cuenta. */}
+        {/* Azulejo con el icono del tipo, en el color de la cuenta. */}
         <GemaIcono icono={tipo.icono} color={cuenta.color} tamano={40} tamanoIcono={20} />
         {/* Porcentaje del dinero total. */}
         <Text style={[texto.secundario, estilos.porcentaje]}>{formatearPorcentaje(proporcion)}</Text>
@@ -111,7 +112,7 @@ export function FichaCuenta({ porcion, onPress }: PropsFicha) {
       )}
       {/* Barra con la parte del total, en el color de la cuenta. */}
       <BarraProgreso proporcion={proporcion} color={cuenta.color} alto={6} />
-    </Pressable>
+    </Pulsable>
   );
 }
 
@@ -127,17 +128,17 @@ export function FichaNuevaCuenta({ onPress }: { onPress: () => void }) {
   // Dibujamos la ficha.
   return (
     // Recuadro pulsable con borde discontinuo.
-    <Pressable
+    <Pulsable
       onPress={onPress} // Abrir el formulario de cuenta nueva.
       accessibilityRole="button" // Es un botón.
       accessibilityLabel={t('Añadir cuenta')} // Lo que leen los lectores de pantalla.
-      style={({ pressed }) => [estilos.ficha, estilos.nueva, pressed && estilos.pulsada]} // Estilo.
+      style={[estilos.ficha, estilos.nueva]} // Estilo y efecto de pulsar.
     >
-      {/* Círculo verde claro con un "+". */}
+      {/* Azulejo de la marca con un "+". */}
       <GemaIcono icono="add" tamano={40} tamanoIcono={24} />
       {/* Texto. */}
       <Text style={[estilos.nombre, estilos.textoNueva, { color: colores.primario }]}>{t('Añadir cuenta')}</Text>
-    </Pressable>
+    </Pulsable>
   );
 }
 
@@ -146,38 +147,30 @@ const useEstilos = crearEstilos((c) => ({
   // Recuadro base con ancho fijo (todas iguales en la fila deslizable).
   ficha: {
     width: ANCHO_FICHA, // Ancho fijo.
-    ...superficieCristal(c), // Lámina de cristal (relleno translúcido, canto, reflejo y sombra).
+    ...material(c, 1), // Material: relleno casi opaco y sombras reales.
     borderRadius: radio.l, // Esquinas redondeadas.
     padding: espacio.l, // Relleno interior.
-    paddingTop: espacio.l + 4, // Algo más arriba para dejar sitio a la franja de color.
     gap: espacio.xs, // Separación entre elementos.
-    overflow: 'hidden', // Recorta la franja de color con las esquinas redondeadas.
+    overflow: 'hidden', // Recorta el contenido con las esquinas redondeadas.
   },
-  // Franja de gel de color pegada arriba, de lado a lado.
-  franja: { position: 'absolute', top: 0, left: 0, right: 0, height: 5 },
-  // Al pulsar: se hunde (más pequeña y un poco más abajo).
-  pulsada: { transform: [{ scale: 0.97 }, { translateY: 2 }] },
   // Fila del icono y el porcentaje.
   filaSuperior: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: espacio.xs },
-  // Círculo del icono: una lente de cristal del color de la cuenta.
   // Porcentaje del total, en negrita suave.
-  porcentaje: { fontWeight: '700' },
+  porcentaje: { fontWeight: '600' },
   // Nombre de la cuenta en seminegrita.
-  nombre: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
+  nombre: { fontSize: tipografia.normal, fontWeight: '600', color: c.texto },
   // Subtítulo (tipo y banco), algo más pequeño.
   subtitulo: { fontSize: tipografia.pequeno },
-  // Saldo grande y en negrita.
-  saldo: { fontSize: 21, fontWeight: '800', color: c.texto, marginTop: espacio.s, letterSpacing: -0.3 },
-  // Pastilla de rendimiento: verde claro, ajustada a su contenido.
+  // Saldo grande: redondeado, de ancho fijo y con el espaciado algo cerrado.
+  saldo: { fontSize: 22, fontWeight: '700', color: c.texto, marginTop: espacio.s, letterSpacing: -0.4, fontFamily: fuenteCifras, fontVariant: ['tabular-nums'] },
+  // Pastilla de rendimiento: cápsula verde teñida, ajustada a su contenido.
   etiquetaRendimiento: {
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
     alignSelf: 'flex-start', // Solo ocupa lo que necesita.
     gap: 4, // Separación.
-    backgroundColor: c.ingresoSuave, // Verde muy suave.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    boxShadow: sombraTecla(c, c.ingreso), // Pequeña tecla con canto verde.
-    borderRadius: radio.total, // Forma de píldora.
+    ...tinte(c.ingreso, esPaletaOscura(c)), // Verde teñido.
+    borderRadius: radio.total, // Forma de cápsula.
     paddingVertical: 2, // Relleno vertical.
     paddingHorizontal: espacio.s, // Relleno horizontal.
     marginBottom: espacio.xs, // Separación con la barra.
@@ -186,15 +179,15 @@ const useEstilos = crearEstilos((c) => ({
   // Hueco del mismo alto que la pastilla (para cuentas sin rendimiento).
   huecoRendimiento: { height: 20, marginBottom: espacio.xs },
   // Texto de la pastilla de rendimiento.
-  textoRendimiento: { color: c.ingreso, fontSize: 12, fontWeight: '700', flexShrink: 1 },
-  // Ficha de "añadir": un hueco hundido en el cristal con borde discontinuo y el contenido centrado.
+  textoRendimiento: { color: c.ingreso, fontSize: 12, fontWeight: '600', flexShrink: 1 },
+  // Ficha de "añadir": relleno gris suave con borde discontinuo de la marca y el contenido centrado.
   nueva: {
-    ...hueco(c), // Hundida (fondo, sombras).
+    backgroundColor: c.relleno, // Gris translúcido.
+    boxShadow: 'none', // Sin sombras: es un hueco para rellenar.
     width: 132, // Más estrecha que una ficha normal.
+    borderWidth: 1.5, // Borde fino.
     borderStyle: 'dashed', // Borde discontinuo.
     borderColor: c.primario, // Color principal.
-    paddingTop: espacio.l, // Sin hueco extra arriba (esta ficha no tiene franja).
-    backgroundImage: 'none', // Sin reflejo.
     alignItems: 'center', // Centrado en horizontal.
     justifyContent: 'center', // Y en vertical.
     gap: espacio.s, // Separación entre icono y texto.

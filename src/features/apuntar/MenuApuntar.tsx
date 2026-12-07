@@ -9,20 +9,20 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Hoja que sube desde abajo.
 import { HojaInferior } from '@/compartido/componentes/HojaInferior';
 // Tema visual.
-import { crearEstilos, espacio, radio, superficieCristal, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, elevacion, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Opciones del menú.
 import { OPCIONES_APUNTAR, type OpcionApuntar } from './opciones';
 // Burbuja de cristal de color con un icono.
 import { GemaIcono } from '@/compartido/componentes/GemaIcono';
-// Rebote de gelatina al soltar.
-import { transicionGelatina } from '@/compartido/efectos/gelatina';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 
 // Propiedades.
 interface Props {
@@ -64,11 +64,11 @@ function Baldosa({ opcion, onPress }: { opcion: OpcionApuntar; onPress: () => vo
   const color = opcion.color(colores);
   // Baldosa pulsable.
   return (
-    <Pressable
+    <Pulsable
       onPress={onPress} // Abre el formulario.
       accessibilityRole="button" // Es un botón.
       accessibilityLabel={`${opcion.titulo}. ${opcion.detalle}`} // Texto leído.
-      style={({ pressed }) => [estilos.baldosa, pressed && estilos.pulsada]} // Estilo.
+      style={estilos.baldosa} // Estilo y efecto de pulsar.
     >
       {/* Gema de color con el icono. */}
       <GemaIcono icono={opcion.icono} color={color} tamano={38} tamanoIcono={20} estilo={estilos.gema} />
@@ -80,7 +80,7 @@ function Baldosa({ opcion, onPress }: { opcion: OpcionApuntar; onPress: () => vo
       <Text style={texto.secundario} numberOfLines={2}>
         {opcion.detalle}
       </Text>
-    </Pressable>
+    </Pulsable>
   );
 }
 
@@ -88,21 +88,19 @@ function Baldosa({ opcion, onPress }: { opcion: OpcionApuntar; onPress: () => vo
 const useEstilos = crearEstilos((c) => ({
   // Rejilla: filas de dos baldosas.
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s + 2, paddingBottom: espacio.xs },
-  // Baldosa de cristal (casi media fila).
+  // Baldosa elevada sobre la hoja (casi media fila).
   baldosa: {
-    ...superficieCristal(c), // Cristal.
+    backgroundColor: c.elevada, // Superficie que va encima de la hoja.
+    boxShadow: elevacion(c, 1), // Filo de luz y sombras reales.
     flexBasis: '47%', // Casi la mitad (el resto es la separación).
     flexGrow: 1, // Rellena la fila.
     borderRadius: radio.l, // Redondeada.
     padding: espacio.m + 2, // Relleno.
     gap: 4, // Separación.
-    // Se hunde al pulsar y vuelve con un rebote de gelatina (en la web).
-    ...transicionGelatina(),
+    // Se hunde al pulsar y vuelve con un muelle suave (en la web).
   },
-  // Al pulsar se hunde (más pequeña y un poco más abajo).
-  pulsada: { transform: [{ scale: 0.97 }, { translateY: 2 }] },
   // Gema del icono.
   gema: { marginBottom: espacio.xs }, // Separación con el nombre.
   // Nombre de la opción.
-  titulo: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
+  titulo: { fontSize: tipografia.normal, fontWeight: '600', color: c.texto },
 }));

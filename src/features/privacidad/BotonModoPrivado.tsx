@@ -6,16 +6,17 @@
 // =============================================================================
 
 // Botón que se puede tocar.
-import { Pressable } from 'react-native';
 
 // Icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, radio, superficieCristal, useTema } from '@/compartido/tema';
+import { crearEstilos, material, radio, useTema } from '@/compartido/tema';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Almacén de datos (acción de cambiar el modo privado).
 import { useAlmacen } from '@/datos/almacen';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // ¿Está encendido?
 import { usePrivado } from './privacidad';
 
@@ -31,31 +32,30 @@ export function BotonModoPrivado() {
   const cambiarModoPrivado = useAlmacen((estado) => estado.cambiarModoPrivado);
   // Dibujamos el botón.
   return (
-    <Pressable
+    <Pulsable
+      sombraPulsada // Sombra más corta mientras se pulsa.
       onPress={() => cambiarModoPrivado(!privado)} // Cambia de estado.
       accessibilityRole="switch" // Es un interruptor.
       aria-checked={privado} // Encendido o apagado.
       accessibilityLabel={privado ? t('Mostrar las cifras') : t('Ocultar las cifras')} // Lo que hará.
       hitSlop={8} // Zona de toque algo mayor.
-      style={({ pressed }) => [estilos.boton, privado && { borderColor: colores.primario }, pressed && estilos.pulsado]} // Aspecto.
+      style={estilos.boton} // Aspecto, hundido y sombra corta al pulsar.
     >
       {/* Ojo abierto (cifras visibles) o tachado (ocultas). */}
-      <Icono nombre={privado ? 'eye-off' : 'eye-outline'} tamano={20} color={privado ? colores.primario : colores.texto} />
-    </Pressable>
+      <Icono nombre={privado ? 'eye-off' : 'eye-outline'} tamano={20} color={colores.texto} />
+    </Pulsable>
   );
 }
 
 // Estilos (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Botón redondo de cristal.
+  // Botón redondo de material con elevación 1.
   boton: {
-    ...superficieCristal(c), // Cristal.
+    ...material(c, 1), // Relleno casi opaco y sombras reales.
     width: 40, // Ancho.
     height: 40, // Alto.
     borderRadius: radio.total, // Redondo.
     alignItems: 'center', // Icono centrado.
     justifyContent: 'center', // Icono centrado.
   },
-  // Al pulsarlo, se hunde un poco.
-  pulsado: { transform: [{ scale: 0.94 }] },
 }));

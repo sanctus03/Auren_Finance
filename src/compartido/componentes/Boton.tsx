@@ -1,24 +1,28 @@
 // =============================================================================
 // BOTÓN
 // -----------------------------------------------------------------------------
-// Botón reutilizable con cuatro estilos:
-//   - primario:   botón "de gel" del color de la marca, con relieve (más claro
-//                 arriba, más oscuro abajo) y brillo: la acción principal.
-//   - secundario: cristal tintado del color de la marca, para acciones normales.
-//   - peligro:    cristal tintado de rojo, para acciones que borran datos.
+// Botón reutilizable con cuatro estilos (todos con forma de cápsula, como iOS):
+//   - primario:   del color de la marca, con un degradado muy ligero, una
+//                 sombra suave de su color y un filo de luz arriba: la acción
+//                 principal.
+//   - secundario: teñido del color de la marca (al 12 %), con el texto de ese
+//                 color y sin sombra: para acciones normales.
+//   - peligro:    igual pero en rojo, para acciones que borran datos.
 //   - texto:      solo texto, para acciones discretas (enlaces).
-// Al pulsarlo se hunde un poco (efecto 3D); en la web, con una transición suave.
+// Al pulsarlo se hunde un 3 % y vuelve con un muelle suave (con «Reducir
+// movimiento» solo se aclara).
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 
 // Valores del tema visual.
-import { BRILLO_TECLA, crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, sombraGel, sombraTecla, tipografia, useTema, type Colores } from '../tema';
+import { crearEstilos, esPaletaOscura, espacio, radio, sombraDeColor, tinte, tipografia, useTema, type Colores } from '../tema';
 // Componente de icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
-// Rebote de gelatina al soltar.
-import { transicionGelatina } from '../efectos/gelatina';
+// Efecto de pulsar.
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from './Pulsable';
 
 // Estilos de botón disponibles.
 type Variante = 'primario' | 'secundario' | 'peligro' | 'texto';
@@ -53,85 +57,62 @@ export function Boton({ titulo, onPress, variante = 'primario', icono, deshabili
   const color = colorTexto(variante, colores);
   // Devolvemos el botón.
   return (
-    // Pressable detecta toques; "pressed" indica si se está pulsando en este momento.
-    <Pressable
+    // Pulsable detecta toques y pone el efecto de pulsar (se hunde un 3 %, o se aclara sin movimiento).
+    <Pulsable
       onPress={onPress} // Acción al pulsar.
       disabled={deshabilitado} // Desactivado si así se indica.
       accessibilityRole="button" // Indica a los lectores de pantalla que es un botón.
       accessibilityLabel={titulo} // Texto que leerán los lectores de pantalla.
       aria-disabled={deshabilitado} // Indica si está desactivado.
-      style={({ pressed }) => [
+      sombraPulsada={variante === 'primario' ? `${FILO_BOTON}, ${sombraDeColor(colores, colores.primario, 1, 3, -1)}` : undefined} // La sombra del principal se acorta al hundirse.
+      style={[
         estilos.base, // Estilo común.
         compacto && estilos.compacto, // Más pequeño si es compacto.
         estilos[variante], // Estilo propio de la variante.
-        pressed && estilos.pulsado, // Hundido mientras se pulsa.
-        pressed && variante === 'primario' && estilos.primarioPulsado, // El gel pierde su canto al hundirse.
-        pressed && variante === 'secundario' && estilos.secundarioPulsado, // La tecla clara también.
-        pressed && variante === 'peligro' && estilos.peligroPulsado, // Y la roja.
-        deshabilitado && estilos.deshabilitado, // Muy transparente si está desactivado.
+        deshabilitado && estilos.deshabilitado, // Apagado si está desactivado.
       ]}
     >
       {/* Icono opcional. */}
       {icono ? <Icono nombre={icono} tamano={compacto ? 16 : 18} color={color} /> : null}
       {/* Texto del botón con su color. */}
       <Text style={[estilos.etiqueta, compacto && estilos.textoCompacto, { color }]}>{titulo}</Text>
-    </Pressable>
+    </Pulsable>
   );
 }
 
+// Filo de luz de un botón de color (blanco al 22 %: es luz física sobre el canto).
+const FILO_BOTON = 'inset 0 1px 0 rgba(255, 255, 255, 0.22)';
+
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Fila centrada con icono y texto, esquinas redondeadas y relleno.
+  // Fila centrada con icono y texto, forma de cápsula y relleno (50 px de alto).
   base: {
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados verticalmente.
     justifyContent: 'center', // Y horizontalmente.
     gap: espacio.s, // Separación entre icono y texto.
-    paddingVertical: espacio.m + 2, // Relleno arriba y abajo.
-    paddingHorizontal: espacio.l, // Relleno a los lados.
-    borderRadius: radio.total, // Forma de píldora (como los botones de iOS).
-    borderWidth: 1, // Canto fino (cada variante le da color).
-    borderColor: 'transparent', // Sin canto por defecto.
-    // En la web, se hunde al pulsar y vuelve con un rebote de gelatina.
-    ...transicionGelatina(380),
+    minHeight: 50, // Alto cómodo para el dedo.
+    paddingHorizontal: espacio.xl, // Relleno a los lados.
+    borderRadius: radio.total, // Forma de cápsula (como los botones de iOS).
   },
   // Versión pequeña.
-  compacto: { paddingVertical: espacio.s, paddingHorizontal: espacio.m },
-  // Tecla de gel del color de la marca: franja de brillo arriba, su canto más oscuro asomando por debajo y sombra de color.
+  compacto: { minHeight: 36, paddingHorizontal: espacio.m + 2 },
+  // Botón principal: color de la marca con degradado muy ligero, filo de luz y sombra suave de su color.
   primario: {
     backgroundColor: c.primario, // Color de la marca.
-    backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), // Relieve.
-    borderColor: 'rgba(255, 255, 255, 0.18)', // Canto claro.
-    boxShadow: sombraGel(c.primario), // Brillo, canto 3D y sombra de color.
+    backgroundImage: 'linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0) 100%)', // Un punto más claro arriba.
+    boxShadow: `${FILO_BOTON}, ${sombraDeColor(c, c.primario, 6, 16, -4)}`, // Filo de luz y sombra suave de su color (en oscuro, negra con un toque de color).
   },
-  // Gel hundido: el canto casi desaparece y baja un poco más (como una tecla).
-  primarioPulsado: { boxShadow: sombraGel(c.primario, true), transform: [{ scale: 0.98 }, { translateY: 2 }] },
-  // Tecla de cristal tintado del color de la marca.
-  secundario: {
-    backgroundColor: c.primarioSuave, // Tinte suave.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    borderColor: c.cristalBorde, // Canto luminoso.
-    boxShadow: sombraTecla(c, c.primario), // Relieve con canto teñido.
-  },
-  // Tecla clara hundida.
-  secundarioPulsado: { boxShadow: sombraTecla(c, c.primario, true), transform: [{ scale: 0.98 }, { translateY: 2 }] },
-  // Tecla de cristal tintado de rojo.
-  peligro: {
-    backgroundColor: c.gastoSuave, // Tinte rojo suave.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    borderColor: c.cristalBorde, // Canto luminoso.
-    boxShadow: sombraTecla(c, c.gasto), // Relieve con canto rojo.
-  },
-  // Tecla roja hundida.
-  peligroPulsado: { boxShadow: sombraTecla(c, c.gasto, true), transform: [{ scale: 0.98 }, { translateY: 2 }] },
+  // Botón secundario: tinte del color de la marca, sin sombra.
+  secundario: tinte(c.primario, esPaletaOscura(c)),
+  // Botón de peligro: tinte rojo, sin sombra.
+  peligro: tinte(c.gasto, esPaletaOscura(c)),
   // Sin fondo.
   texto: { backgroundColor: 'transparent', paddingHorizontal: espacio.s },
-  // Mientras se pulsa: se hunde (más pequeño y un poco más abajo).
-  pulsado: { transform: [{ scale: 0.97 }, { translateY: 1 }], opacity: 0.92 },
   // Desactivado.
   deshabilitado: { opacity: 0.4 },
-  // Estilo del texto del botón: tamaño normal y negrita.
-  etiqueta: { fontSize: tipografia.normal, fontWeight: '700' },
+  // Estilo del texto del botón: 17 seminegrita.
+  etiqueta: { fontSize: tipografia.subtitulo, fontWeight: '600' },
   // Texto más pequeño para la versión compacta.
-  textoCompacto: { fontSize: tipografia.pequeno },
+  textoCompacto: { fontSize: tipografia.normal },
 }));

@@ -1,40 +1,35 @@
 // =============================================================================
-// TARJETA DE CRISTAL EN 3D
+// TARJETA DE MATERIAL
 // -----------------------------------------------------------------------------
 // Caja con esquinas redondeadas que agrupa información relacionada. Es una
-// lámina GRUESA de cristal (1.6.6): translúcida (se ve el aura de detrás), con
-// brillo en el canto de arriba, luz que atraviesa por el borde de abajo, su
-// grosor asomando por debajo y una sombra que la despega del fondo. Puede
-// llevar:
-//   - Un título (con un icono opcional en una burbuja de cristal de color) y un
+// superficie de MATERIAL (1.7.6): casi opaca, limpia, con un filo de luz de medio
+// píxel arriba y sombras reales (una corta de contacto y otra amplia y difusa)
+// que la despegan del fondo. Puede llevar:
+//   - Un título (con un símbolo sencillo del color de su sección delante) y un
 //     elemento a la derecha del título (por ejemplo, un enlace "Ver todo").
-//   - onPress: entonces toda la tarjeta se puede tocar y, al pulsarla, se
-//     inclina en 3D hacia el dedo (con un brillo en ese punto) y se hunde un
-//     poco, como una lámina de cristal que cede bajo el dedo.
+//   - onPress: entonces toda la tarjeta se puede tocar: al apoyar el dedo se
+//     hunde un 3 %, se inclina un poco hacia el dedo (3D) y su sombra se acorta;
+//     al soltar vuelve con un muelle suave.
 // =============================================================================
 
 // Tipos de React.
 import type { ReactNode } from 'react';
 // Componentes y tipos de React Native.
-import { Platform, Pressable, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, radio, superficieCristal, useTema } from '../tema';
-// Inclinación 3D hacia el dedo.
-import { useInclinacion3D } from '../efectos/useInclinacion3D';
-// Tipo de los iconos.
-import type { NombreIcono } from './Icono';
-// Burbuja de cristal de color con el icono del título.
-import { GemaIcono } from './GemaIcono';
-// Destello de cristal al aparecer y rebote de gelatina al soltar.
-import { Destello } from '../efectos/Destello';
-import { transicionGelatina } from '../efectos/gelatina';
+import { crearEstilos, espacio, material, radio, useTema } from '../tema';
+// Cosa que se toca (efecto de pulsar e inclinación 3D).
+import { Pulsable } from './Pulsable';
+// Icono y su tipo.
+import { Icono, type NombreIcono } from './Icono';
 
 // Propiedades de la tarjeta.
 interface Props {
   children: ReactNode; // Contenido de la tarjeta.
   titulo?: string; // Título opcional.
-  icono?: NombreIcono; // Icono opcional a la izquierda del título.
+  icono?: NombreIcono; // Símbolo opcional a la izquierda del título.
+  acento?: string; // Color del símbolo (el de la marca si no se indica).
   derecha?: ReactNode; // Elemento opcional a la derecha del título.
   estilo?: StyleProp<ViewStyle>; // Estilos adicionales opcionales.
   onPress?: () => void; // Si se indica, toda la tarjeta se puede tocar.
@@ -42,9 +37,9 @@ interface Props {
 }
 
 // Componente Tarjeta.
-export function Tarjeta({ children, titulo, icono, derecha, estilo, onPress, etiquetaAccesible }: Props) {
-  // Textos del modo actual.
-  const { texto } = useTema();
+export function Tarjeta({ children, titulo, icono, acento, derecha, estilo, onPress, etiquetaAccesible }: Props) {
+  // Colores y textos del modo actual.
+  const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Contenido: cabecera (si hay) y lo de dentro.
@@ -54,10 +49,10 @@ export function Tarjeta({ children, titulo, icono, derecha, estilo, onPress, eti
       {titulo || derecha ? (
         // Fila con el título a la izquierda y el elemento a la derecha.
         <View style={estilos.cabecera}>
-          {/* Icono y título juntos. */}
+          {/* Símbolo y título juntos. */}
           <View style={estilos.titulo}>
-            {/* Icono en una burbuja de cristal de color (si lo hay). */}
-            {icono ? <GemaIcono icono={icono} /> : null}
+            {/* Símbolo sencillo del color de la sección (si lo hay). */}
+            {icono ? <Icono nombre={icono} tamano={18} color={acento ?? colores.primario} /> : null}
             {/* Título de la tarjeta. */}
             {titulo ? (
               <Text style={[texto.subtitulo, estilos.textoTitulo]} numberOfLines={2}>
@@ -73,86 +68,39 @@ export function Tarjeta({ children, titulo, icono, derecha, estilo, onPress, eti
       {children}
     </>
   );
-  // Tarjeta que se puede tocar: se inclina hacia el dedo.
+  // Tarjeta que se puede tocar: se hunde, se inclina hacia el dedo (máx. 3 grados) y acorta su sombra.
   if (onPress) {
-    // Versión pulsable (en su propio componente para usar el hook de inclinación solo aquí).
+    // Versión pulsable: Pulsable pone el efecto (también sin movimiento: resaltado en lugar de escala).
     return (
-      <TarjetaPulsable onPress={onPress} etiqueta={etiquetaAccesible ?? titulo} estilo={estilo}>
+      <Pulsable
+        variante="tarjeta" // Se hunde y se inclina.
+        sombraPulsada // Sombra más corta mientras se pulsa.
+        onPress={onPress} // Acción.
+        accessibilityRole="button" // Es un botón.
+        accessibilityLabel={etiquetaAccesible ?? titulo} // Texto leído.
+        style={[estilos.tarjeta, estilo]} // Material y estilos de fuera.
+      >
         {contenido}
-      </TarjetaPulsable>
+      </Pulsable>
     );
   }
   // Tarjeta normal.
-  return (
-    <View style={[estilos.tarjeta, estilo]}>
-      {contenido}
-      {/* Destello de cristal que la cruza una vez al aparecer. */}
-      <Destello esquinas={radio.l} />
-    </View>
-  );
-}
-
-// Tarjeta pulsable: se inclina en 3D hacia el dedo, con un brillo en el punto tocado.
-function TarjetaPulsable({ children, onPress, etiqueta, estilo }: { children: ReactNode; onPress: () => void; etiqueta?: string; estilo?: StyleProp<ViewStyle> }) {
-  // Estilos del modo actual.
-  const estilos = useEstilos();
-  // Inclinación hacia el dedo (referencia para medir, manejadores, giro y brillo). Más suave que la del dinero total.
-  const { ref, alPulsar, alSoltar, transformacion, brillo } = useInclinacion3D(4);
-  // Botón con forma de tarjeta.
-  return (
-    <Pressable
-      ref={ref} // Para medir dónde está la tarjeta.
-      onPress={onPress} // Acción.
-      onPressIn={alPulsar} // Se inclina hacia el dedo.
-      onPressOut={alSoltar} // Vuelve a su sitio.
-      accessibilityRole="button" // Es un botón.
-      accessibilityLabel={etiqueta} // Texto leído.
-      style={[estilos.tarjeta, estilos.pulsable, estilo, { transform: transformacion }]} // Estilo e inclinación.
-    >
-      {/* Brillo en el punto tocado (solo mientras se toca; no recibe toques). */}
-      <View
-        pointerEvents="none" // No recibe toques.
-        style={[
-          estilos.brillo, // Ocupa toda la tarjeta.
-          // Degradado redondo blanco centrado en el dedo.
-          { opacity: brillo ? 1 : 0, backgroundImage: `radial-gradient(55% 75% at ${brillo?.x ?? 50}% ${brillo?.y ?? 50}%, rgba(255, 255, 255, 0.28) 0%, rgba(255, 255, 255, 0) 70%)` } as ViewStyle,
-        ]}
-      />
-      {children}
-      {/* Destello de cristal que la cruza una vez al aparecer. */}
-      <Destello esquinas={radio.l} />
-    </Pressable>
-  );
+  return <View style={[estilos.tarjeta, estilo]}>{contenido}</View>;
 }
 
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Lámina de cristal gruesa y redondeada, con relleno interior.
+  // Superficie de material, redondeada y con relleno interior.
   tarjeta: {
-    ...superficieCristal(c), // Relleno translúcido, canto, grosor, reflejos y sombras.
+    ...material(c, 1), // Relleno casi opaco y sombras reales.
     borderRadius: radio.l, // Esquinas redondeadas.
     padding: espacio.l, // Relleno interior.
     gap: espacio.m, // Separación entre los elementos de dentro.
   },
-  // Tarjeta pulsable: en la web, la inclinación es una transición hecha por el navegador, con rebote de gelatina al soltar.
-  pulsable:
-    Platform.OS === 'web'
-      ? transicionGelatina(460)
-      : {},
-  // Brillo que sigue al dedo (ocupa toda la tarjeta, con sus mismas esquinas).
-  brillo: {
-    position: 'absolute', // Encima del fondo.
-    top: 0, // Arriba.
-    left: 0, // Izquierda.
-    right: 0, // Derecha.
-    bottom: 0, // Abajo.
-    borderRadius: radio.l, // Mismas esquinas que la tarjeta.
-    ...(Platform.OS === 'web' ? ({ transitionProperty: 'opacity', transitionDuration: '200ms' } as ViewStyle) : null), // Fundido.
-  },
   // Cabecera en fila con los extremos separados.
   cabecera: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: espacio.s },
-  // Icono y título en fila; ocupa el espacio sobrante.
-  titulo: { flexDirection: 'row', alignItems: 'center', gap: espacio.s + 2, flexShrink: 1 },
+  // Símbolo y título en fila; ocupa el espacio sobrante.
+  titulo: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, flexShrink: 1 },
   // El título puede encogerse si no cabe.
   textoTitulo: { flexShrink: 1 },
 }));

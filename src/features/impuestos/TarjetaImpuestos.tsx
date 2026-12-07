@@ -17,7 +17,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de porcentajes.
 import { formatearCompacto, porcentajeATexto } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, relieveInterior, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Datos guardados (para leer la moneda elegida).
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -109,7 +109,7 @@ const useEstilos = crearEstilos((c) => ({
   // Texto en negrita.
   negrita: { fontWeight: '700', marginTop: espacio.xs },
   // Tabla: una lámina de cristal en relieve con las esquinas redondeadas.
-  tabla: { ...relieveInterior(c), borderRadius: radio.m, overflow: 'hidden' },
+  tabla: { backgroundColor: c.relleno, borderRadius: radio.m, overflow: 'hidden' },
   // Fila de un tramo.
   filaTramo: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingVertical: espacio.s, paddingHorizontal: espacio.m },
   // Fila de un tramo que se usa: fondo suave.

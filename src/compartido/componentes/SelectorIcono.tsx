@@ -1,18 +1,20 @@
 // =============================================================================
-// SELECTOR DE ICONO (REJILLA DE TECLAS DE CRISTAL)
+// SELECTOR DE ICONO
 // -----------------------------------------------------------------------------
-// Rejilla de iconos para elegir uno: cada icono es una tecla de cristal en
-// relieve y el elegido se tiñe del color indicado. Lo usan el formulario de
+// Rejilla de iconos para elegir uno: cada icono va en un cuadrado gris redondeado
+// y el elegido se tiñe del color indicado. Lo usan el formulario de
 // categorías propias y el de objetivos de ahorro.
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, View } from 'react-native';
+import { View } from 'react-native';
 
 // Icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, radio, sombraTecla, useTema } from '../tema';
+import { crearEstilos, esPaletaOscura, espacio, radio, tinte, useTema } from '../tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from './Pulsable';
 // Traducción de los textos.
 import { t } from '../idioma/traducir';
 
@@ -38,20 +40,19 @@ export function SelectorIcono({ iconos, valor, color, onCambiar }: Props) {
         const elegido = opcion === valor;
         // Botón del icono.
         return (
-          <Pressable
+          <Pulsable
             key={opcion} // Clave única.
             onPress={() => onCambiar(opcion)} // Elegirlo.
             accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
             accessibilityLabel={t('Icono {0}', opcion.replace('mi:', ''))} // Texto leído.
             aria-checked={elegido} // ¿Elegido?
-            style={({ pressed }) => [
+            style={[
               estilos.opcion, // Base.
-              elegido && { borderColor: color, backgroundColor: color + '1F', boxShadow: sombraTecla(colores, color) }, // Resaltado con el color elegido (canto teñido).
-              pressed && estilos.pulsado, // Al pulsar.
+              elegido && { ...tinte(color, esPaletaOscura(colores)), boxShadow: `inset 0 0 0 1.5px ${color}` }, // Resaltado: tinte del color elegido con un aro fino.
             ]}
           >
             <Icono nombre={opcion} tamano={22} color={elegido ? color : colores.textoSecundario} />
-          </Pressable>
+          </Pulsable>
         );
       })}
     </View>
@@ -62,19 +63,13 @@ export function SelectorIcono({ iconos, valor, color, onCambiar }: Props) {
 const useEstilos = crearEstilos((c) => ({
   // Rejilla que salta de línea.
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
-  // Botón de un icono: una tecla de cristal en relieve.
+  // Botón de un icono: cuadrado gris redondeado.
   opcion: {
     width: 46, // Ancho.
     height: 46, // Alto.
-    borderRadius: radio.m, // Esquinas.
-    borderWidth: 1.5, // Borde.
-    borderColor: c.cristalBorde, // Canto luminoso.
-    backgroundColor: c.cristal, // Cristal.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    boxShadow: sombraTecla(c, c.textoSecundario), // Relieve con canto gris.
+    borderRadius: radio.s, // Esquinas (12).
+    backgroundColor: c.relleno, // Relleno gris.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },
-  // Al pulsar: se hunde.
-  pulsado: { opacity: 0.85, transform: [{ translateY: 2 }] },
 }));

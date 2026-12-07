@@ -21,7 +21,7 @@ import { hoyTexto } from '@/compartido/fechas';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
-import { crearEstilos, espacio, radio, relieveTintado, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tinte, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Detección.
@@ -30,7 +30,7 @@ import { detectarSuscripciones } from './detectar';
 // Componente del aviso.
 export function AvisoSuscripciones() {
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { colores, texto, oscuro } = useTema();
   // Estilos.
   const estilos = useEstilos();
   // Datos del almacén.
@@ -43,7 +43,7 @@ export function AvisoSuscripciones() {
   if (cantidad === 0) return null;
   // Dibujamos el aviso.
   return (
-    <View style={[estilos.caja, relieveTintado(colores, colores.primario)]}>
+    <View style={[estilos.caja, tinte(colores.primario, oscuro)]}>
       {/* Icono y texto. */}
       <View style={estilos.fila}>
         <Icono nombre="sparkles" tamano={20} color={colores.primario} />

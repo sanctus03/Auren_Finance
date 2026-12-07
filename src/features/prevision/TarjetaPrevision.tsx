@@ -21,7 +21,7 @@ import { mesActual, nombreMes, sumarMeses, mesEnFrase } from '@/compartido/fecha
 // Formato de importes.
 import { importeATexto, redondear } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, relieveInterior, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -215,8 +215,8 @@ function FilaPlazo({
 
 // Estilos de la tarjeta (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Bloque de los plazos: una lámina de cristal en relieve dentro de la tarjeta.
-  plazos: { ...relieveInterior(c), borderRadius: 14, paddingHorizontal: espacio.m, paddingVertical: espacio.xs },
+  // Bloque de los plazos: relleno gris suave dentro de la tarjeta.
+  plazos: { backgroundColor: c.relleno, borderRadius: radio.m, paddingHorizontal: espacio.m, paddingVertical: espacio.xs },
   // Fila de un plazo.
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.m, paddingVertical: espacio.s },
   // Elemento que ocupa el espacio sobrante.

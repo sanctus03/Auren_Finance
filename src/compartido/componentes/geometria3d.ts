@@ -38,7 +38,7 @@ export const TARTA = {
   separacion: 9, // Cuánto se separa hacia fuera el quesito elegido (píxeles).
   kReposo: 0.76, // Aplastamiento en reposo: ya inclinada (1 sería plana, vista desde arriba).
   kElegido: 0.72, // Aplastamiento con un quesito elegido: se inclina solo un poco más (así el texto del centro sigue cabiendo).
-  grosor: 16, // Grosor de la tarta (píxeles, para 200 de ancho).
+  grosor: 12, // Grosor de la tarta (píxeles, para 200 de ancho): fino y elegante, no un bloque.
   elevacion: 12, // Cuánto sube el quesito elegido (píxeles).
 } as const;
 
@@ -222,4 +222,30 @@ export function suavizar(t: number): number {
   const x = Math.min(1, Math.max(0, t));
   // Cúbica de salida.
   return 1 - Math.pow(1 - x, 3);
+}
+
+// -----------------------------------------------------------------------------
+// Luz (1.7.6): una sola fuente, arriba a la izquierda
+// -----------------------------------------------------------------------------
+
+// Dirección DESDE la que llega la luz, en el mismo sistema de ángulos que la tarta (0° arriba, sentido del reloj): 315° = arriba a la izquierda.
+export const ACIMUT_LUZ = 315;
+
+// Cuánta luz recibe una superficie vertical cuya normal (hacia fuera) apunta a "normalGrados": coseno del ángulo con la luz.
+// 1 = de cara a la luz, 0 = de canto, -1 = de espaldas.
+export function luzPared(normalGrados: number): number {
+  // Coseno de la diferencia entre la normal y la dirección de la luz.
+  return Math.cos(radianes(normalGrados - ACIMUT_LUZ));
+}
+
+// Cuánto se oscurece (0 a 1, para "sombrear") una pared según la luz que recibe (de -1 a 1): mínimo si le da de cara, máximo si está de espaldas.
+export function oscuridadLuz(luz: number, minimo = 0.04, maximo = 0.34): number {
+  // Interpolación lineal entre los dos extremos (luz 1 → mínimo, luz -1 → máximo).
+  return minimo + (maximo - minimo) * ((1 - Math.min(1, Math.max(-1, luz))) / 2);
+}
+
+// Borde (solo la línea, sin cerrar) de un arco de la elipse entre dos ángulos y a cierta altura: sirve para el filo de luz del canto.
+export function bordeArco(vista: Vista3D, radio: number, desde: number, hasta: number, altura: number): string {
+  // Mover al principio y dibujar el arco hacia delante.
+  return `${mover(vista, radio, desde, altura)} ${arco(vista, radio, desde, hasta, altura, true)}`;
 }

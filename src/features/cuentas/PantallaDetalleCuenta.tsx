@@ -18,9 +18,12 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 // Componentes básicos de React Native.
 import { Pressable, Text, View } from 'react-native';
+// Efecto de pulsar compartido.
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 import { Icono } from '@/compartido/componentes/Icono';
 import { EstadoVacio, FilaLista } from '@/compartido/componentes/Listas';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
@@ -30,7 +33,7 @@ import { fechaCorta, hoyTexto, mesActual } from '@/compartido/fechas';
 // Formato de porcentajes.
 import { importeATexto } from '@/compartido/formato';
 // Tema visual.
-import { bloqueColor, crearEstilos, espacio, PASTILLA_SOBRE_COLOR, radio, REFLEJO_LENTE, tipografia, useTema } from '@/compartido/tema';
+import { blancoTranslucido, capsulaTranslucida, circuloTranslucido, crearEstilos, espacio, hexAlfa, tarjetaDeColor, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -132,7 +135,7 @@ export default function PantallaDetalleCuenta() {
       />
 
       {/* Bloque de color con el saldo. */}
-      <View style={[estilos.cabecera, { backgroundColor: cuenta.color }, bloqueColor(cuenta.color)]}>
+      <View style={[estilos.cabecera, tarjetaDeColor(colores, { color: cuenta.color, degradado: DEGRADADO_TARJETA, reflejo: 0.14, contacto: '0 1px 2px rgba(0, 0, 0, 0.12)', sombra: { y: 18, difuminado: 36, dispersion: -14, alfa: hexAlfa(1) } })]}>
         {/* Fila: icono del tipo y tipo · banco. */}
         <View style={estilos.filaCabecera}>
           {/* Círculo con el icono. */}
@@ -287,22 +290,29 @@ function Pastilla({ icono, texto, onPress, accion, etiqueta }: PropsPastilla) {
   if (!onPress) return <View style={estilos.pastilla}>{contenido}</View>;
   // Con acción: pastilla pulsable.
   return (
-    <Pressable
+    <Pulsable
       onPress={onPress} // Acción al tocarla.
       accessibilityRole="button" // Botón.
       accessibilityLabel={etiqueta} // Texto leído.
       hitSlop={6} // Zona táctil algo mayor.
-      style={({ pressed }) => [estilos.pastilla, pressed && estilos.pastillaPulsada]} // Estilo.
+      style={estilos.pastilla} // Estilo (el efecto de pulsar lo pone Pulsable).
     >
       {contenido}
-    </Pressable>
+    </Pulsable>
   );
 }
 
+// Capas propias de la tarjeta de pago: más claro arriba a la izquierda y más profundo abajo a la derecha
+// (el reflejo suave del 40 % de arriba y la sombra los pone `tarjetaDeColor`, sobre el color liso).
+const DEGRADADO_TARJETA = [
+  'linear-gradient(135deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0) 55%)', // Más claro arriba a la izquierda.
+  'linear-gradient(135deg, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.26) 100%)', // Más profundo abajo a la derecha.
+].join(', ');
+
 // Blanco con transparencia para textos secundarios sobre el color de la cuenta.
-const BLANCO_SUAVE = 'rgba(255, 255, 255, 0.85)';
-// Blanco muy transparente para fondos.
-const BLANCO_FONDO = 'rgba(255, 255, 255, 0.2)';
+const BLANCO_SUAVE = blancoTranslucido(0.85);
+// Opacidad del blanco de los fondos translúcidos (el círculo del icono).
+const BLANCO_FONDO = 0.2;
 
 // Estilos de la pantalla (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
@@ -310,21 +320,12 @@ const useEstilos = crearEstilos((c) => ({
   botonCabecera: { paddingHorizontal: espacio.l },
   // Texto del botón "Editar".
   textoBotonCabecera: { color: c.primario, fontSize: tipografia.normal, fontWeight: '600' },
-  // Bloque grueso de cristal del color de la cuenta con el saldo (el relieve lo pone bloqueColor).
-  cabecera: { borderRadius: radio.l + 4, padding: espacio.xl, gap: espacio.s, overflow: 'hidden' },
+  // Tarjeta de pago del color de la cuenta con el saldo (el color y la sombra se ponen al dibujarla).
+  cabecera: { padding: espacio.xl, gap: espacio.s }, // Solo el tamaño interior: el fondo, la sombra y las esquinas los da tarjetaDeColor.
   // Fila del icono y el tipo.
   filaCabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Círculo del icono.
-  circulo: {
-    width: 32, // Ancho.
-    height: 32, // Alto.
-    borderRadius: radio.total, // Redondo.
-    backgroundColor: BLANCO_FONDO, // Blanco transparente.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
-    boxShadow: 'inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.45), inset 0 0 8px 0 rgba(255, 255, 255, 0.12), inset 0 -3px 5px -3px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.18)', // Burbuja: brillo, halo, curva de abajo y sombra suave.
-    alignItems: 'center', // Centrado.
-    justifyContent: 'center', // Centrado.
-  },
+  circulo: circuloTranslucido(32, BLANCO_FONDO), // Blanco transparente de 32 px.
   // Texto blanco suave.
   textoSuave: { color: BLANCO_SUAVE, fontSize: tipografia.normal },
   // Saldo grande en blanco.
@@ -333,16 +334,11 @@ const useEstilos = crearEstilos((c) => ({
   pastillas: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
   // Pastilla.
   pastilla: {
-    ...PASTILLA_SOBRE_COLOR, // Cristal blanco en relieve sobre el color.
-    flexDirection: 'row', // Icono y texto en fila.
-    alignItems: 'center', // Centrados.
+    ...capsulaTranslucida(0.18), // Cápsula de blanco translúcido sobre el color de la cuenta, con icono y texto en fila.
     gap: espacio.xs, // Separación.
-    borderRadius: radio.total, // Forma de píldora.
     paddingVertical: espacio.xs + 2, // Relleno vertical.
     paddingHorizontal: espacio.m, // Relleno horizontal.
   },
-  // Pastilla mientras se pulsa: se hunde.
-  pastillaPulsada: { opacity: 0.85, transform: [{ translateY: 2 }] },
   // Texto de la pastilla.
   textoPastilla: { color: c.blanco, fontSize: tipografia.pequeno, fontWeight: '600' },
 }));

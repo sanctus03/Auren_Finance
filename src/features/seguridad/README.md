@@ -48,3 +48,7 @@ Ni el código ni tu cara se guardan en ningún sitio. Si olvidas el código, **n
 | `seguridad.test.ts` | Pruebas automáticas del cifrado, la bóveda, el almacenamiento y el bloqueo. |
 
 Más detalles, la prueba de intrusión y el diseño para las futuras cuentas en servidor: [`docs/seguridad`](../../../docs/seguridad/README.md).
+
+## Aspecto (desde la 1.7.6)
+
+La pantalla de bloqueo es tranquila, como la de un iPhone: fondo con el aura, logo, puntos del código como círculos sencillos (rellenos con el color del texto) y teclas redondas de 76 px con el relleno suave `relleno`, cifras grandes y el efecto de pulsar compartido. Los campos de contraseña usan el relleno gris del sistema, sin bordes ni sombras hundidas.

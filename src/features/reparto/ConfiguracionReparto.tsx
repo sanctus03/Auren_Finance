@@ -18,7 +18,7 @@
 // useState guarda el borrador del reparto mientras se edita.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { BarraSegmentada } from '@/compartido/componentes/Barras';
@@ -32,7 +32,9 @@ import { hoyTexto, mesActual, nombreMes, mesEnFrase } from '@/compartido/fechas'
 // Formato de porcentajes y símbolo de la moneda.
 import { porcentajeATexto, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, hueco, radio, relieveTintado, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, esPaletaOscura, radio, tinte, tipografia, useTema } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Crear identificadores.
 import { crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -136,12 +138,12 @@ export function ConfiguracionReparto() {
   return (
     <Tarjeta>
       {/* Cabecera pulsable: título, reparto actual y flecha. */}
-      <Pressable
+      <Pulsable
         onPress={() => setAbierta((a) => !a)} // Abre o cierra la tarjeta.
         accessibilityRole="button" // Es un botón.
         aria-expanded={abierta} // ¿Abierta?
         accessibilityLabel={`${t('Plantillas del reparto')}. ${resumenReparto}`} // Texto leído: lo mismo que se ve (si está abierta lo dice aria-expanded).
-        style={({ pressed }) => [estilos.cabecera, pressed && estilos.pulsada]} // Estilo.
+        style={estilos.cabecera} // Estilo (el efecto de pulsar lo pone Pulsable).
       >
         {/* Icono en un círculo. */}
         <GemaIcono icono="flash-outline" tamano={30} tamanoIcono={16} />
@@ -154,7 +156,7 @@ export function ConfiguracionReparto() {
         </View>
         {/* Flecha de desplegar. */}
         <Icono nombre={abierta ? 'chevron-up' : 'chevron-down'} tamano={20} color={colores.textoSecundario} />
-      </Pressable>
+      </Pulsable>
       {/* Barra con el reparto guardado. */}
       <BarraSegmentada segmentos={reparto.map((sec) => ({ valor: sec.porcentaje, color: colorSeccion(sec, colores) }))} />
 
@@ -300,22 +302,20 @@ export function ConfiguracionReparto() {
 const useEstilos = crearEstilos((c) => ({
   // Cabecera pulsable de la tarjeta.
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
-  // Mientras se pulsa.
-  pulsada: { opacity: 0.7 },
   // Título de la tarjeta.
   titulo: { fontSize: tipografia.subtitulo, fontWeight: '700', color: c.texto },
   // Subtítulo de cada bloque dentro de la tarjeta.
   subtitulo: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
-  // Editor de la plantilla personalizada: una bandeja hundida en la tarjeta.
-  editor: { ...hueco(c), gap: espacio.m, padding: espacio.m, borderRadius: radio.m },
+  // Editor de la plantilla personalizada: solo agrupa las secciones (cada una lleva su propio relleno).
+  editor: { gap: espacio.m },
   // Bloque con separación interna.
   bloque: { gap: espacio.s },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1 },
   // Caja del indicador de suma.
   suma: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, padding: espacio.m, borderRadius: radio.m },
-  // Lámina verde en relieve si la suma es 100.
-  sumaValida: relieveTintado(c, c.ingreso),
-  // Lámina naranja en relieve si no.
-  sumaInvalida: relieveTintado(c, c.aviso),
+  // Fondo teñido de verde si la suma es 100.
+  sumaValida: tinte(c.ingreso, esPaletaOscura(c)),
+  // Fondo teñido de naranja si no.
+  sumaInvalida: tinte(c.aviso, esPaletaOscura(c)),
 }));

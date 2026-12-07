@@ -30,7 +30,7 @@ import { Icono } from '@/compartido/componentes/Icono';
 // Fondo con las manchas de luz (en el móvil; en la web va en el propio estilo).
 import { FondoAura } from '@/compartido/cristal/FondoAura';
 // Tema visual.
-import { crearEstilos, espacio, fondoAura, hueco, radio, sombraCristal, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, elevacion, espacio, fondoAura, radio, tipografia, useTema } from '@/compartido/tema';
 // Confirmaciones.
 import { confirmar } from '@/compartido/utilidades';
 // Longitud del PIN.
@@ -284,8 +284,8 @@ const useEstilos = crearEstilos((c) => ({
   },
   // Cabecera centrada.
   cabecera: { alignItems: 'center', gap: espacio.s, maxWidth: 360 },
-  // Logo con sombra de cristal (parece flotar).
-  logo: { width: 68, height: 68, borderRadius: radio.l, boxShadow: sombraCristal(c, 2) },
+  // Logo con sombra suave (parece flotar).
+  logo: { width: 68, height: 68, borderRadius: radio.l, boxShadow: elevacion(c, 2) },
   // Candado y nombre en fila.
   titulo: { flexDirection: 'row', alignItems: 'center', gap: espacio.xs },
   // Mensaje centrado.
@@ -293,12 +293,12 @@ const useEstilos = crearEstilos((c) => ({
   // Hueco fijo para el indicador (así no salta el contenido).
   indicador: { height: 24 },
   // Botón de Face ID en el teclado.
-  botonBio: { width: 74, height: 74, alignItems: 'center', justifyContent: 'center' },
+  botonBio: { width: 76, height: 76, alignItems: 'center', justifyContent: 'center' },
   // Columna de la contraseña.
   contrasena: { width: '100%', maxWidth: 360, gap: espacio.m },
   // Campo de la contraseña.
   campo: {
-    ...hueco(c), // Hundido en el cristal (fondo, borde y sombras).
+    backgroundColor: c.relleno, // Relleno gris suave, sin bordes ni sombras hundidas.
     borderRadius: radio.m, // Esquinas.
     paddingHorizontal: espacio.m, // Relleno lateral.
     paddingVertical: espacio.m, // Relleno vertical.

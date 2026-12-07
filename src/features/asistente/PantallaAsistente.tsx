@@ -20,7 +20,7 @@ import { router } from 'expo-router';
 // Hooks de React.
 import { useCallback, useMemo, useRef, useState } from 'react';
 // Componentes básicos de React Native.
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, Text, TextInput, View, type ScrollViewInstance } from 'react-native';
 // Márgenes de la zona segura (la barra de abajo del iPhone).
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -31,7 +31,9 @@ import { hoyTexto } from '@/compartido/fechas';
 // Idioma elegido y traducción.
 import { idiomaDeLaApp, t } from '@/compartido/idioma/traducir';
 // Tema visual.
-import { anchoMaximo, BRILLO_TECLA, crearEstilos, degradadoGel, espacio, esPaletaOscura, hueco, radio, reflejoCristal, sombraGel, sombraTecla, tipografia, useTema } from '@/compartido/tema';
+import { anchoMaximo, crearEstilos, espacio, esPaletaOscura, radio, tinte, tipografia, useTema, vidrio } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -180,17 +182,17 @@ function ChatAsistente({ privado }: { privado: boolean }) {
             <View style={estilos.sugerencias}>
               {ultimo.sugerencias.map((sugerencia) => (
                 // Cada sugerencia se envía al tocarla.
-                <Pressable
+                <Pulsable
                   key={sugerencia.id} // Clave.
                   onPress={() => enviar(sugerencia.pregunta)} // Enviar.
                   accessibilityRole="button" // Es un botón.
                   accessibilityLabel={sugerencia.pregunta} // Texto para lectores de pantalla.
                   testID="sugerencia-asistente" // Para las pruebas.
-                  style={({ pressed }) => [estilos.chip, pressed && estilos.pulsado]} // Estilo.
+                  style={estilos.chip} // Estilo con efecto de pulsar.
                 >
                   {/* Texto de la sugerencia. */}
                   <Text style={estilos.textoChip}>{sugerencia.pregunta}</Text>
-                </Pressable>
+                </Pulsable>
               ))}
             </View>
           ) : null}
@@ -218,18 +220,18 @@ function ChatAsistente({ privado }: { privado: boolean }) {
             style={estilos.entrada} // Estilo.
           />
           {/* Botón de enviar. */}
-          <Pressable
+          <Pulsable
             onPress={() => enviar(borrador)} // Enviar.
             disabled={!puedeEnviar} // Apagado si no hay texto.
             accessibilityRole="button" // Es un botón.
             accessibilityLabel={t('Enviar')} // Nombre para lectores de pantalla.
             aria-disabled={!puedeEnviar} // Si está apagado.
             testID="enviar-asistente" // Para las pruebas.
-            style={({ pressed }) => [estilos.enviar, !puedeEnviar && estilos.enviarApagado, pressed && estilos.pulsado]} // Estilo.
+            style={[estilos.enviar, !puedeEnviar && estilos.enviarApagado]} // Estilo con efecto de pulsar.
           >
             {/* Icono de avión de papel. */}
             <Icono nombre="send" tamano={18} color={colores.sobrePrimario} />
-          </Pressable>
+          </Pulsable>
         </View>
       </View>
     </KeyboardAvoidingView>
@@ -248,24 +250,18 @@ const useEstilos = crearEstilos((c) => ({
   aviso: { fontSize: tipografia.pequeno, color: c.textoSecundario, textAlign: 'center' },
   // Sugerencias: en fila, saltando de línea, alineadas con las burbujas del asistente.
   sugerencias: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s, paddingLeft: 26 + espacio.s },
-  // Cada sugerencia: una tecla de cristal teñida del color de la app (con su canto 3D).
+  // Cada sugerencia: una cápsula teñida del color de la app (sin bordes ni brillos).
   chip: {
-    backgroundColor: c.primarioSuave, // Tinte suave de la marca.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    borderWidth: 1, // Canto...
-    borderColor: c.cristalBorde, // ...luminoso.
-    boxShadow: sombraTecla(c, c.primario), // Relieve con canto teñido.
-    borderRadius: radio.total, // Píldora.
+    ...tinte(c.primario, esPaletaOscura(c)), // Tinte suave de la marca.
+    borderRadius: radio.total, // Cápsula.
     paddingVertical: espacio.s, // Relleno vertical.
     paddingHorizontal: espacio.m, // Relleno lateral.
     maxWidth: '100%', // Nunca más ancha que la fila.
   },
   // Texto de la sugerencia.
   textoChip: { color: c.primario, fontSize: tipografia.pequeno + 1, fontWeight: '600' },
-  // Algo transparente mientras se pulsa.
-  pulsado: { opacity: 0.6 },
-  // Barra inferior de cristal con borde arriba.
-  barra: { borderTopWidth: 1, borderTopColor: c.cristalBorde, backgroundColor: c.cristalBarra, backgroundImage: reflejoCristal(c), paddingTop: espacio.s, paddingHorizontal: espacio.l },
+  // Barra inferior de cristal (flota sobre la conversación).
+  barra: { ...vidrio(c), paddingTop: espacio.s, paddingHorizontal: espacio.l },
   // Caja y botón en fila, centrados y con ancho máximo.
   filaBarra: { flexDirection: 'row', alignItems: 'flex-end', gap: espacio.s, width: '100%', maxWidth: anchoMaximo, alignSelf: 'center' },
   // Caja de texto redondeada (16 px de letra para que el iPhone no haga zoom).
@@ -273,22 +269,20 @@ const useEstilos = crearEstilos((c) => ({
     flex: 1, // Ocupa el ancho disponible.
     minHeight: 42, // Alto mínimo.
     maxHeight: 120, // Como mucho unas 5 líneas.
-    ...hueco(c), // Hundida en el cristal (fondo, borde y sombras).
-    borderRadius: 21, // Píldora.
+    backgroundColor: c.relleno, // Relleno gris suave sobre el cristal.
+    borderRadius: 21, // Cápsula.
     paddingHorizontal: espacio.l, // Relleno lateral.
     paddingTop: 11, // Relleno arriba.
     paddingBottom: 11, // Relleno abajo.
     fontSize: 16, // Tamaño de letra.
     color: c.texto, // Color del texto.
   },
-  // Botón redondo de enviar: gota de gel de la marca con su canto 3D.
+  // Botón redondo de enviar: círculo liso del color de la marca.
   enviar: {
     width: 42, // Ancho.
     height: 42, // Alto.
     borderRadius: radio.total, // Redondo.
     backgroundColor: c.primario, // Color de la marca.
-    backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), // Relieve de gel.
-    boxShadow: sombraGel(c.primario), // Brillo, canto y sombra de color.
     alignItems: 'center', // Icono centrado en horizontal.
     justifyContent: 'center', // Y en vertical.
   },

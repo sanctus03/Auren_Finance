@@ -5,7 +5,7 @@ Un **límite al mes** para las categorías de gasto que quieras vigilar («Resta
 ## Dónde se ve
 
 - **Pantalla de presupuestos** (`/presupuestos`, desde «+» → «Presupuesto» o tocando la tarjeta de Resumen): cómo vas este mes con cada límite; tocar uno lo cambia o lo quita, y «Añadir límite» pone uno nuevo.
-- **Resumen** (con un solo mes elegido): barras de cristal de cada límite ese mes.
+- **Resumen** (con un solo mes elegido): barras de progreso de cada límite ese mes.
 - **Movimientos**: un aviso naranja al llegar al **80 %** y uno rojo al **pasarte**, solo del mes en curso.
 
 ## Archivos

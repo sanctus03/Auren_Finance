@@ -1,9 +1,9 @@
 // =============================================================================
 // BALDOSA DE ACCESO
 // -----------------------------------------------------------------------------
-// Tarjeta de cristal pequeña que abre otra pantalla: una gema con el icono
+// Tarjeta de material pequeña que abre otra pantalla: un azulejo con el icono
 // arriba, el nombre, una explicación corta y, si hay, una cifra (por ejemplo,
-// el dinero invertido). Al pulsarla se hunde (efecto 3D). Se usan de dos en
+// el dinero invertido). Al pulsarla se hunde y se inclina (efecto 3D). Se usan de dos en
 // dos, una al lado de la otra (en Inicio: Inversión y Asistente).
 // =============================================================================
 
@@ -11,17 +11,17 @@
 import { Text, View } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, fuenteCifras, tipografia, useTema } from '../tema';
 // Icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
-// Tarjeta de cristal y gema.
+// Tarjeta de material y azulejo de icono.
 import { Tarjeta } from './Tarjeta';
 import { GemaIcono } from './GemaIcono';
 
 // Propiedades.
 interface Props {
-  icono: NombreIcono; // Icono de la gema.
-  color?: string; // Color de la gema (el de la marca si no se indica).
+  icono: NombreIcono; // Icono del azulejo.
+  color?: string; // Color del azulejo (el de la marca si no se indica).
   titulo: string; // Nombre.
   detalle: string; // Explicación corta.
   cifra?: string; // Cifra opcional (debajo, en negrita).
@@ -37,9 +37,9 @@ export function BaldosaAcceso({ icono, color, titulo, detalle, cifra, onPress }:
   // Tarjeta pulsable.
   return (
     <Tarjeta onPress={onPress} etiquetaAccesible={`${titulo}. ${detalle}`} estilo={estilos.baldosa}>
-      {/* Fila de arriba: gema y flecha. */}
+      {/* Fila de arriba: azulejo y flecha. */}
       <View style={estilos.arriba}>
-        <GemaIcono icono={icono} color={color} tamano={38} />
+        <GemaIcono icono={icono} color={color} tamano={36} />
         <Icono nombre="chevron-forward" tamano={18} color={colores.textoSecundario} />
       </View>
       {/* Nombre. */}
@@ -64,10 +64,10 @@ export function BaldosaAcceso({ icono, color, titulo, detalle, cifra, onPress }:
 const useEstilos = crearEstilos((c) => ({
   // Baldosa: ocupa su mitad de la fila, con menos separación interior.
   baldosa: { flex: 1, gap: espacio.xs, padding: espacio.m + 2 },
-  // Fila de la gema y la flecha.
+  // Fila del azulejo y la flecha.
   arriba: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: espacio.xs },
   // Nombre en negrita.
-  titulo: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto },
+  titulo: { fontSize: tipografia.normal, fontWeight: '600', color: c.texto },
   // Cifra destacada.
-  cifra: { fontSize: tipografia.subtitulo, fontWeight: '800', color: c.texto, marginTop: 2, letterSpacing: -0.3 },
+  cifra: { fontSize: tipografia.subtitulo, fontWeight: '700', color: c.texto, marginTop: 2, letterSpacing: -0.3, fontFamily: fuenteCifras, fontVariant: ['tabular-nums'] },
 }));

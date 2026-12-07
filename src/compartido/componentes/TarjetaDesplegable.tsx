@@ -10,10 +10,12 @@
 // Hooks y tipos de React.
 import { useState, type ReactNode } from 'react';
 // Componentes básicos de React Native.
-import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Platform, Text, View, type ViewStyle } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, tipografia, useTema } from '../tema';
+import { crearEstilos, curvas, espacio, tipografia, useTema } from '../tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from './Pulsable';
 // Icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
 // Tarjeta base.
@@ -41,14 +43,14 @@ export function TarjetaDesplegable({ titulo, resumen, icono, abiertaAlEmpezar = 
   return (
     <Tarjeta>
       {/* Cabecera pulsable: icono, título, resumen y flecha. */}
-      <Pressable
+      <Pulsable
         onPress={() => setAbierta((a) => !a)} // Abre o cierra.
         accessibilityRole="button" // Es un botón.
         aria-expanded={abierta} // ¿Abierta?
         accessibilityLabel={resumen ? `${titulo}. ${resumen}` : titulo} // Texto leído: lo mismo que se ve (título y resumen).
-        style={({ pressed }) => [estilos.cabecera, pressed && estilos.pulsada]} // Estilo.
+        style={estilos.cabecera} // Estilo: se hunde al pulsar.
       >
-        {/* Icono en un círculo. */}
+        {/* Icono en un azulejo redondeado. */}
         <GemaIcono icono={icono} />
         {/* Título y resumen. */}
         <View style={estilos.flexible}>
@@ -65,7 +67,7 @@ export function TarjetaDesplegable({ titulo, resumen, icono, abiertaAlEmpezar = 
         <View style={[estilos.flecha, abierta && estilos.flechaAbierta]}>
           <Icono nombre="chevron-down" tamano={20} color={colores.textoSecundario} />
         </View>
-      </Pressable>
+      </Pulsable>
       {/* Contenido (solo si está abierta). */}
       {abierta ? children : null}
     </Tarjeta>
@@ -74,17 +76,14 @@ export function TarjetaDesplegable({ titulo, resumen, icono, abiertaAlEmpezar = 
 
 // Estilos de la tarjeta.
 const useEstilos = crearEstilos((c) => ({
-  // Cabecera en fila.
+  // Cabecera en fila (con la transición de vuelta de pulsar en la web).
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
-  // Cabecera mientras se pulsa.
-  pulsada: { opacity: 0.7 },
-  // Círculo del icono.
-  // Flecha que gira media vuelta al abrir (en la web, con una transición suave).
-  flecha: Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '260ms' } as ViewStyle) : {},
+  // Flecha que gira media vuelta al abrir (en la web, con una transición suave con la curva de iOS).
+  flecha: Platform.OS === 'web' ? ({ transitionProperty: 'transform', transitionDuration: '320ms', transitionTimingFunction: curvas.ios } as ViewStyle) : {},
   // Flecha girada (apunta hacia arriba).
   flechaAbierta: { transform: [{ rotate: '180deg' }] },
   // Textos que ocupan el espacio sobrante.
   flexible: { flex: 1, gap: 2 },
   // Título.
-  titulo: { fontSize: tipografia.subtitulo, fontWeight: '700', color: c.texto, letterSpacing: -0.2 },
+  titulo: { fontSize: tipografia.subtitulo, fontWeight: '600', color: c.texto, letterSpacing: -0.2 },
 }));

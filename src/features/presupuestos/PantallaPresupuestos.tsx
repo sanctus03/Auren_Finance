@@ -12,7 +12,7 @@
 // useMemo evita repetir cálculos; useState guarda la hoja abierta.
 import { useMemo, useState } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text } from 'react-native';
+import { Text } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -29,7 +29,9 @@ import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/forma
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
-import { crearEstilos, espacio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Categorías de gasto.
@@ -129,15 +131,16 @@ export default function PantallaPresupuestos() {
       ) : (
         <Tarjeta titulo={t('Este mes')} icono="speedometer-outline">
           {seguimiento.map((s) => (
-            <Pressable
+            <Pulsable
+              variante="fila" // Resaltado de fila de lista.
               key={s.categoriaId} // Clave.
               onPress={() => abrirEdicion(s.categoriaId)} // Cambiar el límite.
               accessibilityRole="button" // Botón.
               accessibilityLabel={t('Cambiar el límite de {0}', buscarCategoria(s.categoriaId).nombre)} // Texto leído.
-              style={({ pressed }) => [estilos.fila, pressed && estilos.pulsada]} // Aspecto.
+              style={estilos.fila} // Aspecto (el resaltado lo pone Pulsable).
             >
               <FilaPresupuesto seguimiento={s} />
-            </Pressable>
+            </Pulsable>
           ))}
         </Tarjeta>
       )}
@@ -183,7 +186,5 @@ const useEstilos = crearEstilos(() => ({
   // Explicación de arriba.
   explicacion: { paddingHorizontal: espacio.s },
   // Fila pulsable.
-  fila: { paddingVertical: espacio.xs },
-  // Al pulsar.
-  pulsada: { opacity: 0.7 },
+  fila: { paddingVertical: espacio.xs, borderRadius: radio.s }, // Esquinas para el resaltado al pulsar.
 }));
