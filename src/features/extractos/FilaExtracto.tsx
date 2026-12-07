@@ -17,7 +17,7 @@ import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 // Fecha corta ("3 nov 2026").
 import { fechaCorta } from '@/compartido/fechas';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, hueco, radio, sombraGel, sombraTecla, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, esPaletaOscura, radio, tinte, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Categorías de gastos e ingresos.
@@ -83,7 +83,7 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
           accessibilityRole="checkbox" // Es una casilla.
           aria-checked={incluida} // Marcada o no.
           accessibilityLabel={incluida ? t('No añadir este movimiento') : t('Añadir este movimiento')} // Lectura.
-          style={[estilos.casilla, incluida && { backgroundColor: colores.primario, borderColor: colores.primario, boxShadow: sombraGel(colores.primario) }]}
+          style={[estilos.casilla, incluida && { backgroundColor: colores.primario, borderColor: colores.primario }]} // Casilla redonda; marcada = relleno de la marca.
         >
           {/* Marca de "sí" cuando está incluida. */}
           {incluida ? <Icono nombre="checkmark" tamano={16} color={colores.sobrePrimario} /> : null}
@@ -136,7 +136,7 @@ export function FilaExtracto({ fila, coincidencia, nombreFijo, incluida, abierta
                   onPress={() => onCategoria(c.id)} // Elegir esta categoría.
                   accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
                   aria-checked={elegida} // Si está elegida.
-                  style={[estilos.pildora, elegida && { borderColor: c.color, backgroundColor: c.color + '1A', boxShadow: sombraTecla(colores, c.color) }]}
+                  style={[estilos.pildora, elegida && { borderColor: c.color, ...tinte(c.color, esPaletaOscura(colores)) }]} // Elegida: tinte y aro de su color.
                 >
                   {/* Icono de la categoría. */}
                   <Icono nombre={c.icono} tamano={14} color={c.color} />
@@ -157,18 +157,18 @@ const useEstilos = crearEstilos((c) => ({
   // Contenedor de la fila y su editor.
   contenedor: { borderRadius: radio.m },
   // Con el editor abierto, fondo suave.
-  contenedorAbierto: { ...hueco(c) },
+  contenedorAbierto: { backgroundColor: c.relleno },
   // Fila principal.
   fila: { flexDirection: 'row', alignItems: 'center', gap: espacio.s, paddingVertical: espacio.xs, paddingHorizontal: espacio.xs },
   // Fila apagada (no se añadirá).
   apagada: { opacity: 0.45 },
-  // Casilla cuadrada.
+  // Casilla redonda.
   casilla: {
     width: 22, // Ancho.
     height: 22, // Alto.
-    ...hueco(c), // Hundida en el cristal (fondo y sombras).
-    borderRadius: 6, // Esquinas algo redondeadas.
-    borderWidth: 2, // Borde.
+    borderRadius: radio.total, // Redonda (estilo iOS).
+    borderWidth: 1.5, // Aro fino.
+    borderColor: c.textoSecundario, // Aro gris legible.
     alignItems: 'center', // Icono centrado.
     justifyContent: 'center', // Icono centrado.
   },
@@ -191,15 +191,12 @@ const useEstilos = crearEstilos((c) => ({
     flexDirection: 'row', // Icono y texto en fila.
     alignItems: 'center', // Centrados.
     gap: 4, // Separación.
-    borderWidth: 1, // Borde.
-    borderColor: c.cristalBorde, // Canto luminoso.
-    borderRadius: radio.total, // Forma de píldora.
+    borderWidth: 1.5, // Aro (transparente si no está elegida).
+    borderColor: 'transparent', // Sin aro si no está elegida.
+    borderRadius: radio.total, // Forma de cápsula.
     paddingVertical: 6, // Relleno vertical.
     paddingHorizontal: espacio.s, // Relleno horizontal.
-    backgroundColor: c.tarjeta, // Fondo.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    boxShadow: sombraTecla(c, c.textoSecundario), // Tecla en relieve.
-    marginBottom: 3, // Sitio para el canto.
+    backgroundColor: c.elevada, // Fondo claro que destaca sobre el gris del editor.
   },
   // Texto de la píldora.
   textoPildora: { fontSize: tipografia.pequeno, color: c.texto },

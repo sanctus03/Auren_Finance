@@ -10,12 +10,14 @@
 // useState guarda si la ventana de las ruedas está abierta.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Funciones de fechas.
 import { fechaLegible, hoyTexto, sumarDias } from '../fechas';
 // Valores del tema visual.
-import { crearEstilos, espacio, hueco, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from './Pulsable';
 // Botón reutilizable.
 import { Boton } from './Boton';
 // Icono.
@@ -49,11 +51,11 @@ export function SelectorFecha({ etiqueta, fecha, onCambiar }: Props) {
       {/* Etiqueta. */}
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
       {/* Campo con la fecha: al tocarlo se abren las ruedas. */}
-      <Pressable
+      <Pulsable
         onPress={() => setAbierta(true)} // Abre la ventana.
         accessibilityRole="button" // Es un botón para los lectores de pantalla.
         accessibilityLabel={t('{0}: {1}. Toca para cambiarla', etiqueta, fechaLegible(fecha))} // Texto leído.
-        style={({ pressed }) => [estilos.campo, pressed && estilos.pulsado]} // Estilo.
+        style={estilos.campo} // Estilo (se hunde un poco al pulsar).
       >
         {/* Icono de calendario. */}
         <Icono nombre="calendar-outline" color={colores.primario} />
@@ -63,7 +65,7 @@ export function SelectorFecha({ etiqueta, fecha, onCambiar }: Props) {
         </Text>
         {/* Flecha que indica que se despliega. */}
         <Icono nombre="chevron-down" tamano={18} color={colores.textoSecundario} />
-      </Pressable>
+      </Pulsable>
       {/* Accesos rápidos. */}
       <View style={estilos.rapidos}>
         {/* Botón "Hoy". */}
@@ -94,18 +96,16 @@ const useEstilos = crearEstilos((c) => ({
   contenedor: { gap: espacio.s },
   // Etiqueta en gris.
   etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
-  // Campo hundido en el cristal.
+  // Campo con relleno gris (sin bordes ni sombras hundidas).
   campo: {
-    ...hueco(c), // Hundido en el cristal (fondo, borde y sombras).
+    backgroundColor: c.relleno, // Relleno gris.
     flexDirection: 'row', // En fila.
     alignItems: 'center', // Centrado vertical.
     gap: espacio.s, // Separación entre icono, fecha y flecha.
-    borderRadius: radio.m, // Redondeado.
+    borderRadius: radio.s, // Redondeado (12).
     paddingHorizontal: espacio.m, // Relleno a los lados.
     paddingVertical: espacio.m, // Relleno arriba y abajo.
   },
-  // Mientras se pulsa.
-  pulsado: { opacity: 0.75 },
   // Fecha que ocupa el espacio sobrante.
   fecha: { flex: 1, fontSize: tipografia.normal, fontWeight: '600', color: c.texto },
   // Accesos rápidos en fila.

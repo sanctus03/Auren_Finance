@@ -2,14 +2,17 @@
 // PANTALLA
 // -----------------------------------------------------------------------------
 // Contenedor base de todas las pantallas. Se encarga de:
-//   - El fondo: transparente para que se vea el aura de detrás del cristal (en
-//     el móvil dibuja el aura aquí mismo; en la web la pinta la página).
-//   - La cabecera de cristal con el título grande (solo en las pestañas, que
-//     pasan "titulo" o "centro"); aparece esmerilada al bajar.
+//   - El fondo: transparente para que se vea el aura de detrás (dos luces suaves
+//     arriba; en el móvil dibuja el aura aquí mismo; en la web la pinta la página).
+//   - El título grande de 34 px (solo en las pestañas con "titulo"): va DENTRO
+//     del desplazamiento y se va con él, como en iOS. Cuando ya no se ve (más
+//     de 40 px), aparece con un fundido la barra compacta de cristal con el
+//     título pequeño centrado. En Inicio ("centro": el logo) el logo flota y
+//     el cristal aparece tras 8 px de desplazamiento.
 //   - El desplazamiento vertical (scroll). Tocar otra vez la pestaña en la que
 //     estás te sube arriba del todo, como en el iPhone.
-//   - La entrada en cascada: cada bloque aparece con una pequeña animación 3D
-//     y un retraso respecto al anterior (solo la primera vez que se abre).
+//   - La entrada en cascada: cada bloque sube 12 px y se funde, con 35 ms de
+//     retraso respecto al anterior (solo la primera vez que se abre).
 //   - El hueco de abajo para que la barra de pestañas flotante y el botón "+"
 //     no tapen el final del contenido.
 // =============================================================================
@@ -17,7 +20,7 @@
 // Herramientas de React para recorrer los bloques, leer contextos y guardar valores.
 import { Children, Fragment, isValidElement, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactElement, type ReactNode } from 'react';
 // Componentes básicos de React Native.
-import { ScrollView, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
+import { ScrollView, Text, View, type NativeScrollEvent, type NativeSyntheticEvent, type ScrollViewInstance } from 'react-native';
 // Márgenes que el móvil reserva (barra de inicio del iPhone).
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // useScrollToTop sube arriba al volver a tocar la pestaña activa.
@@ -27,8 +30,8 @@ import { BottomTabBarHeightContext } from 'expo-router/js-tabs';
 
 // Valores del tema visual.
 import { anchoMaximo, crearEstilos, espacio } from '../tema';
-// Cabecera de cristal y su alto.
-import { ALTO_CABECERA, CabeceraCristal } from '../cristal/CabeceraCristal';
+// Cabecera de cristal, sus altos y los umbrales de desplazamiento.
+import { ALTO_CABECERA, ALTO_CABECERA_LOGO, CabeceraCristal, UMBRAL_LOGO, UMBRAL_TITULO } from '../cristal/CabeceraCristal';
 // Fondo con el aura (solo en el móvil).
 import { FondoAura } from '../cristal/FondoAura';
 // Animación de entrada.
@@ -37,9 +40,9 @@ import { Aparecer } from '../efectos/Aparecer';
 import { huecoBarraPestanas } from '../cristal/BarraPestanas';
 
 // Milisegundos entre la entrada de un bloque y la del siguiente.
-const PASO_CASCADA = 55;
-// Como mucho se retrasan los 7 primeros bloques (el resto entra a la vez, ya fuera de la vista).
-const MAXIMO_CASCADA = 7;
+const PASO_CASCADA = 35;
+// Como mucho se retrasan los 6 primeros bloques (el resto entra a la vez, ya fuera de la vista).
+const MAXIMO_CASCADA = 6;
 // Pasado este tiempo desde que se abre la pantalla, lo que aparezca nuevo entra sin retraso.
 const VENTANA_CASCADA = 900;
 
@@ -47,9 +50,9 @@ const VENTANA_CASCADA = 900;
 interface Props {
   children: ReactNode; // Contenido principal de la pantalla.
   flotante?: ReactNode; // Elemento que flota encima (por ejemplo, el botón "+").
-  titulo?: string; // Título grande de la cabecera de cristal (pestañas).
-  centro?: ReactNode; // Algo centrado en la cabecera en lugar del título (el logo de Inicio).
-  accion?: ReactNode; // Botón a la derecha de la cabecera.
+  titulo?: string; // Título grande (pestañas): se va con el desplazamiento y deja paso al título pequeño de la barra.
+  centro?: ReactNode; // Algo centrado en la barra en lugar del título (el logo de Inicio).
+  accion?: ReactNode; // Botón a la derecha de la barra (siempre visible).
 }
 
 // Convierte los hijos en una lista plana de bloques (deshace los <>...</>) con una clave estable para cada uno.
@@ -79,7 +82,7 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
   const enPestanas = useContext(BottomTabBarHeightContext) !== undefined;
   // ¿Tiene cabecera de cristal propia?
   const conCabecera = Boolean(titulo || centro);
-  // ¿El contenido ya ha bajado? (para enseñar el cristal de la cabecera).
+  // ¿El contenido ya ha bajado lo bastante? (para enseñar el cristal de la barra).
   const [bajado, setBajado] = useState(false);
   // Referencia al scroll (para subir arriba al tocar otra vez la pestaña).
   const scroll = useRef<ScrollViewInstance>(null);
@@ -111,14 +114,14 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
     if (evento.nativeEvent.layoutMeasurement.height === 0) return;
     // Guardamos la posición.
     ultimaPosicion.current = evento.nativeEvent.contentOffset.y;
-    // ¿Ha bajado algo?
-    const ahora = evento.nativeEvent.contentOffset.y > 4;
+    // ¿Ha bajado más que el umbral? (el título grande, o 8 px si hay logo).
+    const ahora = evento.nativeEvent.contentOffset.y > (centro ? UMBRAL_LOGO : UMBRAL_TITULO);
     // Solo si cambia.
     if (ahora !== bajado) setBajado(ahora);
   }
 
-  // Hueco de arriba: la cabecera (si hay).
-  const huecoArriba = conCabecera ? margenes.top + ALTO_CABECERA : 0;
+  // Hueco de arriba: la barra compacta (si hay); el título grande ya cuenta como contenido.
+  const huecoArriba = conCabecera ? margenes.top + (centro ? ALTO_CABECERA_LOGO : ALTO_CABECERA) : 0;
   // Hueco de abajo: la barra de pestañas (si hay), el botón flotante (si hay) y un margen.
   const huecoAbajo = (enPestanas ? huecoBarraPestanas(margenes.bottom) : margenes.bottom) + (flotante ? 76 : 0) + espacio.xl;
   // Bloques del contenido.
@@ -134,11 +137,19 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
       <ScrollView
         ref={scroll} // Para subir arriba.
         role="main" // Contenido principal de la pantalla (los lectores de pantalla saltan aquí directamente).
-        contentContainerStyle={[estilos.contenido, { paddingTop: huecoArriba + espacio.s, paddingBottom: huecoAbajo }]} // Huecos.
+        contentContainerStyle={[estilos.contenido, { paddingTop: huecoArriba + (titulo ? 0 : espacio.s), paddingBottom: huecoAbajo }]} // Huecos.
         keyboardShouldPersistTaps="handled" // Toques con el teclado abierto.
         onScroll={conCabecera || enPestanas ? alDesplazar : undefined} // Con cabecera o en pestañas.
-        scrollEventThrottle={conCabecera || enPestanas ? 32 : undefined} // Avisos de desplazamiento cada ~2 fotogramas.
+        scrollEventThrottle={conCabecera || enPestanas ? 16 : undefined} // Avisos cada fotograma (solo cambia el estado al cruzar el umbral).
       >
+        {/* Título grande: forma parte del contenido y se va con el desplazamiento (único encabezado de la pantalla). */}
+        {titulo ? (
+          <View style={estilos.filaTitulo}>
+            <Text style={estilos.tituloGrande} numberOfLines={1} accessibilityRole="header">
+              {titulo}
+            </Text>
+          </View>
+        ) : null}
         {/* Columna centrada con ancho máximo (para tablets y web). */}
         <View style={estilos.columna}>
           {/* Cada bloque entra con su animación, en cascada. */}
@@ -149,7 +160,7 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
           ))}
         </View>
       </ScrollView>
-      {/* Cabecera de cristal (pestañas). */}
+      {/* Barra compacta de cristal (pestañas): transparente en reposo. */}
       {conCabecera ? <CabeceraCristal titulo={titulo} centro={centro} derecha={accion} conFondo={bajado} /> : null}
       {/* Elemento flotante, si lo hay. */}
       {flotante}
@@ -158,11 +169,15 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
 }
 
 // Estilos del componente.
-const useEstilos = crearEstilos(() => ({
+const useEstilos = crearEstilos((c) => ({
   // Ocupa todo el alto disponible; transparente para que se vea el aura.
   contenedor: { flex: 1, backgroundColor: 'transparent' },
   // Margen lateral del contenido (arriba y abajo se calculan según la cabecera y la barra).
   contenido: { paddingHorizontal: espacio.l },
+  // Fila del título grande, con el mismo ancho máximo que la columna.
+  filaTitulo: { width: '100%', maxWidth: anchoMaximo, alignSelf: 'center', paddingHorizontal: 4, paddingTop: espacio.xs, paddingBottom: espacio.m },
+  // Título grande de 34 px en negrita y con el espaciado cerrado (como los títulos grandes de iOS).
+  tituloGrande: { fontSize: 34, fontWeight: '700', color: c.texto, letterSpacing: -0.8 },
   // Columna con separación entre bloques, centrada y con ancho máximo.
   columna: { width: '100%', maxWidth: anchoMaximo, alignSelf: 'center', gap: espacio.l },
 }));

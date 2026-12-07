@@ -30,7 +30,7 @@ import { fechaEnMes, hoyTexto, mesActual } from '@/compartido/fechas';
 // Formato de importes.
 import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, relieveTintado, useTema } from '@/compartido/tema';
+import { crearEstilos, esPaletaOscura, espacio, radio, tinte, useTema } from '@/compartido/tema';
 // Utilidades.
 import { confirmar, crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -271,7 +271,7 @@ const useEstilos = crearEstilos((c) => ({
     gap: espacio.s, // Separación.
     padding: espacio.m, // Relleno.
     borderRadius: radio.m, // Esquinas redondeadas.
-    ...relieveTintado(c, c.primario), // Lámina en relieve teñida de la marca.
+    ...tinte(c.primario, esPaletaOscura(c)), // Fondo teñido de la marca, sin sombras.
   },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1 },

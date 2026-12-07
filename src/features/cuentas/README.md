@@ -52,3 +52,7 @@ La TAE que indica el banco es **bruta**: si tu banco te retiene impuestos (en Es
 ## Cuentas de inversión
 
 En las cuentas de inversión se puede indicar una **rentabilidad anual esperada** y una **aportación mensual**. No cambian el saldo (el valor real lo actualiza el usuario): solo se usan para la **previsión a 3, 6 y 12 meses** ([`src/features/prevision`](../prevision/README.md)).
+
+## Aspecto (desde la 1.7.6)
+
+La cabecera del detalle de una cuenta es una tarjeta de pago del color de la cuenta: degradado (más claro arriba a la izquierda, más profundo abajo a la derecha), un reflejo suave solo en el 40 % de arriba, filo de luz interior, sombra del propio color y esquinas `radio.xl`; los datos van en pastillas de blanco translúcido. El selector de color del formulario usa círculos lisos.

@@ -15,6 +15,28 @@ Aquí queda apuntado qué se revisó, qué se aplicó y qué se descartó (y por
 | **Localidad** | Que una regla esté en un solo sitio: un cambio o un error se arregla ahí y en ningún otro. |
 | **Apalancamiento** | Cuántos sitios se benefician de un módulo (pantallas, asistente, tests). |
 
+## 1.7.6 · 7 de diciembre de 2026
+
+Revisión automática al cambiar de versión. La versión es de diseño (material, cristal solo donde flota, profundidad real), así que se miró sobre todo **lo que el rediseño repetía**: el efecto de pulsar, escrito a mano en unos 22 archivos, y la «tarjeta de pago» de color, dibujada dos veces. Salvo el efecto de pulsar (que ahora es igual en toda la app, como pedía la versión), lo que se ve es lo mismo: se compararon capturas de antes y después.
+
+### Aplicado
+
+| Módulo | Antes | Ahora |
+| --- | --- | --- |
+| Limpieza del rediseño: alias antiguos del tema, `efectos/gelatina.ts`, claves de paleta sin uso y `aspectoEstado().fondo` | El rediseño dejó nombres viejos (`hueco`, `tuboGel`, `superficieCristal`...), el rebote de gelatina, colores que ya nadie leía y un `fondo` del estado que ninguna pantalla usaba. Eran superficie sin apalancamiento: había que leerlos para saber que sobraban. | Borrados (ya estaba hecho en el árbol de trabajo al limpiar el rediseño). Quedó una sola forma de pedir cada cosa al tema. |
+| `componentes/Pulsable.tsx` (**módulo profundo**) + `efectos/presion.ts` | El efecto de pulsar se montaba a mano en unos 22 archivos (`style={({ pressed }) => [..., transicionPresion(), presion(pressed)]`), nueve cosas tocables se inventaban su propio aspecto (opacidad 0,6 o 0,7, un fondo teñido, escala 0,94) y la inclinación repetía el 0,97 como constante propia. Cambiar la sensación al tocar obligaba a editar todo eso. | Interfaz pequeña: `onPress`, `variante` (`'boton'` se hunde, `'fila'` se resalta con `relleno` como una fila de iOS, `'tarjeta'` se hunde y se inclina), `style` (fijo o según esté pulsado), `children` y el resto de propiedades de `Pressable` (`accessibilityRole`, `aria-*`, `hitSlop`...). Esconde la escala (una sola constante, `ESCALA_PULSADA`), la transición CSS de la web (100 ms al apoyar, muelle de `curvas` al soltar), «Reducir movimiento» (solo se aclara), la sombra corta (`sombraPulsada`) y la inclinación 3D (`grados` y `escala` por si una tarjeta pide otra). El cálculo del estilo es una función pura (`estiloPulsado`) con sus pruebas. `usePresion` y `estiloPresion` ya no se usan fuera del módulo. Casi todo el trabajo recae en un sitio (localidad) y lo aprovechan unas 30 pantallas y componentes (apalancamiento). |
+| `tema.ts` → `tarjetaDeColor`, `sombraTarjetaDeColor`, `circuloTranslucido`, `capsulaTranslucida`, `blancoTranslucido`, `alfa` | `TarjetaTotal` y `PantallaDetalleCuenta` construían cada una el mismo reflejo del 40 % de arriba, el filo de luz, `radio.xl`, el círculo translúcido de 32 px y la cápsula translúcida, con alfas algo distintos, y había un `'8C'` escrito a mano para la transparencia. | Una función pura da el estilo de la tarjeta de color (reflejo, filo, sombra con `sombraDeColor`) y las dos formas translúcidas; lo que difiere (alfas, degradado, sombra) son parámetros, y cada pantalla conserva sus valores de antes. `alfa(color, opacidad)` sustituye a las concatenaciones y a `conTransparencia` del calendario. Con pruebas (`tema.test.ts`). |
+
+### Descartado o pendiente
+
+| Candidato | Por qué no |
+| --- | --- |
+| Una `Capsula` compartida para las tres cápsulas de estado hechas a mano (`resumen/TarjetaCapacidad.tsx`, `inicio/TarjetaCapacidades.tsx` y la `Chapa` de `configuracion/TarjetaEstado.tsx`) | Hoy tienen tamaños distintos; unirlas cambiaría lo que se ve. Merece explorarse la próxima vez (quizá con un tamaño `s`/`m`). |
+| Mover `sombrear` de `componentes/geometria3d.ts` a un módulo de color neutro | Especulativo: `tema.ts` depende de un módulo de componentes, pero sacarlo no arregla nada hoy. Se hará si aparece un segundo caso. |
+| Pasar las pastillas de categoría de `FilaExtracto` a `SelectorOpciones` | Cambiaría su aspecto. |
+| Un componente compartido para las «píldoras de opción» | Sigue descartado por el motivo de la 1.7.5: cada una dibuja algo distinto (miniaturas, porcentajes, días). |
+| `rendimientoDeCuenta` y `resumenCuentas` (pendientes de la 1.6.8) | Siguen pendientes: cambian cifras visibles del asistente e Inversión. |
+
 ## 1.7.5 · 7 de diciembre de 2026
 
 Revisión automática al cambiar de versión. Esta versión no trae funciones nuevas: se miró sobre todo **cómo se escriben las cifras**, porque la 1.7.5 cambia el formato (miles siempre separados, espacio fijo antes de «%» y «€») y las cifras salían de varios sitios a la vez.
@@ -64,8 +86,8 @@ Revisión automática al cambiar de versión. Se miró sobre todo lo que más ha
 
 | Módulo nuevo | Antes | Ahora |
 | --- | --- | --- |
-| `componentes/GemaIcono.tsx` | Unas 15 pantallas dibujaban a mano su círculo de color con un icono dentro, cada una con su tamaño, su sombra y su reflejo. Cambiar el aspecto de los iconos obligaba a tocarlas todas. | Un solo componente (`icono`, `color`, `tamano`) dibuja todas las gemas con `burbujaColor` de `tema.ts`. El aspecto de los iconos se cambia en un sitio. |
-| `efectos/gelatina.ts` → `transicionGelatina()` | Cada botón y pastilla declaraba su propia transición de la web (o ninguna). | Una función da el rebote al pulsar (y nada en el móvil nativo): botones, pestañas, pastillas, días del calendario y tarjetas pulsables la comparten. |
+| `componentes/GemaIcono.tsx` | Unas 15 pantallas dibujaban a mano su círculo de color con un icono dentro, cada una con su tamaño, su sombra y su reflejo. Cambiar el aspecto de los iconos obligaba a tocarlas todas. | Un solo componente (`icono`, `color`, `tamano`) dibuja todas las gemas con `azulejo` de `tema.ts`. El aspecto de los iconos se cambia en un sitio. |
+| `efectos/presion.ts` → `transicionPresion()` | Cada botón y pastilla declaraba su propia transición de la web (o ninguna). | Una función da el rebote al pulsar (y nada en el móvil nativo): botones, pestañas, pastillas, días del calendario y tarjetas pulsables la comparten. |
 | `cuentas/formulario.ts` → `prepararCuenta` | La pantalla del formulario de cuenta validaba los campos, montaba la cuenta y decidía desde cuándo cuentan los intereses (al hacerla remunerada o al editarla). Era la otra mitad de `calcularIntereses` y no tenía pruebas: un despiste contaba los intereses dos veces o los perdía. `admiteTae`, una regla, vivía en un archivo de pantalla. | Una función recibe lo escrito y devuelve los errores y la cuenta lista para guardar. La pantalla solo guarda lo escrito y lo dibuja. 10 tests nuevos. Mismos datos guardados. |
 
 ### Pendiente (cambia cifras que se ven)
@@ -80,7 +102,7 @@ Revisión automática al cambiar de versión. Se miró sobre todo lo que más ha
 | Candidato | Por qué no |
 | --- | --- |
 | Una `FilaMovimiento` común (título, signo y color de un movimiento) | Se repite en cuatro pantallas, pero son unas ocho líneas en cada una: poco que concentrar. Revisar si cambia el diseño de la fila. |
-| Partir `tema.ts` | Es un catálogo de colores y ayudas del cristal: partirlo solo movería código. Lo que sí se repetía (iconos y rebote) ya está en `GemaIcono` y `gelatina.ts`. |
+| Partir `tema.ts` | Es un catálogo de colores y ayudas del cristal: partirlo solo movería código. Lo que sí se repetía (iconos y rebote) ya está en `GemaIcono` y `presion.ts`. |
 | `SelectorFecha`, `PantallaConfiguracion`, `PantallaPlanMensual` y el almacén | Ya son profundos o solo dibujan (el Plan ya usa `planDelMes`; el almacén pasa el trabajo a cálculos con pruebas). El reparto de movimientos al importar está junto a la configuración del guardado, que no se toca. |
 | Los descartes de la 1.6.7 (filtros de Movimientos, `useDatosResumen`, partir `seguridad.ts`) | Nada nuevo cambia aquellos motivos. La 1.6.8 sí añade algo a la bóveda (la contraseña recordada de la copia), pero es una función nueva con sus pruebas, no una reorganización. |
 

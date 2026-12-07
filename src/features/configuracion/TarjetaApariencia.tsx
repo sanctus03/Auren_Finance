@@ -9,13 +9,16 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
+
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 
 // Componentes compartidos.
 import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual: paletas, medidas y tipos.
-import { crearEstilos, espacio, paletaClara, paletaOscura, radio, relieveInterior, sombraTecla, useTema, type Apariencia, type Colores } from '@/compartido/tema';
+import { crearEstilos, espacio, paletaClara, paletaOscura, radio, useTema, type Apariencia, type Colores } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -49,13 +52,13 @@ export function TarjetaApariencia() {
           const elegida = opcion.valor === apariencia;
           // Dibujamos la opción.
           return (
-            <Pressable
+            <Pulsable
               key={opcion.valor} // Clave única.
               onPress={() => cambiarApariencia(opcion.valor)} // Al tocar, se aplica.
               accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
               aria-checked={elegida} // ¿Está elegida?
               accessibilityLabel={t('Modo {0}', opcion.etiqueta.toLowerCase())} // Descripción.
-              style={({ pressed }) => [estilos.opcion, elegida && estilos.elegida, pressed && estilos.pulsada]} // Estilo.
+              style={[estilos.opcion, elegida && estilos.elegida]} // Estilo con efecto de pulsar.
             >
               {/* Muestra en miniatura: una o dos mitades con el fondo y una "tarjeta". */}
               <View style={estilos.muestra}>
@@ -63,7 +66,7 @@ export function TarjetaApariencia() {
                   // Mitad (o entera) con el fondo de esa paleta.
                   <View key={indice} style={[estilos.mitad, { backgroundColor: paleta.fondo }]}>
                     {/* Mini tarjeta con una línea de "texto" y otra del color principal. */}
-                    <View style={[estilos.miniTarjeta, { backgroundColor: paleta.tarjeta, borderColor: paleta.borde }]}>
+                    <View style={[estilos.miniTarjeta, { backgroundColor: paleta.tarjeta }]}>
                       <View style={[estilos.miniLinea, { backgroundColor: paleta.texto }]} />
                       <View style={[estilos.miniLinea, estilos.miniCorta, { backgroundColor: paleta.primario }]} />
                     </View>
@@ -79,7 +82,7 @@ export function TarjetaApariencia() {
                   {opcion.etiqueta}
                 </Text>
               </View>
-            </Pressable>
+            </Pulsable>
           );
         })}
       </View>
@@ -95,23 +98,22 @@ const useEstilos = crearEstilos((c) => ({
   fila: { flexDirection: 'row', gap: espacio.s },
   // Cada opción ocupa un tercio.
   opcion: {
-    ...relieveInterior(c), // Lámina en relieve dentro de la tarjeta.
+    backgroundColor: c.relleno, // Relleno suave dentro de la tarjeta.
     flex: 1, // Mismo ancho para las tres.
     gap: espacio.s, // Separación interior.
     padding: espacio.s, // Relleno.
-    borderRadius: radio.m + 2, // Esquinas.
-    borderWidth: 1.5, // Borde.
+    borderRadius: radio.m, // Esquinas concéntricas con la tarjeta.
+    borderWidth: 2, // Hueco para el anillo (transparente si no está elegida).
+    borderColor: 'transparent', // Sin borde si no está elegida.
   },
-  // Opción elegida: borde y canto del color principal.
-  elegida: { borderColor: c.primario, boxShadow: sombraTecla(c, c.primario) },
-  // Al pulsar: se hunde un poco.
-  pulsada: { opacity: 0.85, transform: [{ translateY: 2 }] },
-  // Muestra en miniatura.
-  muestra: { flexDirection: 'row', height: 54, borderRadius: radio.s, overflow: 'hidden', borderWidth: 1, borderColor: c.borde },
+  // Opción elegida: anillo de 2 px del color principal.
+  elegida: { borderColor: c.primario, backgroundColor: c.primarioSuave },
+  // Muestra en miniatura: una vista previa clara, sin bordes gruesos.
+  muestra: { flexDirection: 'row', height: 54, borderRadius: radio.s, overflow: 'hidden', boxShadow: `0 0 0 0.5px ${c.contorno}` },
   // Cada mitad de la muestra.
   mitad: { flex: 1, padding: 6, justifyContent: 'center' },
   // Mini tarjeta dentro de la muestra.
-  miniTarjeta: { borderRadius: 4, borderWidth: 1, padding: 5, gap: 4 },
+  miniTarjeta: { borderRadius: 6, padding: 5, gap: 4 },
   // Línea que imita un texto.
   miniLinea: { height: 4, borderRadius: 2, width: '80%' },
   // Línea más corta.

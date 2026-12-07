@@ -11,7 +11,7 @@ import { router, Stack, useLocalSearchParams } from 'expo-router';
 // Estado local del formulario.
 import { useState } from 'react';
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -23,7 +23,9 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de importes.
 import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, REFLEJO_LENTE, sombraTecla, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Utilidades.
 import { confirmar, crearId, limitar } from '@/compartido/utilidades';
 // Datos de la app.
@@ -177,15 +179,15 @@ export default function FormularioRecurrente() {
           {/* Etiqueta. */}
           <Text style={[texto.normal, estilos.flexible]}>{esIngreso ? t('Día de cobro') : t('Día de pago')}</Text>
           {/* Botón restar un día (mínimo 1). */}
-          <Pressable onPress={() => setDia(limitar(dia - 1, 1, 31))} style={estilos.boton} accessibilityLabel={t('Un día menos')}>
+          <Pulsable onPress={() => setDia(limitar(dia - 1, 1, 31))} style={estilos.boton} accessibilityLabel={t('Un día menos')}>
             <Icono nombre="remove" color={colores.primario} />
-          </Pressable>
+          </Pulsable>
           {/* Día actual. */}
           <Text style={estilos.valorDia}>{dia}</Text>
           {/* Botón sumar un día (máximo 31). */}
-          <Pressable onPress={() => setDia(limitar(dia + 1, 1, 31))} style={estilos.boton} accessibilityLabel={t('Un día más')}>
+          <Pulsable onPress={() => setDia(limitar(dia + 1, 1, 31))} style={estilos.boton} accessibilityLabel={t('Un día más')}>
             <Icono nombre="add" color={colores.primario} />
-          </Pressable>
+          </Pulsable>
         </View>
         {/* Nota sobre meses cortos. */}
         <Text style={texto.secundario}>{t('Si el mes tiene menos días (por ejemplo, febrero), se usará el último día.')}</Text>
@@ -211,9 +213,7 @@ const useEstilos = crearEstilos((c) => ({
     width: 36, // Ancho.
     height: 36, // Alto.
     borderRadius: radio.total, // Redondo.
-    backgroundColor: c.primarioSuave, // Verde claro.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (botón de cristal).
-    boxShadow: sombraTecla(c, c.primario), // Relieve con canto verde.
+    backgroundColor: c.primarioSuave, // Verde claro liso.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },

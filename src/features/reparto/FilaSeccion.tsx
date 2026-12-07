@@ -19,7 +19,9 @@ import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 // Símbolo de la moneda.
 import { simboloMoneda } from '@/compartido/formato';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, radio, relieveInterior, sombraTecla, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, elevacion, espacio, radio, tipografia, useTema } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Datos de la app (moneda elegida).
 import { useAlmacen } from '@/datos/almacen';
 // Color de la sección.
@@ -107,25 +109,25 @@ export function FilaSeccion({ seccion, base, onCambiar, onEliminar }: Props) {
       {/* Controles: − porcentaje + y la cantidad en euros. */}
       <View style={estilos.controles}>
         {/* Botón para restar un punto. */}
-        <Pressable
+        <Pulsable
           onPress={() => cambiarPorcentaje(Math.ceil(seccion.porcentaje) - 1)} // Resta 1 (y quita decimales).
           accessibilityLabel={t('{0} menos 1 %', nombreSeccion(seccion))} // Descripción.
-          style={({ pressed }) => [estilos.botonPaso, pressed && estilos.pulsado]} // Estilo.
+          style={estilos.botonPaso} // Estilo con efecto de pulsar.
         >
           {/* Signo menos. */}
           <Icono nombre="remove" color={colores.texto} tamano={18} />
-        </Pressable>
+        </Pulsable>
         {/* Porcentaje. */}
         <CampoNumero valor={seccion.porcentaje} onCambiar={cambiarPorcentaje} sufijo="%" etiqueta={t('Porcentaje de {0}', nombreSeccion(seccion))} />
         {/* Botón para sumar un punto. */}
-        <Pressable
+        <Pulsable
           onPress={() => cambiarPorcentaje(Math.floor(seccion.porcentaje) + 1)} // Suma 1 (y quita decimales).
           accessibilityLabel={t('{0} más 1 %', nombreSeccion(seccion))} // Descripción.
-          style={({ pressed }) => [estilos.botonPaso, pressed && estilos.pulsado]} // Estilo.
+          style={estilos.botonPaso} // Estilo con efecto de pulsar.
         >
           {/* Signo más. */}
           <Icono nombre="add" color={colores.texto} tamano={18} />
-        </Pressable>
+        </Pulsable>
         {/* Signo igual entre las dos cajas. */}
         <Text style={estilos.igual}>=</Text>
         {/* Cantidad en euros (desactivada si este mes no hay base sobre la que calcular). */}
@@ -143,12 +145,12 @@ export function FilaSeccion({ seccion, base, onCambiar, onEliminar }: Props) {
 
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Bloque de la sección: una lámina de cristal en relieve.
-  contenedor: { ...relieveInterior(c), gap: espacio.s, borderRadius: radio.m + 2, padding: espacio.m },
+  // Bloque de la sección: relleno gris suave con esquinas concéntricas con la tarjeta.
+  contenedor: { backgroundColor: c.relleno, gap: espacio.s, borderRadius: radio.m, padding: espacio.m },
   // Fila de cabecera.
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
-  // Barrita vertical de color (de gel: brillo a la izquierda).
-  barrita: { width: 5, alignSelf: 'stretch', borderRadius: 3, backgroundImage: 'linear-gradient(90deg, rgba(255, 255, 255, 0.45) 0%, rgba(255, 255, 255, 0) 60%)' },
+  // Barrita vertical con el color de la sección (lisa).
+  barrita: { width: 5, alignSelf: 'stretch', borderRadius: 3 },
   // Elemento que ocupa el espacio sobrante.
   flexible: { flex: 1, gap: 2 },
   // Nombre editable: sin bordes, con una línea fina debajo.
@@ -162,16 +164,11 @@ const useEstilos = crearEstilos((c) => ({
     width: 38, // Ancho.
     height: 40, // Alto.
     borderRadius: radio.m, // Esquinas.
-    borderWidth: 1, // Borde.
-    borderColor: c.cristalBorde, // Canto luminoso.
-    backgroundColor: c.tarjeta, // Fondo.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    boxShadow: sombraTecla(c, c.textoSecundario), // Tecla en relieve con canto gris.
+    backgroundColor: c.elevada, // Botón claro que destaca sobre el bloque gris.
+    boxShadow: elevacion(c, 0), // Solo un contorno fino.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
   },
-  // Al pulsar: la tecla se hunde.
-  pulsado: { opacity: 0.85, transform: [{ translateY: 2 }], boxShadow: sombraTecla(c, c.textoSecundario, true) },
   // Signo igual.
   igual: { fontSize: tipografia.normal, color: c.textoSecundario, fontWeight: '700' },
 }));

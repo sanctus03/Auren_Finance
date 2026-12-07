@@ -34,7 +34,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas.
 import { fechaCorta, hoyTexto, mesActual, mesDeFecha, nombreMes, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
-import { crearEstilos, espacio, radio, relieveInterior, relieveTintado, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, esPaletaOscura, radio, tinte, tipografia, useTema } from '@/compartido/tema';
 // Ids únicos.
 import { crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -483,14 +483,14 @@ export default function PantallaImportarExtracto() {
         )}
         {/* Mensaje informativo. */}
         {informacion ? (
-          <View style={[estilos.aviso, relieveTintado(colores, colores.primario)]}>
+          <View style={[estilos.aviso, tinte(colores.primario, esPaletaOscura(colores))]}>
             <Icono nombre="information-circle-outline" tamano={18} color={colores.primario} />
             <Text style={[texto.normal, estilos.flexible]}>{informacion}</Text>
           </View>
         ) : null}
         {/* Mensaje de error. */}
         {error ? (
-          <View style={[estilos.aviso, relieveTintado(colores, colores.gasto)]}>
+          <View style={[estilos.aviso, tinte(colores.gasto, esPaletaOscura(colores))]}>
             <Icono nombre="alert-circle-outline" tamano={18} color={colores.gasto} />
             <Text style={[texto.normal, estilos.flexible]}>{error}</Text>
           </View>
@@ -628,5 +628,5 @@ const useEstilos = crearEstilos((c) => ({
   // Texto centrado.
   centrado: { textAlign: 'center' },
   // Caja del saldo de la cuenta.
-  cajaSaldo: { ...relieveInterior(c), gap: espacio.xs, borderRadius: radio.m, padding: espacio.m },
+  cajaSaldo: { backgroundColor: c.relleno, gap: espacio.xs, borderRadius: radio.m, padding: espacio.m },
 }));

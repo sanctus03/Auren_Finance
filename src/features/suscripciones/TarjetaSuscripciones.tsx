@@ -26,7 +26,7 @@ import { hoyTexto } from '@/compartido/fechas';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
-import { crearEstilos, espacio, hueco, radio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
 // Nuevos ids.
 import { crearId } from '@/compartido/utilidades';
 // Datos de la app.
@@ -174,8 +174,8 @@ function AvisoSubida({ subida }: { subida: SubidaFijo }) {
 
 // Estilos (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Caja hundida de cada suscripción o aviso.
-  caja: { ...hueco(c), borderRadius: radio.m, padding: espacio.m, gap: espacio.s },
+  // Caja tranquila (gris suave) de cada suscripción o aviso.
+  caja: { backgroundColor: c.relleno, borderRadius: radio.m, padding: espacio.m, gap: espacio.s },
   // Icono y textos.
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: espacio.m },
   // Ocupa el espacio sobrante.

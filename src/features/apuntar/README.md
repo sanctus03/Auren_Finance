@@ -25,5 +25,5 @@ Desde la versión 1.6.5, **todo lo que se puede crear en la app está en un solo
 | Archivo | Qué hace |
 | --- | --- |
 | `opciones.ts` | La lista de opciones: nombre, explicación, icono, color y a qué formulario lleva. |
-| `MenuApuntar.tsx` | La hoja de cristal con la rejilla de baldosas (dos por fila). |
-| `BotonApuntar.tsx` | El botón «+» de gel que abre el menú. |
+| `MenuApuntar.tsx` | La hoja de cristal con la rejilla de baldosas elevadas (dos por fila, con su azulejo de icono). |
+| `BotonApuntar.tsx` | El botón «+» que abre el menú. |

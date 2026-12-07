@@ -20,7 +20,7 @@ import { Text, View } from 'react-native';
 // Funciones de fechas.
 import { capitalizar, diasDelMes, fechaEnMes, fechaLegible, hoyTexto, nombresMes, sumarDias } from '../fechas';
 // Tema visual.
-import { crearEstilos, hueco, radio, useTema } from '../tema';
+import { crearEstilos, radio, useTema } from '../tema';
 // Botón reutilizable.
 import { Boton } from './Boton';
 // Ventana que sube desde abajo.
@@ -173,7 +173,7 @@ const useEstilos = crearEstilos((c) => ({
     right: 0, // ...a lado.
     top: HUECO_RUEDA, // A la altura de la opción del centro.
     height: ALTO_OPCION, // Alto de una opción.
-    ...hueco(c), // Franja hundida en el cristal (fondo, borde y sombras).
+    backgroundColor: c.relleno, // Franja gris (sin sombras hundidas).
     borderRadius: radio.s, // Esquinas redondeadas.
   },
   // Fecha elegida en palabras.

@@ -1,8 +1,8 @@
 // =============================================================================
-// SELECTOR DE COLOR (CANICAS DE CRISTAL)
+// SELECTOR DE COLOR
 // -----------------------------------------------------------------------------
-// Fila de colores para elegir uno: cada color es una canica de cristal y la
-// elegida lleva un aro y una marca. Lo usan el formulario de categorías
+// Fila de colores para elegir uno: cada color es un disco liso y la
+// elegida lleva un aro fino y una marca. Lo usan el formulario de categorías
 // propias y el de objetivos de ahorro.
 // =============================================================================
 
@@ -12,7 +12,7 @@ import { Pressable, View } from 'react-native';
 // Icono.
 import { Icono } from './Icono';
 // Tema visual.
-import { canica, crearEstilos, espacio, radio, useTema } from '../tema';
+import { crearEstilos, espacio, radio, useTema } from '../tema';
 // Traducción de los textos.
 import { t } from '../idioma/traducir';
 
@@ -43,7 +43,7 @@ export function SelectorColor({ colores: opciones, valor, onCambiar }: Props) {
             accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
             accessibilityLabel={t('Color {0}', opcion)} // Texto leído.
             aria-checked={elegido} // ¿Elegido?
-            style={[estilos.opcion, { backgroundColor: opcion }, elegido && { borderColor: colores.texto }]} // Estilo.
+            style={[estilos.opcion, { backgroundColor: opcion }, elegido && { boxShadow: `0 0 0 2px ${colores.tarjeta}, 0 0 0 3.5px ${colores.texto}` }]} // Estilo: disco liso, con un aro fino si está elegido.
           >
             {elegido ? <Icono nombre="checkmark" tamano={18} color={colores.blanco} /> : null}
           </Pressable>
@@ -57,15 +57,14 @@ export function SelectorColor({ colores: opciones, valor, onCambiar }: Props) {
 const useEstilos = crearEstilos((c) => ({
   // Rejilla que salta de línea.
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
-  // Círculo de un color: una canica de cristal de ese color (reflejo arriba y sombra corta).
+  // Círculo de un color: disco liso con un contorno finísimo (el aro de elegido se dibuja aparte).
   opcion: {
     width: 36, // Ancho.
     height: 36, // Alto.
     borderRadius: radio.total, // Redondo.
-    borderWidth: 3, // Aro (se ve al elegirlo).
-    borderColor: 'transparent', // Sin aro si no está elegido.
     alignItems: 'center', // Centrado.
     justifyContent: 'center', // Centrado.
-    ...canica(c), // Reflejo de canica, borde de abajo oscuro y sombra.
+    boxShadow: `inset 0 0 0 0.5px ${c.contorno}`, // Contorno de medio píxel (por si el color se parece al fondo).
+    margin: 3, // Hueco para que el aro de elegido no se corte.
   },
 }));

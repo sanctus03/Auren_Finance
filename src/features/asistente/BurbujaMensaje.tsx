@@ -14,7 +14,7 @@ import { Text, View } from 'react-native';
 // Botón de la app.
 import { Boton } from '@/compartido/componentes/Boton';
 // Tema visual.
-import { crearEstilos, degradadoGel, espacio, esPaletaOscura, radio, sombraGel, superficieCristal, tipografia } from '@/compartido/tema';
+import { crearEstilos, elevacion, espacio, tipografia } from '@/compartido/tema';
 // Texto y ruta del botón "Ir a...".
 import { datosDestino } from './destinos';
 // Negritas del mensaje.
@@ -84,11 +84,11 @@ const useEstilos = crearEstilos((c) => ({
   // Los mensajes propios, pegados a la derecha.
   filaPropia: { justifyContent: 'flex-end' },
   // Burbuja: como mucho el 85 % del ancho, con esquinas redondeadas.
-  burbuja: { maxWidth: '85%', paddingVertical: espacio.m, paddingHorizontal: espacio.m + 2, borderRadius: radio.l, gap: espacio.s },
-  // Burbuja propia: gel del color de la app (con su canto 3D), con la esquina de abajo a la derecha menos redonda.
-  burbujaPropia: { backgroundColor: c.primario, backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), boxShadow: sombraGel(c.primario), borderBottomRightRadius: radio.s - 4 },
-  // Burbuja del asistente: lámina de cristal en 3D, con la esquina de abajo a la izquierda menos redonda.
-  burbujaAsistente: { ...superficieCristal(c), borderBottomLeftRadius: radio.s - 4, flexShrink: 1 },
+  burbuja: { maxWidth: '85%', paddingVertical: espacio.m, paddingHorizontal: espacio.m + 2, borderRadius: 20, gap: espacio.s },
+  // Burbuja propia: color liso de la app, con la esquina de abajo a la derecha casi recta (la «cola»).
+  burbujaPropia: { backgroundColor: c.primario, borderBottomRightRadius: 6 },
+  // Burbuja del asistente: relleno gris suave, con la esquina de abajo a la izquierda casi recta (la «cola»).
+  burbujaAsistente: { backgroundColor: c.elevada, boxShadow: elevacion(c, 1), borderBottomLeftRadius: 6, flexShrink: 1 },
   // Texto normal del mensaje.
   texto: { fontSize: tipografia.normal, lineHeight: 21, color: c.texto },
   // Texto sobre el color de la app.

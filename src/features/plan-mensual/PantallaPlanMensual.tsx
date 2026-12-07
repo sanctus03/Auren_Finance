@@ -30,7 +30,7 @@ import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorPeriodo } from '@/features/periodo/SelectorPeriodo';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { crearEstilos, degradadoGel, espacio, esPaletaOscura, hueco, radio, sombraGel, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -214,17 +214,17 @@ const useEstilos = crearEstilos((c) => ({
   progresoTexto: { fontSize: tipografia.pequeno, color: c.textoSecundario, fontWeight: '600' },
   // Nota final centrada.
   nota: { textAlign: 'center', paddingHorizontal: espacio.m },
-  // Casilla vacía: un hoyo redondo hundido en el cristal.
+  // Casilla vacía: un círculo con aro fino (estilo iOS), sin hundidos ni sombras.
   casilla: {
-    ...hueco(c), // Hundida (fondo, sombras).
-    width: 28, // Ancho.
-    height: 28, // Alto.
+    width: 26, // Ancho.
+    height: 26, // Alto.
     borderRadius: radio.total, // Redonda.
-    borderWidth: 2, // Borde.
+    borderWidth: 1.5, // Aro fino.
+    borderColor: c.textoSecundario, // Aro gris legible sobre la tarjeta.
     alignItems: 'center', // Icono centrado.
     justifyContent: 'center', // Icono centrado.
     marginLeft: espacio.xs, // Separación del importe.
   },
-  // Casilla marcada: una gota de gel verde que sobresale (con su canto 3D).
-  casillaMarcada: { backgroundColor: c.primario, borderColor: c.primario, backgroundImage: degradadoGel(c.primario, esPaletaOscura(c)), boxShadow: sombraGel(c.primario) },
+  // Casilla marcada: círculo liso del color de la marca con la marca blanca dentro.
+  casillaMarcada: { backgroundColor: c.primario, borderColor: c.primario },
 }));

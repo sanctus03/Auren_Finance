@@ -30,3 +30,7 @@ Los colores de la app están en `src/compartido/tema.ts`, en dos paletas con los
 
 - **Apariencia → Inicio a tu gusto** (`TarjetaPersonalizarInicio.tsx`, en `src/features/inicio`): abre «Personalizar Inicio».
 - **Seguridad y privacidad → Modo privado** (`TarjetaPrivacidad.tsx`, en `src/features/privacidad`): ocultar las cifras ahora y al abrir la app.
+
+## Aspecto (desde la 1.7.6)
+
+Todo usa el sistema de diseño de `docs/diseno/README.md`: tarjetas de material, las chapas de la tarjeta de estado son cápsulas teñidas con `tinte(color)` (sin bordes ni brillos) y las muestras de «Modo claro u oscuro» son miniaturas claras con esquinas `radio.m`; la elegida lleva un anillo de 2 px del color de la marca. Las opciones responden con el efecto de pulsar compartido (`src/compartido/efectos/presion.ts`).

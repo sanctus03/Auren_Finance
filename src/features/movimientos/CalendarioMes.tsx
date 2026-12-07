@@ -10,7 +10,7 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { FilaDato } from '@/compartido/componentes/Listas';
@@ -20,7 +20,7 @@ import { fechaLegible, hoyTexto, nombreMes } from '@/compartido/fechas';
 // Cifra muy corta para las casillas de los días (45 · 1,2k).
 import { abreviarImporte } from '@/compartido/formato';
 // Tema visual.
-import { BRILLO_TECLA, crearEstilos, espacio, radio, relieveInterior, sombraTecla, tipografia, useTema } from '@/compartido/tema';
+import { alfa, crearEstilos, espacio, radio, tinte, tipografia, useTema } from '@/compartido/tema';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Modo privado (cifras ocultas).
@@ -31,8 +31,8 @@ import { casillasCalendario, totalesPorDia } from './calculos';
 import type { Movimiento } from './tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
-// Rebote de gelatina al soltar.
-import { transicionGelatina } from '@/compartido/efectos/gelatina';
+// Efecto de pulsar (se hunde y vuelve con un muelle suave).
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 
 // Propiedades del calendario.
 interface Props {
@@ -47,22 +47,13 @@ interface Props {
 // Iniciales de los días de la semana, empezando en lunes (X = miércoles).
 const DIAS_SEMANA = ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
 
-// Añade transparencia a un color '#RRGGBB' (alfa de 0 a 1).
-function conTransparencia(color: string, alfa: number): string {
-  // Alfa en hexadecimal de dos cifras.
-  const hex = Math.round(Math.max(0, Math.min(1, alfa)) * 255)
-    .toString(16)
-    .padStart(2, '0');
-  // Color con su transparencia.
-  return `${color}${hex}`;
-}
-
 // Componente del calendario.
 export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, mesesElegibles = [], onCambiarMes }: Props) {
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { colores, texto, oscuro } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // Efecto de pulsar (respeta «Movimiento: mínimo»).
   // Función para mostrar importes.
   const dinero = useMoneda();
   // ¿Modo privado? (las cifras de las casillas también se ocultan).
@@ -93,18 +84,18 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
             const activo = opcion === mes;
             // Píldora del mes ("Oct 2026").
             return (
-              <Pressable
+              <Pulsable
                 key={opcion} // Clave única.
                 onPress={() => onCambiarMes?.(opcion)} // Ver ese mes.
                 accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
                 accessibilityLabel={t('Ver {0}', nombreMes(opcion))} // Texto leído.
                 aria-checked={activo} // ¿Es el que se ve?
-                style={[estilos.pildoraMes, activo && { borderColor: colores.primario, backgroundColor: colores.primarioSuave, boxShadow: sombraTecla(colores, colores.primario) }]} // Estilo.
+                style={[estilos.pildoraMes, activo && tinte(colores.primario, oscuro)]} // Cápsula gris; la elegida, teñida de la marca.
               >
                 <Text style={[estilos.textoPildora, activo && { color: colores.primario, fontWeight: '700' }]}>
                   {nombreMes(opcion).slice(0, 3)} {opcion.slice(0, 4)}
                 </Text>
-              </Pressable>
+              </Pulsable>
             );
           })}
         </ScrollView>
@@ -130,24 +121,23 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
           const esHoy = fecha === hoy;
           // Intensidad del fondo según el gasto del día (de 0,08 a 0,4).
           const intensidad = total.gastos > 0 && mayorGasto > 0 ? 0.08 + (total.gastos / mayorGasto) * 0.32 : 0;
-          // Fondo: rojo según el gasto; verde suave si solo hubo ingresos.
+          // Fondo: rojo según el gasto; verde suave si solo hubo ingresos; transparente si no hubo nada (sin cajas grises).
           const fondo =
-            intensidad > 0 ? conTransparencia(colores.gasto, intensidad) : total.ingresos > 0 ? colores.ingresoSuave : colores.tarjetaSuave;
+            intensidad > 0 ? alfa(colores.gasto, intensidad) : total.ingresos > 0 ? tinte(colores.ingreso, oscuro).backgroundColor : 'transparent';
           // Número del día.
           const numero = Number(fecha.slice(8));
           // Casilla pulsable.
           return (
             <View key={fecha} style={estilos.casilla}>
-              <Pressable
+              <Pulsable
                 onPress={() => onSeleccionar(elegido ? null : fecha)} // Elegir o quitar el día.
                 accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
                 aria-checked={elegido} // Si está elegido.
                 accessibilityLabel={t('{0}: gastos {1}, ingresos {2}', fechaLegible(fecha), dinero(total.gastos), dinero(total.ingresos))} // Lectura.
-                style={({ pressed }) => [
+                style={(pulsado) => [
                   estilos.dia, // Base.
-                  { backgroundColor: fondo }, // Fondo según el dinero.
-                  elegido && [estilos.elegido, { borderColor: colores.primario }], // Borde y halo si está elegido.
-                  pressed && estilos.pulsado, // Al pulsar.
+                  { backgroundColor: pulsado ? colores.relleno : fondo }, // Fondo según el dinero; pulsado, gris suave.
+                  elegido && estilos.elegido, // Anillo de la marca si está elegido.
                 ]}
               >
                 {/* Número del día (en un círculo si es hoy). */}
@@ -166,7 +156,7 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
                     −{corta(total.gastos)}
                   </Text>
                 ) : null}
-              </Pressable>
+              </Pulsable>
             </View>
           );
         })}
@@ -174,10 +164,10 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
       {/* Leyenda. */}
       <View style={estilos.leyenda}>
         {/* Muestra de gasto. */}
-        <View style={[estilos.muestra, { backgroundColor: conTransparencia(colores.gasto, 0.3) }]} />
+        <View style={[estilos.muestra, { backgroundColor: alfa(colores.gasto, 0.3) }]} />
         <Text style={[texto.secundario, estilos.textoLeyenda]}>{t('Más rojo, más gasto')}</Text>
         {/* Muestra de ingreso. */}
-        <View style={[estilos.muestra, { backgroundColor: colores.ingresoSuave, borderColor: colores.ingreso, borderWidth: 1 }]} />
+        <View style={[estilos.muestra, tinte(colores.ingreso, oscuro)]} />
         <Text style={[texto.secundario, estilos.textoLeyenda]}>{t('Solo ingresos')}</Text>
       </View>
       {/* Datos del mes. */}
@@ -199,17 +189,12 @@ export function CalendarioMes({ mes, movimientos, seleccionado, onSeleccionar, m
 const useEstilos = crearEstilos((c) => ({
   // Fila de píldoras de meses (cuando el periodo tiene varios).
   meses: { gap: espacio.s, paddingBottom: espacio.xs },
-  // Píldora de un mes: una tecla de cristal en relieve.
+  // Cápsula de un mes: gris suave (la elegida se tiñe de la marca desde el componente).
   pildoraMes: {
-    borderRadius: radio.total, // Píldora.
-    borderWidth: 1, // Canto...
-    borderColor: c.cristalBorde, // ...luminoso.
-    backgroundColor: c.cristal, // Cristal.
-    backgroundImage: BRILLO_TECLA, // Franja de luz arriba.
-    boxShadow: sombraTecla(c, c.textoSecundario), // Relieve con canto gris.
+    borderRadius: radio.total, // Cápsula.
+    backgroundColor: c.relleno, // Gris translúcido.
     paddingHorizontal: espacio.m, // Relleno lateral.
     paddingVertical: 5, // Relleno vertical.
-    marginBottom: 3, // Sitio para el canto.
   },
   // Texto de la píldora.
   textoPildora: { fontSize: tipografia.pequeno, color: c.texto },
@@ -221,28 +206,23 @@ const useEstilos = crearEstilos((c) => ({
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', marginTop: -espacio.s },
   // Casilla: una séptima parte del ancho, con un pequeño margen.
   casilla: { width: `${100 / 7}%`, padding: 2 },
-  // Botón del día: una baldosa de cristal en 3D (brillo arriba, abombada y con su canto por debajo).
-  // El color de fondo (según lo gastado ese día) lo pone cada casilla.
+  // Botón del día: celda plana y redondeada, sin sombras. El color de fondo (según lo gastado ese día) lo pone cada casilla.
   dia: {
-    ...relieveInterior(c), // Lámina en relieve.
     minHeight: 54, // Alto mínimo.
-    borderRadius: radio.s + 2, // Esquinas redondeadas.
+    borderRadius: radio.s, // Esquinas redondeadas.
     alignItems: 'center', // Contenido centrado.
     paddingTop: 3, // Relleno arriba.
     paddingBottom: 2, // Relleno abajo.
     gap: 1, // Separación.
-    ...transicionGelatina(), // Rebote de gelatina al soltar (en la web).
   },
-  // Día elegido: borde grueso, su canto del color de la marca y un halo alrededor.
-  elegido: { borderWidth: 2, boxShadow: `0 0 0 3px ${c.primarioSuave}, ${sombraTecla(c, c.primario)}` },
-  // Al pulsar: se hunde.
-  pulsado: { opacity: 0.85, transform: [{ translateY: 2 }] },
+  // Día elegido: anillo del color de la marca por dentro (no mueve nada).
+  elegido: { boxShadow: `inset 0 0 0 2px ${c.primario}` },
   // Círculo del número del día.
-  numero: { minWidth: 20, height: 20, borderRadius: 10, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
+  numero: { minWidth: 24, height: 24, borderRadius: 12, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 3 },
   // Número del día.
-  textoNumero: { fontSize: 12, fontWeight: '700', color: c.texto },
+  textoNumero: { fontSize: 15, fontWeight: '600', color: c.texto },
   // Cifras del día.
-  cifra: { fontSize: 10, fontWeight: '700', letterSpacing: -0.2 },
+  cifra: { fontSize: 11, fontWeight: '600', letterSpacing: -0.2 },
   // Fila de la leyenda.
   leyenda: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap', gap: espacio.s },
   // Cuadradito de la leyenda.

@@ -15,7 +15,7 @@
 // Ganchos de React: estado, efectos y valores que se guardan entre dibujos.
 import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 // Componentes básicos de React Native, animaciones y gestos con el dedo.
-import { Animated, Easing, PanResponder, Platform, Pressable, StyleSheet, Text, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
+import { Animated, Easing, PanResponder, Platform, StyleSheet, Text, View, type LayoutChangeEvent, type ViewStyle } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
@@ -25,7 +25,9 @@ import { Icono, type NombreIcono } from '@/compartido/componentes/Icono';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
-import { crearEstilos, espacio, radio, superficieCristal, useTema } from '@/compartido/tema';
+import { crearEstilos, elevacion, espacio, material, radio, useTema } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Cuentas del arrastre.
@@ -354,17 +356,17 @@ function BotonRedondo({
   const estilos = useEstilos();
   // Dibujamos el botón.
   return (
-    <Pressable
+    <Pulsable
       onPress={onPress} // Acción.
       disabled={deshabilitado} // Apagado.
       accessibilityRole="button" // Botón.
       accessibilityLabel={etiqueta} // Texto leído.
       aria-disabled={deshabilitado} // Estado.
       hitSlop={4} // Zona de toque algo mayor.
-      style={({ pressed }) => [estilos.boton, deshabilitado && estilos.apagado, pressed && estilos.pulsado]} // Aspecto.
+      style={[estilos.boton, deshabilitado && estilos.apagado]} // Aspecto (el efecto de pulsar lo pone Pulsable).
     >
       <Icono nombre={icono} tamano={18} color={activo ? colores.primario : colores.texto} />
-    </Pressable>
+    </Pulsable>
   );
 }
 
@@ -378,19 +380,17 @@ const useEstilos = crearEstilos((c) => ({
   encima: { zIndex: 10 },
   // Tarjeta de la fila levantada: opaca con sombra alta (no deja ver las filas de debajo y, sin desenfoque,
   // se mueve sin esfuerzo en móviles antiguos). Cubre toda la fila, canto incluido.
-  tarjetaLevantada: { ...superficieCristal(c, 3), ...StyleSheet.absoluteFill, top: -1, left: -1, right: -1, bottom: -1, borderRadius: radio.m, backgroundColor: c.tarjeta },
+  tarjetaLevantada: { ...StyleSheet.absoluteFill, top: -1, left: -1, right: -1, bottom: -1, borderRadius: radio.m, backgroundColor: c.elevada, boxShadow: elevacion(c, 2) }, // Opaca y con sombra de destacado.
   // Fila de un bloque oculto: más apagada.
   apagada: { opacity: 0.55 },
   // Ocupa el espacio sobrante.
   flexible: { flex: 1, minWidth: 0 },
   // Texto en negrita.
   fuerte: { fontWeight: '700' },
-  // Botón redondo de cristal.
-  boton: { ...superficieCristal(c), width: 36, height: 36, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
+  // Botón redondo de material con elevación 1.
+  boton: { ...material(c, 1), width: 36, height: 36, borderRadius: radio.total, alignItems: 'center', justifyContent: 'center' },
   // Botón apagado.
   apagado: { opacity: 0.35 },
-  // Al pulsar.
-  pulsado: { transform: [{ scale: 0.94 }] },
   // Zona de las tres rayas (amplia, para el dedo).
   rayas: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
 }));

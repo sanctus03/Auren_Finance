@@ -35,7 +35,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas legibles.
 import { fechaLegible, mesEnFrase } from '@/compartido/fechas';
 // Tema visual.
-import { crearEstilos, espacio, radio, relieveTintado, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, esPaletaOscura, espacio, radio, tinte, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
@@ -316,7 +316,7 @@ const useEstilos = crearEstilos((c) => ({
     flexDirection: 'row', // En fila.
     alignItems: 'center', // Centrado en vertical.
     gap: espacio.s, // Separación.
-    ...relieveTintado(c, c.primario), // Lámina en relieve teñida de la marca.
+    ...tinte(c.primario, esPaletaOscura(c)), // Fondo teñido de la marca, sin sombras.
     borderRadius: radio.m, // Esquinas redondeadas.
     paddingLeft: espacio.m, // Relleno a la izquierda.
     paddingVertical: espacio.xs, // Relleno vertical.

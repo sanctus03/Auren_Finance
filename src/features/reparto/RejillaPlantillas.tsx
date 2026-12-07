@@ -8,13 +8,15 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { BarraSegmentada } from '@/compartido/componentes/Barras';
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { crearEstilos, espacio, radio, relieveInterior, sombraTecla, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, esPaletaOscura, radio, tinte, useTema } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Colores de cada grupo.
 import { colorGrupo, colorSeccion } from './aspecto';
 // Plantillas.
@@ -56,13 +58,13 @@ export function RejillaPlantillas({ reparto, personalizando, onAplicar, onPerson
           const elegida = !personalizando && coincide(reparto, plantilla);
           // Dibujamos la plantilla.
           return (
-            <Pressable
+            <Pulsable
               key={plantilla.nombre} // Clave única.
               onPress={() => onAplicar(plantilla)} // Aplicar.
               accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
               aria-checked={elegida} // ¿Está elegida?
               accessibilityLabel={`${plantilla.nombre}: ${plantilla.descripcion}`} // Descripción.
-              style={({ pressed }) => [estilos.plantilla, elegida && estilos.elegida, pressed && estilos.pulsada]} // Estilo.
+              style={[estilos.plantilla, elegida && estilos.elegida]} // Estilo con efecto de pulsar.
             >
               {/* Fila del icono y la marca de elegida. */}
               <View style={estilos.filaIcono}>
@@ -86,16 +88,16 @@ export function RejillaPlantillas({ reparto, personalizando, onAplicar, onPerson
               <Text style={texto.secundario}>
                 {plantilla.gasto} / {plantilla.ahorro} / {plantilla.inversion}
               </Text>
-            </Pressable>
+            </Pulsable>
           );
         })}
         {/* Plantilla "Personalizada": abre o cierra el editor de porcentajes. */}
-        <Pressable
+        <Pulsable
           onPress={onPersonalizar} // Abre o cierra el editor.
           accessibilityRole="button" // Es un botón.
           aria-expanded={personalizando} // ¿Está abierto el editor? (un botón no puede decir «elegido» en la web: va en la etiqueta).
           accessibilityLabel={personalizadaElegida ? t('Personalizada (elegida): elige tú los porcentajes') : t('Personalizada: elige tú los porcentajes')} // Descripción y si está elegida.
-          style={({ pressed }) => [estilos.plantilla, estilos.personalizada, personalizadaElegida && estilos.elegida, pressed && estilos.pulsada]} // Estilo.
+          style={[estilos.plantilla, estilos.personalizada, personalizadaElegida && estilos.elegida]} // Estilo con efecto de pulsar.
         >
           {/* Fila del icono y la flecha de desplegar. */}
           <View style={estilos.filaIcono}>
@@ -110,7 +112,7 @@ export function RejillaPlantillas({ reparto, personalizando, onAplicar, onPerson
           ) : null}
           {/* Explicación. */}
           <Text style={texto.secundario}>{personalizando ? t('Ajusta los porcentajes debajo') : t('Elige tú los porcentajes y añade secciones propias')}</Text>
-        </Pressable>
+        </Pulsable>
       </View>
       {/* Leyenda de los colores. */}
       <Text style={texto.secundario}>{t('Gasto / Ahorro / Inversión, en %.')}</Text>
@@ -122,22 +124,21 @@ export function RejillaPlantillas({ reparto, personalizando, onAplicar, onPerson
 const useEstilos = crearEstilos((c) => ({
   // Cuadrícula de dos columnas.
   rejilla: { flexDirection: 'row', flexWrap: 'wrap', gap: espacio.s },
-  // Cada plantilla: casi media fila.
+  // Cada plantilla: casi media fila, un bloque teñido de la marca (sin bordes ni sombras).
   plantilla: {
-    ...relieveInterior(c), // Lámina de cristal en relieve dentro de la tarjeta.
+    backgroundColor: c.relleno, // Relleno gris suave dentro de la tarjeta.
     flexBasis: '46%', // Algo menos de la mitad.
     flexGrow: 1, // Crece para rellenar la fila.
     gap: espacio.s, // Separación interior.
     padding: espacio.m, // Relleno.
-    borderRadius: radio.m + 2, // Esquinas.
-    borderWidth: 1.5, // Borde.
+    borderRadius: radio.m, // Esquinas concéntricas con la tarjeta.
+    borderWidth: 2, // Hueco para el anillo (transparente si no está elegida).
+    borderColor: 'transparent', // Sin anillo si no está elegida.
   },
   // La plantilla personalizada ocupa toda la fila.
   personalizada: { flexBasis: '100%' },
-  // Plantilla elegida: teñida de la marca, con su canto verde.
-  elegida: { borderColor: c.primario, backgroundColor: c.primarioSuave, boxShadow: sombraTecla(c, c.primario) },
-  // Al pulsar: se hunde.
-  pulsada: { opacity: 0.85, transform: [{ translateY: 2 }] },
+  // Plantilla elegida: teñida de la marca con un anillo de 2 px.
+  elegida: { borderColor: c.primario, ...tinte(c.primario, esPaletaOscura(c)) },
   // Fila del icono.
   filaIcono: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   // Nombre en negrita.

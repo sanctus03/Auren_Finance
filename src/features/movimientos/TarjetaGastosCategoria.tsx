@@ -11,7 +11,7 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Pressable, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Gráfico de quesitos compartido.
 import { GraficoQuesitos } from '@/compartido/componentes/GraficoQuesitos';
@@ -22,7 +22,9 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de porcentajes.
 import { formatearPorcentaje } from '@/compartido/formato';
 // Tema visual.
-import { crearEstilos, espacio, radio, relieveInterior, tipografia, useTema, type Colores } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema, type Colores } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Quesito ya calculado y el id del grupo "Otras categorías".
@@ -117,13 +119,14 @@ export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSelecc
             const apagado = seleccionado !== null && !elegido;
             // Devolvemos la fila pulsable.
             return (
-              <Pressable
+              <Pulsable
+                variante="fila" // Resaltado de fila de lista.
                 key={q.id} // Clave única.
                 onPress={() => onSeleccionar(elegido ? null : q.id)} // Selecciona o quita la selección.
                 accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
                 aria-checked={elegido} // Y si está elegida.
                 accessibilityLabel={`${aspecto.nombre}: ${dinero(q.total)}, ${formatearPorcentaje(q.proporcion)}`} // Lectura.
-                style={({ pressed }) => [estilos.fila, elegido && estilos.filaElegida, apagado && estilos.filaApagada, pressed && estilos.pulsada]}
+                style={[estilos.fila, elegido && estilos.filaElegida, apagado && estilos.filaApagada]} // Estilo (el resaltado lo pone Pulsable).
               >
                 {/* Marca de color del quesito. */}
                 <View style={[estilos.marca, { backgroundColor: aspecto.color }]} />
@@ -137,7 +140,7 @@ export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSelecc
                 <Text style={[texto.secundario, estilos.porcentaje]}>{formatearPorcentaje(q.proporcion)}</Text>
                 {/* Dinero. */}
                 <Text style={[texto.normal, estilos.importe]}>{dinero(q.total)}</Text>
-              </Pressable>
+              </Pulsable>
             );
           })}
           {/* Pista de uso. */}
@@ -173,12 +176,10 @@ const useEstilos = crearEstilos((c) => ({
     paddingHorizontal: espacio.s, // Relleno horizontal.
     borderRadius: radio.s, // Esquinas redondeadas (se ven al seleccionar).
   },
-  // Fila seleccionada: una tira de cristal que sobresale (en relieve).
-  filaElegida: relieveInterior(c),
+  // Fila seleccionada: relleno gris suave y liso.
+  filaElegida: { backgroundColor: c.relleno },
   // Fila apagada (hay otra seleccionada).
   filaApagada: { opacity: 0.45 },
-  // Fila mientras se pulsa.
-  pulsada: { opacity: 0.7 },
   // Marca de color (pastilla vertical).
   marca: { width: 10, height: 10, borderRadius: 3 },
   // Nombre: ocupa el espacio libre.

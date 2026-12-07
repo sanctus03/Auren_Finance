@@ -20,7 +20,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
 // Tema visual.
-import { crearEstilos, espacio, hueco, radio, tipografia, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Comprobaciones de los códigos.
 import { LONGITUD_PIN, problemaContrasena, problemaPin } from './cifrado';
 // Tipo de código.
@@ -272,7 +272,7 @@ const useEstilos = crearEstilos((c) => ({
   campos: { width: '100%', maxWidth: 360, gap: espacio.m },
   // Campo de contraseña.
   campo: {
-    ...hueco(c), // Hundido en el cristal (fondo, borde y sombras).
+    backgroundColor: c.relleno, // Relleno gris suave, sin bordes ni sombras hundidas.
     borderRadius: radio.m, // Esquinas.
     paddingHorizontal: espacio.m, // Relleno lateral.
     paddingVertical: espacio.m, // Relleno vertical.

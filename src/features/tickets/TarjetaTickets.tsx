@@ -19,7 +19,7 @@ import { Boton } from '@/compartido/componentes/Boton';
 import { Icono } from '@/compartido/componentes/Icono';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Tema visual.
-import { crearEstilos, espacio, hueco, radio, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, useTema } from '@/compartido/tema';
 // Identificadores únicos.
 import { crearId } from '@/compartido/utilidades';
 // Traducción de los textos.
@@ -159,7 +159,7 @@ const useEstilos = crearEstilos((c) => ({
   fila: { flexDirection: 'row', gap: espacio.m, flexWrap: 'wrap' },
   // Miniatura: un hueco redondeado.
   miniatura: {
-    ...hueco(c), // Hundida en el cristal.
+    backgroundColor: c.relleno, // Relleno gris suave.
     width: 76, // Ancho.
     height: 76, // Alto.
     borderRadius: radio.m, // Esquinas redondeadas.

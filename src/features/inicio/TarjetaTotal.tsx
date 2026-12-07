@@ -1,12 +1,13 @@
 // =============================================================================
 // TARJETA DEL DINERO TOTAL (CABECERA DE INICIO)
 // -----------------------------------------------------------------------------
-// Bloque de "cristal de color" que abre la página de Inicio: una lámina gruesa
-// con el degradado de la marca, un reflejo de luz arriba a la izquierda, dos
-// esferas de cristal flotando en la esquina, su canto verde oscuro asomando
-// por debajo (1.6.6) y una sombra del mismo color que la despega del fondo. Al tocarlo se inclina en 3D hacia el dedo (con un brillo
-// en ese punto) y vuelve a su sitio al soltar. Todas sus medidas (letra,
-// rellenos, iconos y adornos) son un 15 % más pequeñas que las originales, para
+// Tarjeta de pago de la marca (1.7.6, como las de Apple Wallet) que abre la
+// página de Inicio: degradado verde profundo (más claro arriba a la izquierda),
+// un brillo muy suave y estático solo en su parte de arriba, filo de luz arriba
+// y una sombra realista del color de la marca que la despega del fondo. Sin
+// círculos ni rayas de luz. Al tocarla se inclina en 3D hacia el dedo (con la
+// sombra más corta) y vuelve a su sitio al soltar. Todas sus medidas (letra,
+// rellenos e iconos) son un 15 % más pequeñas que las originales, para
 // que ocupe menos y se vean antes las cuentas. Muestra:
 //   - El dinero total sumando todas las cuentas.
 //   - En cuántas cuentas está repartido (y si alguna está en negativo).
@@ -17,14 +18,14 @@
 // =============================================================================
 
 // Componentes básicos de React Native.
-import { Platform, Pressable, Text, View, type ViewStyle } from 'react-native';
+import { Text, View } from 'react-native';
 
 // Componente de icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
-import { bloqueColor, crearEstilos, espacio, PASTILLA_SOBRE_COLOR, radio, RAYA_BLOQUE, REFLEJO_LENTE, tipografia } from '@/compartido/tema';
-// Inclinación 3D al tocar.
-import { useInclinacion3D } from '@/compartido/efectos/useInclinacion3D';
+import { blancoTranslucido, capsulaTranslucida, circuloTranslucido, crearEstilos, useTema, espacio, fuenteCifras, hexAlfa, radio, sombraTarjetaDeColor, tarjetaDeColor, tipografia, type OpcionesTarjetaDeColor } from '@/compartido/tema';
+// Cosa que se toca, con su efecto de pulsar y su inclinación 3D.
+import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Formato de dinero con la moneda elegida.
 import { useMoneda } from '@/datos/useMoneda';
 // Cálculos de cuentas: total y total por tipo.
@@ -35,9 +36,6 @@ import { infoTipoCuenta, type Cuenta } from '@/features/cuentas/tipos';
 import { dineroNegativo } from './calculos';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
-// Destello de cristal al aparecer y rebote de gelatina al soltar.
-import { Destello } from '@/compartido/efectos/Destello';
-import { transicionGelatina } from '@/compartido/efectos/gelatina';
 
 // Propiedades: la lista de cuentas del usuario y los intereses cobrados este mes.
 interface Props {
@@ -51,8 +49,8 @@ interface Props {
 export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props) {
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Inclinación 3D al tocar (referencia, manejadores, giro y brillo).
-  const { ref, alPulsar, alSoltar, transformacion, brillo } = useInclinacion3D();
+  // Colores del modo actual (para la sombra de la tarjeta).
+  const { colores } = useTema();
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Dinero total (suma de todos los saldos, incluidos los negativos).
@@ -72,29 +70,19 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
 
   // Dibujamos la tarjeta (pulsable si hay cuentas).
   return (
-    <Pressable
-      ref={ref} // Para medir dónde está (inclinación hacia el dedo).
+    <Pulsable
+      variante="tarjeta" // Se hunde y se inclina hacia el dedo.
+      grados={5} // Inclinación máxima de este bloque (5 grados).
+      escala={0.98} // Se hunde un 2 %.
+      duracionVuelta={480} // La vuelta al soltar es algo más lenta que en el resto.
+      sombraPulsada={sombraTarjetaDeColor(colores, { color: colores.degradadoFin, colorSombra: colores.primario, contacto: CONTACTO_PULSADO, sombra: SOMBRA_PULSADA })} // Sombra más corta al tocar.
       onPress={onPress} // Abre o cierra la evolución.
-      onPressIn={alPulsar} // Se inclina hacia el dedo.
-      onPressOut={alSoltar} // Vuelve a su sitio.
       disabled={cuentas.length === 0} // Sin cuentas no hay evolución que ver.
       accessibilityRole="button" // Es un botón.
       accessibilityLabel={t('Dinero total: {0}. {1} su evolución', dinero(total), abierta ? t('Ocultar') : t('Ver'))} // Texto leído.
       aria-expanded={abierta} // ¿Abierta?
-      style={[estilos.tarjeta, { transform: transformacion }]} // Estilo e inclinación.
+      style={estilos.tarjeta} // Estilo (el efecto de pulsar lo pone Pulsable).
     >
-      {/* Esferas de cristal flotando en la esquina (solo adorno). */}
-      <View style={[estilos.burbuja, estilos.burbujaGrande]} pointerEvents="none" />
-      <View style={[estilos.burbuja, estilos.burbujaPequena]} pointerEvents="none" />
-      {/* Brillo en el punto que tocas (solo mientras tocas). */}
-      <View
-        pointerEvents="none" // No recibe toques.
-        style={[
-          estilos.brillo, // Ocupa toda la tarjeta.
-          // Degradado redondo blanco centrado en el dedo.
-          { opacity: brillo ? 1 : 0, backgroundImage: `radial-gradient(60% 80% at ${brillo?.x ?? 50}% ${brillo?.y ?? 50}%, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0) 70%)` } as ViewStyle,
-        ]}
-      />
 
       {/* Fila superior: icono de cartera y etiqueta. */}
       <View style={estilos.cabecera}>
@@ -168,89 +156,64 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
           ))}
         </View>
       ) : null}
-      {/* Destello de cristal que lo cruza una vez al aparecer. */}
-      <Destello esquinas={radio.l + 4} />
-    </Pressable>
+    </Pulsable>
   );
 }
 
 // Blanco puro para las cifras y los iconos (el degradado es oscuro en los dos modos).
 const BLANCO = '#FFFFFF';
 // Blanco con transparencia, para textos y fondos secundarios sobre el verde.
-const BLANCO_SUAVE = 'rgba(255, 255, 255, 0.78)';
-// Blanco muy transparente, para los fondos de las pastillas y los adornos.
-const BLANCO_FONDO = 'rgba(255, 255, 255, 0.16)';
+const BLANCO_SUAVE = blancoTranslucido(0.78);
+// Opacidad del blanco translúcido de las pastillas de cuentas, de la pista y del círculo (sobre el verde).
+const BLANCO_FONDO = 0.14;
+// Filo de luz de las pastillas (medio píxel arriba, por dentro).
+const FILO_PASTILLA = 'inset 0 0.5px 0 rgba(255, 255, 255, 0.25)';
+
+// Capas de contacto de la tarjeta en reposo: canto oscuro abajo y sombra corta.
+const CONTACTO_REPOSO = 'inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 4px 10px rgba(0, 0, 0, 0.08)';
+// Sombra de color de la tarjeta en reposo (al 55 %; en oscuro, negra con un toque tenue de color).
+const SOMBRA_REPOSO: OpcionesTarjetaDeColor['sombra'] = { y: 24, difuminado: 44, dispersion: -18, alfa: hexAlfa(0.55) };
+// Capas de contacto mientras se toca: las mismas, más cortas.
+const CONTACTO_PULSADO = 'inset 0 -1px 0 rgba(0, 0, 0, 0.12), 0 2px 6px rgba(0, 0, 0, 0.08)';
+// Sombra de color mientras se toca: más corta (la tarjeta se acerca al fondo).
+const SOMBRA_PULSADA: OpcionesTarjetaDeColor['sombra'] = { y: 12, difuminado: 24, dispersion: -14, alfa: hexAlfa(0.55) };
 
 // Reduce una medida un 15 % (el bloque es un 15 % más pequeño que al principio).
 const r = (medida: number) => Math.round(medida * 0.85 * 10) / 10;
 
 // Estilos del componente (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
-  // Tarjeta con esquinas redondeadas; overflow oculta los adornos que se salen.
+  // Tarjeta de pago: degradado de la marca con reflejo, filo de luz, canto de sombra abajo y sombra realista del color de la marca (ver tarjetaDeColor).
   tarjeta: {
-    backgroundColor: c.degradadoFin, // Color de respaldo.
-    ...bloqueColor(c.degradadoFin), // Bloque grueso: canto verde oscuro en dos tonos, abombado y sombra de color.
-    // Raya de luz a la derecha, reflejo de luz arriba a la izquierda, sombra suave abajo y el degradado de la marca (de arriba a la izquierda a abajo a la derecha).
-    backgroundImage: `${RAYA_BLOQUE}, radial-gradient(120% 95% at 0% 0%, rgba(255, 255, 255, 0.26) 0%, rgba(255, 255, 255, 0) 46%), linear-gradient(180deg, rgba(255, 255, 255, 0) 55%, rgba(0, 0, 0, 0.12) 100%), linear-gradient(135deg, ${c.degradadoInicio} 0%, ${c.degradadoFin} 100%)`,
-    borderRadius: radio.l + 4, // Esquinas algo más redondeadas que una tarjeta normal.
+    ...tarjetaDeColor(c, {
+      color: c.degradadoFin, // Color liso de respaldo.
+      colorSombra: c.primario, // La sombra es del color de la marca.
+      degradado: `linear-gradient(135deg, ${c.degradadoInicio} 0%, ${c.degradadoFin} 100%)`, // De verde azulado claro (arriba a la izquierda) a verde profundo (abajo a la derecha).
+      reflejo: 0.16, // Velo blanco del 40 % de arriba.
+      contacto: CONTACTO_REPOSO, // Canto oscuro y sombra de contacto.
+      sombra: SOMBRA_REPOSO, // Sombra con el color de la marca.
+    }),
     padding: r(espacio.xl), // Relleno interior.
     gap: r(espacio.s), // Separación entre elementos.
-    overflow: 'hidden', // Recorta las esferas decorativas.
-    // En la web, la inclinación se suaviza con una transición (la hace el navegador).
-    ...transicionGelatina(480),
   },
-  // Brillo que sigue al dedo (ocupa toda la tarjeta).
-  brillo: {
-    position: 'absolute', // Encima del fondo.
-    top: 0, // Arriba.
-    left: 0, // Izquierda.
-    right: 0, // Derecha.
-    bottom: 0, // Abajo.
-    ...(Platform.OS === 'web' ? ({ transitionProperty: 'opacity', transitionDuration: '200ms' } as ViewStyle) : null), // Fundido.
-  },
-  // Pista "Evolución" arriba a la derecha (pastilla blanca transparente).
+  // Pista "Evolución" arriba a la derecha (cápsula blanca translúcida).
   pista: {
+    ...capsulaTranslucida(BLANCO_FONDO), // Cápsula blanca translúcida con icono, texto y flecha en fila.
     marginLeft: 'auto', // Empujada a la derecha.
-    flexDirection: 'row', // Icono, texto y flecha en fila.
-    alignItems: 'center', // Centrados.
     gap: 4, // Separación.
-    ...PASTILLA_SOBRE_COLOR, // Cristal blanco en relieve.
-    borderRadius: radio.total, // Forma de píldora.
     paddingVertical: 4, // Relleno vertical.
     paddingHorizontal: r(espacio.m), // Relleno lateral.
   },
   // Texto de la pista.
-  textoPista: { color: BLANCO, fontSize: r(tipografia.pequeno), fontWeight: '700' },
-  // Base de las esferas: redondas, de cristal (reflejo arriba a la izquierda, canto claro) y colocadas a mano.
-  burbuja: {
-    position: 'absolute', // Colocadas a mano.
-    borderRadius: radio.total, // Redondas.
-    backgroundColor: 'rgba(255, 255, 255, 0.08)', // Cristal muy tenue.
-    backgroundImage: 'radial-gradient(70% 70% at 30% 25%, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0) 60%)', // Reflejo de esfera.
-    borderWidth: 1, // Canto...
-    borderColor: 'rgba(255, 255, 255, 0.18)', // ...claro.
-  },
-  // Círculo grande arriba a la derecha.
-  burbujaGrande: { width: r(180), height: r(180), top: r(-70), right: r(-50) },
-  // Círculo pequeño a su izquierda, sin tapar la cifra.
-  burbujaPequena: { width: r(70), height: r(70), top: r(-25), right: r(110), opacity: 0.6 },
+  textoPista: { color: BLANCO, fontSize: r(tipografia.pequeno), fontWeight: '600' },
   // Fila del icono y la etiqueta.
   cabecera: { flexDirection: 'row', alignItems: 'center', gap: r(espacio.s) },
-  // Círculo detrás del icono.
-  circuloIcono: {
-    width: r(32), // Ancho.
-    height: r(32), // Alto.
-    borderRadius: radio.total, // Redondo.
-    backgroundColor: BLANCO_FONDO, // Blanco transparente.
-    backgroundImage: REFLEJO_LENTE, // Reflejo de canica (lente de cristal).
-    boxShadow: 'inset 0 1px 0.5px 0 rgba(255, 255, 255, 0.45), inset 0 0 8px 0 rgba(255, 255, 255, 0.12), inset 0 -3px 5px -3px rgba(0, 0, 0, 0.2), 0 2px 4px -1px rgba(0, 0, 0, 0.18)', // Burbuja: brillo, halo, curva de abajo y sombra suave.
-    alignItems: 'center', // Icono centrado en horizontal.
-    justifyContent: 'center', // Y en vertical.
-  },
+  // Círculo detrás del icono (blanco translúcido, sin bordes ni halos).
+  circuloIcono: circuloTranslucido(r(32), BLANCO_FONDO),
   // Etiqueta "Dinero total".
   etiqueta: { color: BLANCO_SUAVE, fontSize: r(tipografia.normal), fontWeight: '600' },
-  // Cifra del total: muy grande, blanca y en negrita.
-  total: { color: BLANCO, fontSize: r(40), fontWeight: '800', marginTop: r(espacio.xs), letterSpacing: r(-0.8) },
+  // Cifra del total: muy grande, blanca, redondeada, de ancho fijo y con el espaciado cerrado.
+  total: { color: BLANCO, fontSize: r(42), fontWeight: '800', marginTop: r(espacio.xs), letterSpacing: -1, fontFamily: fuenteCifras, fontVariant: ['tabular-nums'] },
   // Texto de detalle bajo la cifra.
   detalle: { color: BLANCO_SUAVE, fontSize: r(tipografia.normal) },
   // Fila del aviso de cuentas en negativo.
@@ -259,9 +222,10 @@ const useEstilos = crearEstilos((c) => ({
   textoAviso: { color: BLANCO, fontSize: r(tipografia.pequeno) },
   // Contenedor de pastillas: en fila y saltando de línea si no caben.
   pastillas: { flexDirection: 'row', flexWrap: 'wrap', gap: r(espacio.s), marginTop: r(espacio.s) },
-  // Cada pastilla: casi media fila (caben dos por fila), una lámina de cristal blanco en relieve.
+  // Cada pastilla: casi media fila (caben dos por fila), blanco translúcido con un filo de luz.
   pastilla: {
-    ...PASTILLA_SOBRE_COLOR, // Cristal blanco con brillo arriba, canto y sombra.
+    backgroundColor: blancoTranslucido(BLANCO_FONDO), // Blanco translúcido.
+    boxShadow: FILO_PASTILLA, // Filo de luz arriba.
     flexBasis: '46%', // Algo menos de la mitad (el resto es la separación).
     flexGrow: 1, // Crece para rellenar la fila.
     borderRadius: radio.m, // Esquinas redondeadas.
@@ -273,6 +237,6 @@ const useEstilos = crearEstilos((c) => ({
   filaPastilla: { flexDirection: 'row', alignItems: 'center', gap: r(espacio.xs) },
   // Nombre del tipo, pequeño y en blanco suave.
   tipoPastilla: { color: BLANCO_SUAVE, fontSize: r(tipografia.pequeno) },
-  // Importe del tipo, en blanco y negrita.
-  importePastilla: { color: BLANCO, fontSize: r(tipografia.normal), fontWeight: '700' },
+  // Importe del tipo, en blanco, redondeado y de ancho fijo.
+  importePastilla: { color: BLANCO, fontSize: r(tipografia.normal), fontWeight: '700', fontFamily: fuenteCifras, fontVariant: ['tabular-nums'] },
 }));

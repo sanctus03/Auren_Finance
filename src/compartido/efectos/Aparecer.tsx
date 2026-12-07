@@ -1,35 +1,40 @@
 // =============================================================================
-// APARECER (ANIMACIÓN DE ENTRADA CON PROFUNDIDAD)
+// APARECER (ANIMACIÓN DE ENTRADA)
 // -----------------------------------------------------------------------------
-// Envuelve un bloque para que, al aparecer, suba un poco desde abajo mientras
-// se endereza en 3D (como una lámina de cristal que se levanta) y se hace
-// visible. La pantalla (Pantalla.tsx) lo pone a cada bloque con un pequeño
-// retraso entre uno y otro, para que entren en cascada.
+// Envuelve un bloque para que, al aparecer, suba 12 px desde abajo mientras se
+// hace visible (380 ms, con la curva de salida del tema). Sin giros ni cambios
+// de tamaño. La pantalla (Pantalla.tsx) lo pone a cada bloque con un pequeño
+// retraso entre uno y otro (35 ms, hasta 6 bloques), para que entren en cascada.
+//
+// Solo se reproduce la PRIMERA vez que el bloque se monta:
+//   - Las pestañas ocultas se guardan con <Activity>: al volver a verlas, el
+//     navegador reiniciaría cualquier animación CSS que siga puesta. Por eso, al
+//     acabar (o si la pestaña se oculta antes de acabar), se quita la animación.
 //
 // Rendimiento:
 //   - En la web es una animación CSS: la hace el navegador en la tarjeta
-//     gráfica, sin usar JavaScript mientras dura (no compite con el resto).
-//   - En el móvil usa Animated con el "driver nativo" (tampoco usa JavaScript
-//     mientras dura).
-//   - Al terminar, el bloque queda sin ninguna transformación (no deja capas
-//     extra que consuman memoria) y, en la web, se le quita la animación: así
-//     no se repite al volver a una pestaña congelada (que se saca de la página
-//     y, al volver, el navegador reiniciaría la animación).
-// Con "Reducir movimiento" (del móvil o de Ajustes) no se anima nada.
+//     gráfica, sin usar JavaScript mientras dura.
+//   - En el móvil usa Animated con el «driver nativo».
+//   - Al terminar, el bloque queda sin ninguna transformación (no deja capas extra).
+// Con «Reducir movimiento» (del móvil o de Ajustes) es una caja normal.
 // =============================================================================
 
-// ReactNode es "algo que se dibuja"; useEffect arranca la animación; useState guarda el valor animado.
-import { useEffect, useState, type ReactNode } from 'react';
+// ReactNode es "algo que se dibuja"; los efectos arrancan la animación; useState guarda el valor animado.
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 // Animated anima en el móvil; Easing da la curva; Platform distingue la web; StyleSheet crea estilos; View es una caja.
 import { Animated, Easing, Platform, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 
+// Curva del tema.
+import { curvas } from '../tema';
 // Saber si hay que reducir el movimiento.
 import { useMovimientoReducido } from './efectos';
 
 // Duración de la entrada en milisegundos.
-const DURACION = 520;
-// Curva de la animación: arranca rápido y frena suave al final (sensación natural).
-const CURVA_CSS = 'cubic-bezier(0.22, 1, 0.36, 1)';
+const DURACION = 380;
+// Cuánto sube al entrar, en píxeles.
+const SUBIDA = 12;
+// Si el bloque se vuelve a ver pasado este tiempo desde que se montó, ya no se anima (es una pestaña que vuelve).
+const MARGEN_REVISTA = 100;
 
 // Propiedades.
 interface Props {
@@ -44,13 +49,25 @@ export function Aparecer({ children, retraso = 0, estilo }: Props) {
   const reducido = useMovimientoReducido();
   // ¿Ya terminó la entrada? (entonces es una caja normal).
   const [terminada, setTerminada] = useState(false);
+  // Momento en que se montó (0 = aún no).
+  const montada = useRef(0);
+  // Antes de pintar: si el bloque vuelve a verse tras haberse ocultado (pestaña congelada), quitamos la
+  // animación para que el navegador no la reinicie. Los efectos «de diseño» se repiten al volver a verse.
+  useLayoutEffect(() => {
+    // Solo en la web (en el móvil la animación nativa no se reinicia).
+    if (Platform.OS !== 'web') return;
+    // Primera vez: apuntamos cuándo se montó.
+    if (montada.current === 0) montada.current = Date.now();
+    // Si vuelve a verse mucho después de montarse, es una pestaña que regresa: sin animación.
+    else if (Date.now() - montada.current > MARGEN_REVISTA) setTerminada(true);
+  }, []);
   // Al montar, apuntamos cuándo termina la entrada (retraso + duración + un margen). Solo importa en la web.
   useEffect(() => {
     // En el móvil la animación nativa ya acaba quieta: no hace falta.
     if (Platform.OS !== 'web') return;
     // Temporizador de fin.
     const temporizador = setTimeout(() => setTerminada(true), retraso + DURACION + 80);
-    // Si el bloque desaparece antes, lo cancelamos.
+    // Si el bloque desaparece antes (o se oculta la pestaña), lo cancelamos.
     return () => clearTimeout(temporizador);
   }, [retraso]);
   // Sin movimiento: una caja normal.
@@ -80,7 +97,7 @@ function AparecerNativo({ children, retraso = 0, estilo }: Props) {
       toValue: 1, // Hasta el final.
       duration: DURACION, // Duración.
       delay: retraso, // Espera para la cascada.
-      easing: Easing.bezier(0.22, 1, 0.36, 1), // Misma curva que en la web.
+      easing: Easing.bezier(0.22, 1, 0.36, 1), // Misma curva que la de salida del tema.
       useNativeDriver: true, // La hace el móvil sin pasar por JavaScript.
     });
     // Arranca.
@@ -88,15 +105,10 @@ function AparecerNativo({ children, retraso = 0, estilo }: Props) {
     // Si el bloque desaparece antes de acabar, la paramos.
     return () => animacion.stop();
   }, [progreso, retraso]);
-  // Estilos animados: transparencia, subida, inclinación 3D y tamaño.
+  // Estilos animados: transparencia y subida.
   const animado = {
     opacity: progreso, // De invisible a visible.
-    transform: [
-      { perspective: 900 }, // Profundidad para que el giro se vea en 3D.
-      { translateY: progreso.interpolate({ inputRange: [0, 1], outputRange: [18, 0] }) }, // Sube 18 px.
-      { rotateX: progreso.interpolate({ inputRange: [0, 1], outputRange: ['10deg', '0deg'] }) }, // Se endereza.
-      { scale: progreso.interpolate({ inputRange: [0, 1], outputRange: [0.97, 1] }) }, // Crece un poco.
-    ],
+    transform: [{ translateY: progreso.interpolate({ inputRange: [0, 1], outputRange: [SUBIDA, 0] }) }], // Sube 12 px.
   };
   // Caja animada.
   return <Animated.View style={[estilo, animado]}>{children}</Animated.View>;
@@ -105,19 +117,18 @@ function AparecerNativo({ children, retraso = 0, estilo }: Props) {
 // Estilos de la web. "animationKeyframes" es propio de React Native Web (crea la animación CSS);
 // "as ViewStyle" solo calma al comprobador de tipos, que no lo conoce.
 const estilosWeb = StyleSheet.create({
-  // Entrada: de abajo, inclinada y transparente a su sitio.
+  // Entrada: de 12 px más abajo e invisible a su sitio.
   aparecer: {
     animationKeyframes: [
       {
-        // Punto de partida: 18 px más abajo, inclinada 10 grados hacia atrás, algo más pequeña e invisible.
-        '0%': { opacity: 0, transform: 'perspective(900px) translateY(18px) rotateX(10deg) scale(0.97)' },
+        // Punto de partida: 12 px más abajo e invisible.
+        '0%': { opacity: 0, transform: `translateY(${SUBIDA}px)` },
         // Final: en su sitio (sin transformación).
         '100%': { opacity: 1, transform: 'none' },
       },
     ],
     animationDuration: `${DURACION}ms`, // Duración.
-    animationTimingFunction: CURVA_CSS, // Curva.
+    animationTimingFunction: curvas.salida, // Curva de salida del tema.
     animationFillMode: 'backwards', // Durante el retraso ya está escondida; al acabar no deja nada aplicado.
-    transformOrigin: '50% 0%', // Gira desde el borde de arriba.
   } as ViewStyle,
 });

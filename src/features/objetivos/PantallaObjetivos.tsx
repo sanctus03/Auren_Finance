@@ -33,7 +33,7 @@ import { parsearImporte, simboloMoneda } from '@/compartido/formato';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
-import { crearEstilos, espacio, radio, relieveTintado, useTema } from '@/compartido/tema';
+import { crearEstilos, espacio, radio, tinte, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero (oculto en modo privado).
@@ -71,7 +71,7 @@ function mensajeHito(hito: number, nombre: string): string {
 // Componente de la pantalla.
 export default function PantallaObjetivos() {
   // Colores y textos del modo actual.
-  const { colores, texto } = useTema();
+  const { colores, texto, oscuro } = useTema();
   // Estilos.
   const estilos = useEstilos();
   // Formato de dinero.
@@ -131,7 +131,7 @@ export default function PantallaObjetivos() {
       {/* Celebración de un hito (si hay alguno pendiente). */}
       {celebracion ? (
         <Aparecer>
-          <View style={[estilos.celebracion, relieveTintado(colores, celebracion.objetivo.color)]}>
+          <View style={[estilos.celebracion, tinte(celebracion.objetivo.color, oscuro)]}>
             <GemaIcono icono={celebracion.hito === 100 ? 'trophy' : 'sparkles'} color={celebracion.objetivo.color} tamano={52} />
             <Text style={[texto.subtitulo, estilos.centrado]}>{mensajeHito(celebracion.hito, celebracion.objetivo.nombre)}</Text>
             <Text style={[texto.secundario, estilos.centrado]}>{t('Has llegado al {0} % de tu meta. ¡Sigue así!', celebracion.hito)}</Text>

@@ -16,11 +16,10 @@
 // con números "redondos" (por ejemplo 8.000, 9.000, 10.000...) y convertimos
 // cada valor en una posición x/y dentro de un lienzo SVG.
 //
-// En 3D (1.6.6): la línea principal es una CINTA con grosor (se ve su canto
-// por debajo, más oscuro), un filo de luz encima y una sombra proyectada en
-// el fondo; los puntos son esferas de cristal con un reflejo arriba a la
-// izquierda. El panel de valores está hundido en la tarjeta, como una
-// pantallita.
+// Estilo 1.7.6 (como Bolsa o Salud de Apple): línea limpia de 2,5 px con
+// extremos redondos, zona bajo la línea con un degradado vertical que se
+// desvanece, rejilla de líneas finísimas, puntos blancos con aro de color y,
+// en el punto tocado, una guía vertical fina. Sin cintas, esferas ni brillos.
 // =============================================================================
 
 // useState guarda el punto seleccionado y el ancho medido; useId da un nombre único al degradado.
@@ -28,12 +27,10 @@ import { useId, useState } from 'react';
 // Componentes y tipos de React Native.
 import { Platform, Text, View, type GestureResponderEvent, type LayoutChangeEvent } from 'react-native';
 // Piezas de dibujo vectorial.
-import Svg, { Circle, Defs, G, Line, LinearGradient, Path, RadialGradient, Stop, Text as TextoSvg } from 'react-native-svg';
+import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop, Text as TextoSvg } from 'react-native-svg';
 
 // Tema visual.
-import { crearEstilos, espacio, hueco, radio, tipografia, useTema } from '../tema';
-// Oscurecedor de colores (para el canto de la cinta y las esferas).
-import { sombrear } from './geometria3d';
+import { crearEstilos, espacio, fuenteCifras, radio, tipografia, useTema } from '../tema';
 // Utilidad para limitar números.
 import { limitar } from '../utilidades';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -82,10 +79,15 @@ interface Props {
 
 // Márgenes interiores del lienzo (en píxeles) para dejar sitio a los textos de los ejes.
 const MARGEN = { izquierda: 64, derecha: 14, arriba: 14, abajo: 26 };
-// Grosor de la cinta 3D de la línea principal (píxeles).
-const GROSOR_CINTA = 6;
+// Grosor de la línea principal (píxeles).
+const GROSOR_LINEA = 2.5;
+// Blanco del centro de los puntos (neutro físico, igual en claro y oscuro).
+const BLANCO = '#FFFFFF';
+// Intensidad del color de la zona bajo la línea en su parte de arriba (se desvanece hasta 0 abajo).
+const OPACIDAD_ZONA = 0.22;
 // Fuente de los textos del gráfico. En web, los textos SVG usan una letra con
 // remates si no se indica otra, así que pedimos la misma letra del sistema que el resto de la app.
+// Las cifras de los ejes usan la versión redondeada (fuenteCifras); en el resto de textos, la del sistema.
 const FUENTE_SVG = Platform.OS === 'web' ? 'system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif' : undefined;
 
 // Calcula un paso "redondo" para el eje vertical (1, 2, 2,5 o 5 por una potencia de 10).
@@ -127,7 +129,7 @@ export function marcasEje(minimo: number, maximo: number): number[] {
 // Componente GraficoLineas.
 export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearValor, formatearEje, filasExtra, alto = 200 }: Props) {
   // Colores, textos y modo (claro u oscuro) actuales.
-  const { colores, texto, oscuro } = useTema();
+  const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Ancho disponible (se mide al dibujar; 0 hasta entonces).
@@ -163,18 +165,8 @@ export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearVal
   const trazo = (valores: number[]) => valores.map((v, i) => `${i === 0 ? 'M' : 'L'} ${x(i)} ${y(v)}`).join(' ');
   // Zona sombreada bajo la serie principal: el trazo y, después, bajar al eje y volver al principio.
   const zona = total > 0 ? `${trazo(series[0].valores)} L ${x(total - 1)} ${y(minimo)} L ${x(0)} ${y(minimo)} Z` : '';
-  // Canto de la cinta 3D: la línea, y de vuelta la misma línea GROSOR_CINTA píxeles más abajo.
-  const canto =
-    total > 0
-      ? `${trazo(series[0].valores)} ${series[0].valores
-          .map((_valor, i) => i) // Índices de los puntos...
-          .reverse() // ...de atrás hacia delante...
-          .map((i) => `L ${x(i)} ${y(series[0].valores[i]) + GROSOR_CINTA}`) // ...bajando el grosor.
-          .join(' ')} Z`
-      : '';
-  // Color principal y su canto (más oscuro).
+  // Color de la serie principal.
   const colorPrincipal = series[0]?.color ?? colores.primario;
-  const colorCanto = sombrear(colorPrincipal, 0.35);
 
   // Convierte una posición horizontal del dedo en el índice del punto más cercano.
   function seleccionar(posicionX: number) {
@@ -265,30 +257,19 @@ export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearVal
           <>
             {/* Lienzo SVG con ejes, líneas y puntos. */}
             <Svg width={ancho} height={alto}>
-              {/* Degradado de la zona sombreada: color de la serie arriba y transparente abajo. */}
+              {/* Degradado de la zona bajo la línea: color de la serie arriba y transparente abajo. */}
               <Defs>
                 <LinearGradient id={idDegradado} x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={colorPrincipal} stopOpacity={0.26} />
+                  <Stop offset="0" stopColor={colorPrincipal} stopOpacity={OPACIDAD_ZONA} />
                   <Stop offset="1" stopColor={colorPrincipal} stopOpacity={0} />
                 </LinearGradient>
-                {/* Canto de la cinta: del color oscurecido arriba a aún más oscuro abajo. */}
-                <LinearGradient id={`${idDegradado}c`} x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor={colorCanto} stopOpacity={0.95} />
-                  <Stop offset="1" stopColor={sombrear(colorPrincipal, 0.55)} stopOpacity={0.9} />
-                </LinearGradient>
-                {/* Esfera de cristal: reflejo blanco arriba a la izquierda, su color y el borde de abajo oscuro. */}
-                <RadialGradient id={`${idDegradado}e`} cx="0.36" cy="0.3" r="0.72">
-                  <Stop offset="0" stopColor="#FFFFFF" stopOpacity={0.95} />
-                  <Stop offset="0.38" stopColor={colorPrincipal} stopOpacity={1} />
-                  <Stop offset="1" stopColor={sombrear(colorPrincipal, 0.4)} stopOpacity={1} />
-                </RadialGradient>
               </Defs>
               {/* Líneas horizontales de referencia con su valor a la izquierda. */}
               {marcas.map((marca) => (
-                <Line key={`linea-${marca}`} x1={MARGEN.izquierda} x2={ancho - MARGEN.derecha} y1={y(marca)} y2={y(marca)} stroke={colores.borde} strokeWidth={1} />
+                <Line key={`linea-${marca}`} x1={MARGEN.izquierda} x2={ancho - MARGEN.derecha} y1={y(marca)} y2={y(marca)} stroke={colores.separador} strokeWidth={1} />
               ))}
               {marcas.map((marca) => (
-                <TextoSvg key={`texto-${marca}`} x={MARGEN.izquierda - 8} y={y(marca) + 4} fontSize={tipografia.diminuto} fontFamily={FUENTE_SVG} fill={colores.textoSecundario} textAnchor="end">
+                <TextoSvg key={`texto-${marca}`} x={MARGEN.izquierda - 8} y={y(marca) + 4} fontSize={tipografia.diminuto} fontFamily={fuenteCifras ?? FUENTE_SVG} fill={colores.textoSecundario} textAnchor="end">
                   {formatearEje(marca)}
                 </TextoSvg>
               ))}
@@ -302,7 +283,7 @@ export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearVal
                     fontSize={tipografia.diminuto}
                     fontFamily={FUENTE_SVG}
                     fill={activo === indice ? colores.texto : colores.textoSecundario}
-                    fontWeight={activo === indice ? '700' : '400'}
+                    fontWeight={activo === indice ? '600' : '400'}
                     textAnchor={indice === 0 ? 'start' : indice === total - 1 ? 'end' : 'middle'}
                   >
                     {etiqueta}
@@ -311,76 +292,37 @@ export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearVal
               )}
               {/* Zona sombreada bajo la serie principal. */}
               <Path d={zona} fill={`url(#${idDegradado})`} />
-              {/* Sombra que la cinta proyecta en el fondo (un poco más abajo y difusa). */}
-              <Path
-                d={trazo(series[0].valores)}
-                transform={`translate(0, ${GROSOR_CINTA + 4})`}
-                stroke="#000000"
-                strokeOpacity={oscuro ? 0.3 : 0.08}
-                strokeWidth={7}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                fill="none"
-              />
-              {/* Series de apoyo (discontinuas), dibujadas debajo de la principal, con una sombra corta debajo. */}
+              {/* Series de apoyo (discontinuas), dibujadas debajo de la principal: línea fina con extremos redondos. */}
               {series.slice(1).map((serie) => (
-                <G key={serie.nombre}>
-                  {/* Sombra (la misma línea, 2 píxeles más abajo y casi transparente). */}
-                  <Path
-                    d={trazo(serie.valores)}
-                    transform="translate(0, 2.5)"
-                    stroke="#000000"
-                    strokeOpacity={oscuro ? 0.35 : 0.1}
-                    strokeWidth={2.5}
-                    strokeDasharray={serie.discontinua ? '5 5' : undefined}
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                  {/* La línea. */}
-                  <Path
-                    d={trazo(serie.valores)}
-                    stroke={serie.color}
-                    strokeWidth={2.2}
-                    strokeDasharray={serie.discontinua ? '5 5' : undefined}
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                    fill="none"
-                  />
-                </G>
+                <Path
+                  key={serie.nombre}
+                  d={trazo(serie.valores)}
+                  stroke={serie.color}
+                  strokeWidth={2}
+                  strokeDasharray={serie.discontinua ? '5 5' : undefined}
+                  strokeLinejoin="round"
+                  strokeLinecap="round"
+                  fill="none"
+                />
               ))}
-              {/* Canto de la cinta 3D (el grosor que se ve por debajo de la línea principal). */}
-              <Path d={canto} fill={`url(#${idDegradado}c)`} strokeLinejoin="round" />
-              {/* Línea principal (la cara de arriba de la cinta). */}
-              <Path d={trazo(series[0].valores)} stroke={colorPrincipal} strokeWidth={3} strokeLinejoin="round" strokeLinecap="round" fill="none" />
-              {/* Filo de luz sobre la cinta (la luz pega desde arriba). */}
-              <Path
-                d={trazo(series[0].valores)}
-                transform="translate(0, -0.9)"
-                stroke="#FFFFFF"
-                strokeOpacity={oscuro ? 0.3 : 0.6}
-                strokeWidth={1}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                fill="none"
-              />
+              {/* Línea principal: limpia, de 2,5 px y con extremos y uniones redondos. */}
+              <Path d={trazo(series[0].valores)} stroke={colorPrincipal} strokeWidth={GROSOR_LINEA} strokeLinejoin="round" strokeLinecap="round" fill="none" />
               {/* Línea vertical del punto seleccionado. */}
               {activo !== null ? (
-                <Line x1={xActivo} x2={xActivo} y1={MARGEN.arriba - 6} y2={alto - MARGEN.abajo} stroke={colores.textoSecundario} strokeWidth={1} />
+                <Line x1={xActivo} x2={xActivo} y1={MARGEN.arriba - 6} y2={alto - MARGEN.abajo} stroke={colores.textoSecundario} strokeOpacity={0.5} strokeWidth={1} />
               ) : null}
-              {/* Una esfera de cristal en los valores de la serie principal, con un aro del color de la tarjeta. Con muchos
-                  puntos (por ejemplo, los 31 días de un mes) solo se marcan los que cuentan algo: donde cambia el valor,
-                  el último y el tocado. Antes, un mes sin ingresos ponía 19 esferas seguidas sobre la línea del cero. */}
+              {/* Un punto blanco con aro de color en los valores de la serie principal. Con muchos puntos (por ejemplo, los 31
+                  días de un mes) solo se marcan los que cuentan algo: donde cambia el valor, el último y el tocado. */}
               {series[0].valores.map((valor, indice) =>
                 puntoVisible(series[0].valores, indice, activo) ? (
                   <Circle
                     key={`punto-${indice}`} // Clave única.
                     cx={x(indice)} // Posición horizontal.
                     cy={y(valor)} // Posición vertical.
-                    r={activo === indice ? 7.5 : 5} // Más grande si es el tocado.
-                    fill={`url(#${idDegradado}e)`} // Esfera de cristal.
-                    stroke={colores.tarjeta} // Aro del color de la tarjeta.
-                    strokeWidth={1.5} // Grosor del aro.
+                    r={activo === indice ? 6 : 3.5} // Más grande si es el tocado.
+                    fill={BLANCO} // Centro blanco.
+                    stroke={colorPrincipal} // Aro del color de la serie.
+                    strokeWidth={2} // Aro de 2 px.
                   />
                 ) : null,
               )}
@@ -389,7 +331,7 @@ export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearVal
                 ? series
                     .slice(1)
                     .map((serie) => (
-                      <Circle key={`apoyo-${serie.nombre}`} cx={xActivo} cy={y(serie.valores[activo])} r={4.5} fill={serie.color} stroke={colores.tarjeta} strokeWidth={2} />
+                      <Circle key={`apoyo-${serie.nombre}`} cx={xActivo} cy={y(serie.valores[activo])} r={4} fill={BLANCO} stroke={serie.color} strokeWidth={2} />
                     ))
                 : null}
             </Svg>
@@ -424,8 +366,8 @@ const useEstilos = crearEstilos((c) => ({
   toqueWeb: { touchAction: 'pan-y', userSelect: 'none', cursor: 'crosshair' } as object,
   // Contenedor: panel de valores encima y dibujo debajo.
   contenedor: { gap: espacio.s },
-  // Panel de valores: hundido en la tarjeta, como una pantallita.
-  panel: { ...hueco(c), borderRadius: radio.m, paddingVertical: espacio.s, paddingHorizontal: espacio.m, gap: espacio.xs },
+  // Panel de valores: relleno gris suave, redondeado.
+  panel: { backgroundColor: c.relleno, borderRadius: radio.m, paddingVertical: espacio.s, paddingHorizontal: espacio.m, gap: espacio.xs },
   // Cabecera del panel: título a la izquierda y pista a la derecha.
   cabeceraPanel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: espacio.s },
   // Título del panel.
@@ -447,5 +389,5 @@ const useEstilos = crearEstilos((c) => ({
   // Nombre del dato.
   nombreDato: { fontSize: tipografia.pequeno, flexShrink: 1 },
   // Valor del dato, en negrita.
-  valorDato: { fontSize: tipografia.normal, fontWeight: '800', color: c.texto },
+  valorDato: { fontSize: tipografia.normal, fontWeight: '700', color: c.texto, fontFamily: fuenteCifras, fontVariant: ['tabular-nums'] },
 }));

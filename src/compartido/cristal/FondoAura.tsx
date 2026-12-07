@@ -1,10 +1,9 @@
 // =============================================================================
-// FONDO CON AURA (MANCHAS DE LUZ DETRÁS DEL CRISTAL)
+// FONDO CON AURA (DOS LUCES SUAVES ARRIBA)
 // -----------------------------------------------------------------------------
-// El cristal solo "parece cristal" si detrás hay algo de color que se
-// transparenta. Este fondo pinta cuatro manchas de luz muy difusas (verde de la
-// marca, azul, morado y ámbar) en las esquinas de la pantalla y, desde la
-// 1.6.6, una quinta muy suave en el centro (da más vida al cristal).
+// Detrás del contenido hay solo dos luces muy suaves pegadas al borde de arriba
+// (verde de la marca a la izquierda y azul a la derecha) que se funden con el
+// fondo liso antes de la mitad de la pantalla. Abajo, el fondo es liso.
 //   - En la web NO se usa este componente: el aura se pinta una sola vez en el
 //     fondo de la página (src/app/_layout.tsx), que es lo más barato posible.
 //   - En el móvil se dibuja con SVG detrás de cada pantalla.
@@ -27,15 +26,12 @@ function partirColor(rgba: string): { color: string; opacidad: number } {
   return { color: `rgb(${numeros[0]}, ${numeros[1]}, ${numeros[2]})`, opacidad: numeros[3] ?? 1 };
 }
 
-// Las cinco manchas: color (de la paleta), centro (en %) y radio (en %).
+// Las dos manchas: color (de la paleta), centro (en %) y radio (en %).
 function manchas(c: Colores) {
   // Lista de manchas.
   return [
-    { id: 'aura1', ...partirColor(c.aura1), cx: '0%', cy: '0%', r: '70%' }, // Arriba a la izquierda.
-    { id: 'aura2', ...partirColor(c.aura2), cx: '100%', cy: '18%', r: '60%' }, // Arriba a la derecha.
-    { id: 'aura3', ...partirColor(c.aura3), cx: '100%', cy: '88%', r: '65%' }, // Abajo a la derecha.
-    { id: 'aura4', ...partirColor(c.aura4), cx: '0%', cy: '100%', r: '60%' }, // Abajo a la izquierda.
-    { id: 'aura5', ...partirColor(c.aura2), cx: '35%', cy: '55%', r: '45%' }, // Centro, muy difusa (igual que en la web desde la 1.6.6).
+    { id: 'aura1', ...partirColor(c.aura1), cx: '6%', cy: '-4%', r: '48%' }, // Arriba a la izquierda.
+    { id: 'aura2', ...partirColor(c.aura2), cx: '96%', cy: '-3%', r: '46%' }, // Arriba a la derecha.
   ];
 }
 
@@ -57,8 +53,8 @@ export function FondoAura() {
             <RadialGradient key={m.id} id={m.id} cx={m.cx} cy={m.cy} r={m.r} gradientUnits="objectBoundingBox">
               {/* Centro: color con su transparencia. */}
               <Stop offset="0" stopColor={m.color} stopOpacity={m.opacidad} />
-              {/* Borde: transparente. */}
-              <Stop offset="0.7" stopColor={m.color} stopOpacity={0} />
+              {/* Borde: transparente (a la mitad de la pantalla como mucho). */}
+              <Stop offset="1" stopColor={m.color} stopOpacity={0} />
             </RadialGradient>
           ))}
         </Defs>

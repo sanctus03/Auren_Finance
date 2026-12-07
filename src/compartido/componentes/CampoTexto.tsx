@@ -5,11 +5,13 @@
 // etiqueta encima, el texto de ayuda opcional y un mensaje de error en rojo.
 // =============================================================================
 
+// useState guarda si el campo tiene el foco (para dibujar su anillo).
+import { useState } from 'react';
 // Componentes y tipos de React Native.
-import { Text, TextInput, View, type KeyboardTypeOptions } from 'react-native';
+import { Platform, Text, TextInput, View, type KeyboardTypeOptions, type ViewStyle } from 'react-native';
 
 // Valores del tema visual.
-import { crearEstilos, espacio, hueco, radio, tipografia, useTema } from '../tema';
+import { crearEstilos, espacio, radio, tipografia, useTema } from '../tema';
 
 // Propiedades del campo.
 interface Props {
@@ -30,14 +32,16 @@ export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, e
   const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // ¿Tiene el foco? (entonces se dibuja un anillo del color de la marca).
+  const [enfocado, setEnfocado] = useState(false);
   // Devolvemos el campo.
   return (
     // Columna con etiqueta, caja y mensajes.
     <View style={estilos.contenedor}>
       {/* Etiqueta encima de la caja. */}
       <Text style={estilos.etiqueta}>{etiqueta}</Text>
-      {/* Fila con la caja de texto y el sufijo. Si hay error, el borde se pone rojo. */}
-      <View style={[estilos.caja, error ? estilos.cajaError : null]}>
+      {/* Fila con la caja de texto y el sufijo. Con el foco, anillo de la marca; si hay error, anillo rojo. */}
+      <View style={[estilos.caja, enfocado && estilos.cajaEnfocada, error ? estilos.cajaError : null]}>
         {/* Caja donde se escribe. */}
         <TextInput
           value={valor} // Texto actual.
@@ -47,6 +51,8 @@ export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, e
           keyboardType={teclado} // Tipo de teclado.
           multiline={multilinea} // Varias líneas o una.
           accessibilityLabel={etiqueta} // Nombre del campo para lectores de pantalla.
+          onFocus={() => setEnfocado(true)} // Al entrar, se enciende el anillo.
+          onBlur={() => setEnfocado(false)} // Al salir, se apaga.
           style={[estilos.entrada, multilinea && estilos.entradaMultilinea]} // Estilos.
         />
         {/* Sufijo opcional (€, %...). */}
@@ -64,18 +70,21 @@ const useEstilos = crearEstilos((c) => ({
   contenedor: { gap: espacio.xs },
   // Etiqueta en gris y seminegrita.
   etiqueta: { fontSize: tipografia.pequeno, fontWeight: '600', color: c.textoSecundario },
-  // Caja hundida en el cristal (sombra por dentro arriba y labio de luz abajo), con esquinas redondeadas.
+  // Caja con relleno gris, sin bordes ni sombras hundidas, con esquinas redondeadas.
   caja: {
-    ...hueco(c), // Hundida en el cristal (fondo, borde y sombras).
+    backgroundColor: c.relleno, // Relleno gris.
     flexDirection: 'row', // Entrada y sufijo en fila.
     alignItems: 'center', // Centrados verticalmente.
-    borderRadius: radio.m, // Esquinas redondeadas.
+    borderRadius: radio.s, // Esquinas redondeadas (12).
     paddingHorizontal: espacio.m, // Relleno lateral.
+    ...(Platform.OS === 'web' ? ({ transitionProperty: 'box-shadow', transitionDuration: '150ms' } as ViewStyle) : null), // El anillo aparece con un fundido.
   },
-  // Borde rojo cuando hay error.
-  cajaError: { borderColor: c.gasto },
+  // Con el foco: anillo del color de la marca (se ve también con el teclado en la web).
+  cajaEnfocada: { boxShadow: `0 0 0 2px ${c.primario}` },
+  // Anillo rojo cuando hay error.
+  cajaError: { boxShadow: `0 0 0 1.5px ${c.gasto}` },
   // La entrada ocupa todo el ancho disponible.
-  entrada: { flex: 1, paddingVertical: espacio.m, fontSize: tipografia.campo, color: c.texto }, // 16 px: el iPhone no amplía la página al escribir.
+  entrada: { flex: 1, paddingVertical: espacio.m, fontSize: tipografia.campo, color: c.texto, outlineWidth: 0 }, // 16 px: el iPhone no amplía la página al escribir.
   // Altura mínima si es de varias líneas.
   entradaMultilinea: { minHeight: 72, textAlignVertical: 'top' },
   // Sufijo en gris.
