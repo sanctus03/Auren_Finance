@@ -8,6 +8,56 @@ La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con
 
 ---
 
+## 1.7.6 · Nuevo diseño, más limpio y con profundidad real
+
+*7 de diciembre de 2026* · [Cambios respecto a la 1.7.5](https://github.com/sanctus03/Auren_Finance/compare/v1.7.5...v1.7.6)
+
+Rediseño gráfico completo, sin funciones nuevas: la app pasa a una estética más cercana a la de Apple, **más limpia, más redonda y con un 3D que sale de la luz y la sombra reales** en lugar de capas de brillo pintadas. Todo sigue en el mismo sitio. Las reglas del nuevo diseño están en [`docs/diseno`](docs/diseno/README.md).
+
+### Lo que se quita
+
+- **El destello de luz** que recorría cada tarjeta al aparecer, igual en todas las pantallas, ya no existe.
+- Fuera también las capas que se habían ido acumulando desde la 1.6.5: halos en los bordes, reflejos en cúpula, rayas de luz, iconos como gemas brillantes, botones y barras de gel y el brillo que seguía al dedo.
+
+### Tarjetas, cristal y profundidad
+
+- **Tarjetas claras que flotan** sobre el fondo, con una sombra corta pegada y otra amplia y difusa (como un objeto real sobre una mesa) y un filo de luz arriba. En modo oscuro, gris grafito sobre negro.
+- **Cristal de verdad solo en lo que flota encima**: la barra de pestañas, la cabecera al desplazar y las hojas que suben se desenfocan y dejan ver el color de detrás, sin que se pueda leer lo que hay debajo.
+- **El dinero total y la cabecera de cada cuenta**, como una tarjeta de pago: degradado de su color, un brillo suave arriba y una sombra de su color. Sin círculos decorativos. En modo oscuro ya no dejan un halo verde.
+- Fondo más tranquilo: dos luces muy suaves arriba y liso hacia abajo.
+
+### Iconos, letra y controles
+
+- **Iconos en azulejos** de color de esquinas suaves (como los de los ajustes de un móvil); en la cabecera de cada tarjeta, solo el símbolo de su color.
+- **Cifras en letra redondeada** (SF Pro Rounded en el iPhone) y con números del mismo ancho, para que no bailen al cambiar.
+- **Títulos grandes que se recogen**: al bajar, el título sube con el contenido y aparece una barra de cristal con el nombre de la pantalla.
+- Accesos rápidos de Inicio en **botones cuadrados de esquinas suaves**; botones principales en cápsula de la marca y secundarios teñidos; **interruptores**, **selectores segmentados** y **campos** como los de un iPhone; casillas redondas en el Plan y los extractos.
+- **Barra de pestañas** con una pastilla que se desliza hasta la pestaña elegida, cuyo icono pasa a la versión rellena.
+- **Pantalla de bloqueo** con teclado de botones redondos y puntos sencillos; **asistente** con burbujas de chat (las tuyas en el color de la marca) y barra de escribir de cristal.
+- **Calendario de Movimientos** más limpio: los días sin movimientos ya no llevan caja; solo se tiñen los días con gastos o ingresos, y hoy es un círculo de la marca.
+
+### Gráficos
+
+- **Gráfico circular 3D con luz realista**: la luz viene de arriba a la izquierda, la cara de arriba se ilumina, las paredes se oscurecen según hacia dónde miran, hay un filo de luz en el canto y una sombra suave en el suelo. Es algo más fino y los sectores que no están elegidos ya no se vuelven pálidos.
+- **Gráfico de líneas** como el de una app de bolsa: línea limpia, área con un degradado que se desvanece y puntos blancos con borde de color.
+- Barras de progreso lisas, sin brillo de gel.
+
+### Movimiento
+
+- **Todo lo que se toca responde igual**: botones y tarjetas se hunden al apoyar el dedo y vuelven con un muelle suave; las tarjetas, además, se inclinan un poco hacia el dedo (3D) y su sombra se acorta; las filas de las listas se iluminan, como en un iPhone.
+- Al entrar en una pantalla, los bloques suben 12 px y se funden (sin giros) y **no se repite** al volver a una pestaña.
+- Con **«Animaciones: Mínimas»** (o *Reducir movimiento* en el móvil) no hay hundimientos ni inclinaciones, solo cambios suaves de opacidad; ahora también al pulsar (antes el rebote se escapaba).
+
+### Fluidez
+
+- Menos capas de sombras y degradados que pintar: **cambiar de pestaña es un 23 % más rápido** que en la 1.7.5 (suma de las cinco pestañas, con el procesador 4 veces más lento: de 618 ms a 476 ms de media en dos pasadas). El desplazamiento sigue a 60 cuadros por segundo.
+
+### Por dentro
+
+- Revisión de arquitectura de la versión ([`docs/arquitectura`](docs/arquitectura/README.md)): **`Pulsable`**, un solo módulo para todo lo que se toca (antes cada pantalla montaba su propio efecto de pulsar), y **`tarjetaDeColor`**, que comparten el dinero total y la cabecera de las cuentas. Se borran los 18 estilos antiguos de cristal, el destello y la gelatina. 20 pruebas nuevas.
+
+---
+
 ## 1.7.5 · Más clara, más accesible y más segura
 
 *7 de diciembre de 2026* · [Cambios respecto a la 1.7](https://github.com/sanctus03/Auren_Finance/compare/v1.7...v1.7.5)

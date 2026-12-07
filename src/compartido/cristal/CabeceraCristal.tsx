@@ -81,9 +81,10 @@ export function CabeceraCristal({ titulo, centro, derecha, conFondo }: Props) {
 const useEstilos = crearEstilos((c) => ({
   // Barra fija arriba, por encima del contenido.
   barra: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 },
-  // Fondo de cristal fino que ocupa toda la barra (sin esquinas: llega a los bordes).
+  // Fondo de cristal grueso que ocupa toda la barra (sin esquinas: llega a los bordes).
   fondo: {
-    ...vidrio(c, 'fino'), // Relleno translúcido, desenfoque y filo de luz.
+    ...vidrio(c, 'grueso'), // Cristal grueso (el de la barra de pestañas): más tupido, no deja leer lo de detrás.
+    ...(Platform.OS === 'web' ? { backgroundImage: `linear-gradient(${c.vidrioGrueso}, ${c.vidrioGrueso})` } : null), // Segunda capa de relleno (la web ya lo apila sobre el color): casi opaco, no deja leer lo de detrás.
     position: 'absolute', // Encima de todo...
     top: 0, // ...de arriba...
     left: 0, // ...a la izquierda...

@@ -6,7 +6,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 <table>
   <tr>
-    <td align="center"><img src="docs/capturas/inicio.png" width="180" alt="Inicio con el dinero total en cristal 3D y los accesos rápidos con iconos de cristal" /><br /><sub>Inicio</sub></td>
+    <td align="center"><img src="docs/capturas/inicio.png" width="180" alt="Inicio con el dinero total en una tarjeta 3D de la marca y los accesos rápidos" /><br /><sub>Inicio</sub></td>
     <td align="center"><img src="docs/capturas/resumen.png" width="180" alt="Resumen con un sector del gráfico circular elevado en 3D" /><br /><sub>Resumen con gráfico circular 3D</sub></td>
     <td align="center"><img src="docs/capturas/movimientos.png" width="180" alt="Movimientos con el aviso de presupuesto, los totales y el calendario" /><br /><sub>Movimientos y calendario</sub></td>
     <td align="center"><img src="docs/capturas/plan.png" width="180" alt="Plan mensual con el resumen «Tu mes fijo»" /><br /><sub>Plan mensual</sub></td>
@@ -48,7 +48,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 ### Tu dinero de un vistazo
 
-- **Inicio**: el dinero total entre todas tus cuentas en un bloque de cristal 3D que se inclina con el dedo (tócalo para ver **cómo evolucionaría** en 6 meses, 1, 3 o 5 años con los intereses y la rentabilidad previstos), **accesos rápidos** para apuntar un gasto, un ingreso o importar el extracto, tu **capacidad de gasto, ahorro e inversión** del mes con una barra que cambia de color según te acercas al límite y tus cuentas en un bloque con su gráfico de anillo en 3D.
+- **Inicio**: el dinero total entre todas tus cuentas en una tarjeta 3D, como una tarjeta de pago, que se inclina hacia el dedo (tócalo para ver **cómo evolucionaría** en 6 meses, 1, 3 o 5 años con los intereses y la rentabilidad previstos), **accesos rápidos** para apuntar un gasto, un ingreso o importar el extracto, tu **capacidad de gasto, ahorro e inversión** del mes con una barra que cambia de color según te acercas al límite y tus cuentas en un bloque con su gráfico de anillo en 3D.
 - **Inicio a tu gusto**: elige qué bloques ves y en qué orden (en *Ajustes*, al final de Inicio o manteniendo pulsada la pestaña *Inicio*).
 - **Modo privado**: el ojo de la cabecera de Inicio cambia todas las cifras por «•••• €» (en todas las pantallas y en el asistente), para enseñar la app o usarla en público. Puedes hacer que se abra siempre con las cifras ocultas.
 - **Cuentas bancarias** (corriente, ahorro, inversión, efectivo...) con 36 colores. Dentro de cada cuenta, toca el IBAN para verlo completo.
@@ -89,7 +89,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 - **Datos cifrados** (AES-256) y bloqueo con **código, contraseña o Face ID** (si lo activas, Face ID salta solo al abrir la app). Se bloquea sola al salir y tapa los saldos en el selector de apps.
 - **Copia de seguridad cifrada** con contraseña, para cambiar de móvil o no perder nada (incluye las fotos de los tickets). La contraseña de la última copia sale ya puesta (guardada cifrada en el móvil).
 - **Copia automática en Dropbox** (opcional): conectas tu Dropbox una vez y la app sube sola una copia **cifrada** tras cada cambio (una al día, las 7 últimas). Dropbox no puede leerla y la app solo ve su propia carpeta.
-- **Interfaz de cristal 3D (glass design)**: superficies de cristal translúcido con volumen, bordes redondeados y luz de colores detrás; iconos como gemas de cristal brillantes; botones de gel que rebotan al tocarlos; tarjetas que se iluminan con un destello al aparecer; barra de pestañas flotante con burbuja que se desliza y transiciones fluidas. En *Efectos* puedes dejar las animaciones al mínimo o poner las superficies sólidas.
+- **Diseño limpio y redondeado con profundidad real**: tarjetas claras que flotan sobre el fondo con sombras suaves y reales; **cristal de verdad** (desenfocado) solo en lo que flota encima: la barra de pestañas, la cabecera al desplazar y las hojas que suben; iconos en azulejos de color de esquinas suaves; cifras en letra redondeada; títulos grandes que se recogen al bajar; botones y tarjetas que se hunden al tocarlos (las tarjetas, además, se inclinan hacia el dedo) y una pastilla que se desliza por la barra de pestañas. En *Efectos* puedes dejar las animaciones al mínimo o poner las superficies sólidas. Las reglas del diseño están en [`docs/diseno`](docs/diseno/README.md).
 - **Ajustes por apartados**: arriba la versión y el estado de la seguridad; después **tu dinero** (plantillas del reparto y **configuración de cuentas** con la unidad monetaria), **apariencia** (modo claro, oscuro o automático, efectos e **idioma español o inglés**), **seguridad y privacidad** (con el modo privado) y **datos**.
 
 ## Instalarla en el iPhone
@@ -112,6 +112,7 @@ El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANG
 
 | Versión | Qué trajo |
 | --- | --- |
+| 1.7.6 | **Nuevo diseño, más limpio y con profundidad real**: rediseño gráfico completo sin funciones nuevas. Fuera el destello que recorría cada tarjeta y todas las capas de brillo, halos, gemas y gel: tarjetas claras con sombras reales, cristal desenfocado solo en la barra de pestañas, la cabecera y las hojas, iconos en azulejos de color, cifras en letra redondeada y títulos grandes que se recogen al bajar. Gráfico circular 3D con luz y sombra realistas, gráfico de líneas como el de una app de bolsa, calendario más limpio, pantalla de bloqueo con teclado redondo y chat con burbujas. Todo lo que se toca responde igual (se hunde y vuelve con un muelle; las filas se iluminan). Cambiar de pestaña, un 23 % más rápido. |
 | 1.7.5 | **Más clara, más accesible y más segura**: revisión de todas las pantallas sin funciones nuevas. Cifras con el punto de los miles siempre (8.000,00 €), «%» y «€» que no se separan de su número, filas del Plan con la cuenta entera, gráfico de Resumen más limpio, avisos en ámbar más legibles y Mercados con aviso sin conexión. Lectores de pantalla que saben qué está elegido, marcado o abierto; se puede ampliar con dos dedos. Tipos de confianza (Trusted Types) contra ataques XSS y publicación sin ejecutar programas de las librerías. Un 30 % menos de bloqueos al cambiar de pestaña. |
 | 1.7 | **Objetivos, presupuestos y privacidad**: **objetivos de ahorro** con cuánto apartar cada mes, comparación con el reparto y celebraciones al 25, 50, 75 y 100 %; **presupuestos por categoría** con barras en Resumen y avisos en Movimientos al 80 y al 100 %; **suscripciones detectadas** en tus movimientos, con un toque para pasarlas a gastos fijos y aviso de subidas de precio; **modo privado** (el ojo de Inicio oculta todas las cifras, también en el asistente); **Inicio a tu gusto** (ocultar y ordenar bloques); **fotos de tickets** cifradas en cada movimiento y dentro de la copia; **copia automática cifrada en Dropbox**. Prueba de intrusión de lo nuevo con sus arreglos (fotos "bomba" y archivos enormes rechazados). |
 | 1.6.8 | **Cristal 3D animado**: los iconos pasan a ser gemas de cristal de color con brillo, reflejo en cúpula y una franja de luz lateral (como un icono de app en relieve); tarjetas, botones y pastillas con más volumen y la misma franja de luz; botones, pestañas y tarjetas que **rebotan** al tocarlos y un **destello de luz** que recorre cada tarjeta al aparecer (se desactiva con «animaciones mínimas»). La **copia de seguridad recuerda su última contraseña** (guardada cifrada en el móvil, nunca en la copia). Textos más profesionales (gráfico circular y sectores). Mismo rendimiento. |
@@ -209,7 +210,10 @@ Auren_Finance/
 ├── web-app/              → Lo necesario para instalarla en el iPhone como web app (iconos, service worker, política de seguridad...).
 ├── assets/               → Iconos y logo de la app nativa.
 ├── docs/
+│   ├── arquitectura/     → Revisiones de la arquitectura del código en cada versión.
 │   ├── capturas/         → Capturas de pantalla de este README.
+│   ├── diseno/           → Sistema de diseño: colores, sombras, cristal, componentes y movimiento.
+│   ├── revisiones/       → Revisiones completas de la app (diseño, accesibilidad, seguridad y fluidez).
 │   └── seguridad/        → Seguridad: resumen, prueba de intrusión, diseño para cuentas en servidor y regla de GitHub.
 ├── .github/
 │   ├── workflows/        → Publicación automática en GitHub Pages, registro de versiones (etiquetas y Releases) y análisis de seguridad (CodeQL).
