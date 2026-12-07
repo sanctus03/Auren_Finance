@@ -15,6 +15,26 @@ Aquí queda apuntado qué se revisó, qué se aplicó y qué se descartó (y por
 | **Localidad** | Que una regla esté en un solo sitio: un cambio o un error se arregla ahí y en ningún otro. |
 | **Apalancamiento** | Cuántos sitios se benefician de un módulo (pantallas, asistente, tests). |
 
+## 1.7.5 · 7 de diciembre de 2026
+
+Revisión automática al cambiar de versión. Esta versión no trae funciones nuevas: se miró sobre todo **cómo se escriben las cifras**, porque la 1.7.5 cambia el formato (miles siempre separados, espacio fijo antes de «%» y «€») y las cifras salían de varios sitios a la vez.
+
+### Aplicado (sin cambiar nada de lo que se ve, salvo lo que pedía la versión)
+
+| Módulo | Antes | Ahora |
+| --- | --- | --- |
+| `compartido/formato.ts` → `porcentajeATexto(valor, decimales)` | Había cuatro formas de escribir un porcentaje: la de `formato.ts`, una propia en `asistente/calculadoras.ts` (`porcentaje`), otra en `asistente/respuestas.ts` (`pct`) y a mano en `impuestos/TarjetaImpuestos.tsx` y en tres respuestas del asistente. Cambiar el formato (el espacio fijo de la 1.7.5) obligaba a encontrarlas todas. | Un solo sitio escribe porcentajes, con los decimales que se pidan; el asistente y la tarjeta del IRPF lo usan. 1 test nuevo. |
+| `compartido/formato.ts` → `abreviarImporte` | La cifra corta de las casillas del calendario («1,2k») se escribía dentro de la pantalla, sin pruebas. Era el pendiente de la 1.7: el único formato de cifras fuera del módulo de formato. | Vive junto a `formatearCompacto` y tiene sus pruebas (5 casos). |
+| `compartido/formato.ts` → formateador guardado por moneda | `formatearMoneda` y `simboloMoneda` creaban un `Intl.NumberFormat` nuevo en cada cifra. | Uno por moneda, creado la primera vez (ver la medición en [`docs/revisiones/1.7.5.md`](../revisiones/1.7.5.md)). |
+| `componentes/Listas.tsx` → `FilaLista` con `extra` | El extra (la casilla de «pagado») iba dentro del botón de la fila: dos controles uno dentro del otro. | La fila es una caja con el botón y el extra uno al lado del otro; misma forma de usarla (`extra`, `onPress`) y `lineasSubtitulo` opcional. |
+
+### Descartado por ahora
+
+| Candidato | Por qué no |
+| --- | --- |
+| Un componente compartido para todas las «píldoras de opción» (selector de opciones, apariencia, plantillas, periodo, calendario, categorías del extracto) | Ahora todas se anuncian igual (`radio` + `aria-checked`) y una prueba lo vigila, pero cada una dibuja algo distinto (miniaturas, porcentajes, días). Unirlas solo movería el dibujo; revisar si aparece una séptima. |
+| Los pendientes de la 1.6.8 (`rendimientoDeCuenta`, `resumenCuentas`) | Siguen en pie: cambian cifras del asistente e Inversión, y esta versión es solo de diseño. |
+
 ## 1.7 · 3 de diciembre de 2026
 
 Revisión automática al cambiar de versión. Se miró sobre todo lo nuevo, que es lo que más ha cambiado: objetivos, presupuestos, suscripciones detectadas, modo privado, Inicio a tu gusto, fotos de tickets y la copia en Dropbox. La mayoría ya nació con su módulo de cálculo profundo y probado (`objetivos/calculos.ts`, `presupuestos/calculos.ts`, `suscripciones/detectar.ts`, `inicio/diseno.ts`, `tickets/almacenTickets.ts`, `copia-nube/motor.ts`). Las fricciones estaban otra vez en **reglas metidas en pantallas**.

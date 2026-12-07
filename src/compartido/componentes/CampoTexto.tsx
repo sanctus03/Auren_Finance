@@ -75,7 +75,7 @@ const useEstilos = crearEstilos((c) => ({
   // Borde rojo cuando hay error.
   cajaError: { borderColor: c.gasto },
   // La entrada ocupa todo el ancho disponible.
-  entrada: { flex: 1, paddingVertical: espacio.m, fontSize: tipografia.normal, color: c.texto },
+  entrada: { flex: 1, paddingVertical: espacio.m, fontSize: tipografia.campo, color: c.texto }, // 16 px: el iPhone no amplía la página al escribir.
   // Altura mínima si es de varias líneas.
   entradaMultilinea: { minHeight: 72, textAlignVertical: 'top' },
   // Sufijo en gris.

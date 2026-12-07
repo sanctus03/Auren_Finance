@@ -120,8 +120,8 @@ export function TarjetaGastosCategoria({ quesitos, total, seleccionado, onSelecc
               <Pressable
                 key={q.id} // Clave única.
                 onPress={() => onSeleccionar(elegido ? null : q.id)} // Selecciona o quita la selección.
-                accessibilityRole="button" // Se anuncia como botón.
-                accessibilityState={{ selected: elegido }} // Y si está elegida.
+                accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
+                aria-checked={elegido} // Y si está elegida.
                 accessibilityLabel={`${aspecto.nombre}: ${dinero(q.total)}, ${formatearPorcentaje(q.proporcion)}`} // Lectura.
                 style={({ pressed }) => [estilos.fila, elegido && estilos.filaElegida, apagado && estilos.filaApagada, pressed && estilos.pulsada]}
               >

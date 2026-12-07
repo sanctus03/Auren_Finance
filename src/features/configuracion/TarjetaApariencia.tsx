@@ -52,8 +52,8 @@ export function TarjetaApariencia() {
             <Pressable
               key={opcion.valor} // Clave única.
               onPress={() => cambiarApariencia(opcion.valor)} // Al tocar, se aplica.
-              accessibilityRole="button" // Es un botón.
-              accessibilityState={{ selected: elegida }} // ¿Está elegida?
+              accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
+              aria-checked={elegida} // ¿Está elegida?
               accessibilityLabel={t('Modo {0}', opcion.etiqueta.toLowerCase())} // Descripción.
               style={({ pressed }) => [estilos.opcion, elegida && estilos.elegida, pressed && estilos.pulsada]} // Estilo.
             >
@@ -70,12 +70,14 @@ export function TarjetaApariencia() {
                   </View>
                 ))}
               </View>
-              {/* Icono y nombre de la opción. */}
+              {/* Icono y, debajo, nombre de la opción. */}
               <View style={estilos.pie}>
                 {/* Icono. */}
                 <Icono nombre={opcion.icono} tamano={16} color={elegida ? colores.primario : colores.textoSecundario} />
                 {/* Nombre. */}
-                <Text style={[texto.secundario, elegida && estilos.textoElegido]}>{opcion.etiqueta}</Text>
+                <Text style={[texto.secundario, elegida && estilos.textoElegido]} numberOfLines={1}>
+                  {opcion.etiqueta}
+                </Text>
               </View>
             </Pressable>
           );
@@ -114,8 +116,8 @@ const useEstilos = crearEstilos((c) => ({
   miniLinea: { height: 4, borderRadius: 2, width: '80%' },
   // Línea más corta.
   miniCorta: { width: '45%' },
-  // Fila del icono y el nombre.
-  pie: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 4 },
+  // Icono encima del nombre (en fila no cabía «Automático» en negrita en un móvil de 390 px y se salía de la caja).
+  pie: { alignItems: 'center', justifyContent: 'center', gap: 2 },
   // Nombre de la opción elegida.
   textoElegido: { color: c.primario, fontWeight: '700' },
 }));

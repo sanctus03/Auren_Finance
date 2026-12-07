@@ -59,7 +59,7 @@ export function Boton({ titulo, onPress, variante = 'primario', icono, deshabili
       disabled={deshabilitado} // Desactivado si así se indica.
       accessibilityRole="button" // Indica a los lectores de pantalla que es un botón.
       accessibilityLabel={titulo} // Texto que leerán los lectores de pantalla.
-      accessibilityState={{ disabled: deshabilitado }} // Indica si está desactivado.
+      aria-disabled={deshabilitado} // Indica si está desactivado.
       style={({ pressed }) => [
         estilos.base, // Estilo común.
         compacto && estilos.compacto, // Más pequeño si es compacto.

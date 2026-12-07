@@ -29,20 +29,53 @@ export function redondear(importe: number): number {
   return Math.round(importe * 100) / 100;
 }
 
-// Muestra un importe con el formato de la moneda: (1234.5, 'EUR') → '1234,50 €'.
-export function formatearMoneda(importe: number, moneda: CodigoMoneda): string {
-  // Intentamos usar el formateador oficial del sistema (Intl), que conoce cada moneda.
-  try {
-    // 'es-ES' indica formato español: coma para decimales y punto para miles.
-    return new Intl.NumberFormat('es-ES', {
+// Espacio que no se puede partir (el que separa la cifra de «€» o de «%»): así «10 %» o «8.000,00 €»
+// nunca se cortan en dos líneas, con el número en una y el símbolo en la siguiente.
+export const ESPACIO_FIJO = '\u00A0';
+
+// Formateadores de moneda ya preparados, uno por moneda. Crear un formateador (Intl.NumberFormat) cuesta
+// unas 100 veces más que usarlo, y una pantalla muestra cientos de importes: así se crea una sola vez.
+const formateadores = new Map<CodigoMoneda, Intl.NumberFormat>();
+
+// Devuelve el formateador de una moneda (lo crea la primera vez y después reutiliza el mismo).
+function formateadorDe(moneda: CodigoMoneda): Intl.NumberFormat {
+  // Buscamos uno ya preparado.
+  let formateador = formateadores.get(moneda);
+  // Si aún no hay, lo creamos y lo guardamos.
+  if (!formateador) {
+    // 'es-ES' indica formato español: coma para decimales.
+    formateador = new Intl.NumberFormat('es-ES', {
       style: 'currency', // Queremos formato de moneda (añade el símbolo).
       currency: moneda, // Código de la moneda elegida.
       minimumFractionDigits: 2, // Siempre al menos 2 decimales.
       maximumFractionDigits: 2, // Y como mucho 2 decimales.
-    }).format(redondear(importe)); // Damos formato al importe ya redondeado.
+      useGrouping: false, // Sin puntos de miles: los ponemos nosotros (ver agruparMiles).
+    });
+    // Lo guardamos para la próxima vez.
+    formateadores.set(moneda, formateador);
+  }
+  // Devolvemos el formateador.
+  return formateador;
+}
+
+// Pone el punto de los miles a la parte entera de un importe ya escrito: '8000,00 €' → '8.000,00 €'.
+// El formato español oficial no separa los números de 4 cifras (8000) pero sí los de 5 (10.000), y en una
+// misma lista quedaba «8000,00 €» junto a «10.000,00 €». Como en los bancos, aquí se separan siempre.
+export function agruparMiles(texto: string): string {
+  // La primera tanda de cifras seguida de la coma decimal es la parte entera; le ponemos un punto cada 3 cifras
+  // contando desde la derecha (\B = entre dos cifras; (?=(\d{3})+(?!\d)) = quedan grupos de 3 hasta el final).
+  return texto.replace(/\d+(?=,)/, (entero) => entero.replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
+}
+
+// Muestra un importe con el formato de la moneda: (1234.5, 'EUR') → '1.234,50 €'.
+export function formatearMoneda(importe: number, moneda: CodigoMoneda): string {
+  // Intentamos usar el formateador oficial del sistema (Intl), que conoce cada moneda.
+  try {
+    // Damos formato al importe ya redondeado y le ponemos los puntos de miles.
+    return agruparMiles(formateadorDe(moneda).format(redondear(importe)));
   } catch {
-    // Si el sistema no soporta Intl, mostramos el número con 2 decimales y el código.
-    return `${redondear(importe).toFixed(2).replace('.', ',')} ${moneda}`;
+    // Si el sistema no soporta Intl, mostramos el número con 2 decimales, sus miles y el código.
+    return agruparMiles(`${redondear(importe).toFixed(2).replace('.', ',')}${ESPACIO_FIJO}${moneda}`);
   }
 }
 
@@ -50,8 +83,8 @@ export function formatearMoneda(importe: number, moneda: CodigoMoneda): string {
 export function simboloMoneda(moneda: CodigoMoneda): string {
   // Intentamos obtenerlo del formateador oficial del sistema.
   try {
-    // formatToParts separa el texto formateado en trozos (número, símbolo...).
-    const partes = new Intl.NumberFormat('es-ES', { style: 'currency', currency: moneda }).formatToParts(0);
+    // formatToParts separa el texto formateado en trozos (número, símbolo...); usamos el formateador guardado.
+    const partes = formateadorDe(moneda).formatToParts(0);
     // Buscamos el trozo que es el símbolo de la moneda; si no está, usamos el código.
     return partes.find((parte) => parte.type === 'currency')?.value ?? moneda;
   } catch {
@@ -60,10 +93,10 @@ export function simboloMoneda(moneda: CodigoMoneda): string {
   }
 }
 
-// Muestra una proporción como porcentaje: 0.456 → '46 %'.
+// Muestra una proporción como porcentaje: 0.456 → '46 %' (con espacio fijo: no se separa el «%»).
 export function formatearPorcentaje(proporcion: number): string {
   // Multiplicamos por 100 y redondeamos sin decimales.
-  return `${Math.round(proporcion * 100)} %`;
+  return `${Math.round(proporcion * 100)}${ESPACIO_FIJO}%`;
 }
 
 // Convierte un número en el texto que se mostrará dentro de un campo editable.
@@ -125,10 +158,20 @@ export function numeroATexto(valor: number, maxDecimales = 2): string {
   return String(Math.round(valor * factor) / factor).replace('.', ',');
 }
 
-// Muestra un porcentaje (de 0 a 100) con hasta 2 decimales: 12.5 → '12,5 %'.
-export function porcentajeATexto(porcentaje: number): string {
-  // Número con coma decimal y el símbolo de porcentaje.
-  return `${numeroATexto(porcentaje)} %`;
+// Muestra un porcentaje (de 0 a 100) con hasta 2 decimales (o los que se pidan): 12.5 → '12,5 %'.
+// Es el ÚNICO sitio que escribe porcentajes: pantallas y asistente lo usan, así todos llevan la coma decimal
+// y el espacio fijo antes del «%» (que nunca baja solo a la línea siguiente).
+export function porcentajeATexto(porcentaje: number, maxDecimales = 2): string {
+  // Número con coma decimal y el símbolo de porcentaje (con espacio fijo).
+  return `${numeroATexto(porcentaje, maxDecimales)}${ESPACIO_FIJO}%`;
+}
+
+// Cifra muy corta y sin moneda, para casillas pequeñas como los días del calendario: 45 · 999 · 1,2k · 12k.
+export function abreviarImporte(importe: number): string {
+  // A partir de mil, en miles con un decimal como mucho (sin el ",0": 1000 → "1k").
+  if (importe >= 1000) return `${numeroATexto(importe / 1000, 1)}k`;
+  // Por debajo, sin decimales.
+  return String(Math.round(importe));
 }
 
 // Muestra un importe de forma abreviada para los ejes de los gráficos:
@@ -139,9 +182,9 @@ export function formatearCompacto(importe: number, moneda: CodigoMoneda): string
   // Valor absoluto para decidir la escala.
   const absoluto = Math.abs(importe);
   // Millones: una cifra decimal.
-  if (absoluto >= 1_000_000) return `${numeroATexto(importe / 1_000_000, 1)} M${simbolo}`;
+  if (absoluto >= 1_000_000) return `${numeroATexto(importe / 1_000_000, 1)}${ESPACIO_FIJO}M${simbolo}`;
   // Miles: una cifra decimal (sin decimales a partir de 100.000).
-  if (absoluto >= 1000) return `${numeroATexto(importe / 1000, absoluto >= 100_000 ? 0 : 1)} ${t('mil')} ${simbolo}`;
+  if (absoluto >= 1000) return `${numeroATexto(importe / 1000, absoluto >= 100_000 ? 0 : 1)}${ESPACIO_FIJO}${t('mil')}${ESPACIO_FIJO}${simbolo}`;
   // Menos de mil: sin decimales.
-  return `${Math.round(importe)} ${simbolo}`;
+  return `${Math.round(importe)}${ESPACIO_FIJO}${simbolo}`;
 }

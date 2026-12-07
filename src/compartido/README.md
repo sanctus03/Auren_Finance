@@ -9,7 +9,7 @@ Piezas reutilizables que usan todas las funcionalidades.
 | `cristal/` | Las piezas flotantes de cristal: la **barra de pestañas** con su burbuja que se desliza (`BarraPestanas.tsx`), la **cabecera** que se vuelve de cristal al desplazar (`CabeceraCristal.tsx`) y el **fondo de luz** del móvil (`FondoAura.tsx`). |
 | `rendimiento/` | Fluidez de las pestañas: `PestanaCongelable` (con `<Activity>` de React, la pestaña que no se ve no se redibuja y sale de la página) y `usePrecargarPestanas` (prepara las demás pestañas en los ratos libres para que el primer toque sea instantáneo). `Pantalla` recuerda dónde te quedaste al desplazar y lo recupera al volver. |
 | `fechas.ts` | Trabajar con meses (`AAAA-MM`) y fechas (`AAAA-MM-DD`): sumar meses, días del mes, nombres de meses y días en el idioma elegido... |
-| `formato.ts` | Mostrar dinero (`1.234,56 €`), porcentajes, cifras abreviadas para los ejes (`10,5 mil €`) y entender importes escritos por el usuario. |
+| `formato.ts` | Mostrar dinero (`1.234,56 €`, con el punto de los miles también en las cifras de 4 cifras desde la 1.7.5), porcentajes (el único sitio que los escribe, con un espacio fijo antes del «%»), cifras abreviadas para los ejes (`10,5 mil €`) y para el calendario (`1,2k`), y entender importes escritos por el usuario. El formateador de cada moneda se crea una sola vez. |
 | `utilidades.ts` | Crear ids únicos (aleatorios e imposibles de adivinar, con `crypto.randomUUID`), limitar números y pedir confirmación antes de borrar. |
 | `idioma/` | Traducción de la app al inglés: `t('texto')` y el diccionario. Ver su `README.md`. |
 | `componentes/` | Componentes visuales: `Pantalla`, `Tarjeta`, `Boton`, `CampoTexto`, `CampoNumero`, `Interruptor`, `SelectorOpciones`, `SelectorFecha` (campo de fecha que abre las ruedas), `Barras`, `Listas`, `Icono` (iconos Ionicons y, con el prefijo `mi:`, Material) y los gráficos `GraficoLineas` (puntos y líneas interactivo), `GraficoQuesitos` (gráfico circular siempre en 3D: al tocar un sector se eleva y se separa con una animación) y `GraficoAnillo` (el mismo efecto en forma de anillo). `TarjetaDesplegable` es una tarjeta que se abre y se cierra al tocar su cabecera. `GemaIcono` es el único sitio que dibuja un icono dentro de una gema de cristal de color. |
@@ -20,6 +20,7 @@ Piezas reutilizables que usan todas las funcionalidades.
 | `componentes/BaldosaAcceso.tsx` | Baldosa de cristal pequeña (gema, nombre, explicación y cifra) que abre otra pantalla. Se usan de dos en dos. |
 | `componentes/SelectorIcono.tsx` y `componentes/SelectorColor.tsx` | Rejilla de iconos (teclas de cristal) y fila de colores (canicas) para elegir uno. Los usan los formularios de categoría propia y de objetivo de ahorro (1.7). |
 | `componentes/CampoBusqueda.tsx` | Buscador en forma de píldora con lupa y una X para borrar (como el del iPhone). |
+| `accesibilidad.test.ts` | Prueba que lee el código (1.7.5): ningún componente usa `accessibilityState` (la web lo ignora; se usan `aria-checked`, `aria-selected`, `aria-expanded` y `aria-disabled`) y `aria-checked` solo va en casillas, interruptores y opciones. |
 
 ## Interfaz de cristal en 3D (versiones 1.6.5 a 1.6.8)
 

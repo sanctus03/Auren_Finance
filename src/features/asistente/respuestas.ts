@@ -10,7 +10,7 @@
 // Fechas.
 import { diasDelMes, diaDeFecha, sumarMeses } from '@/compartido/fechas';
 // Porcentajes con coma decimal.
-import { numeroATexto } from '@/compartido/formato';
+import { porcentajeATexto } from '@/compartido/formato';
 // Cálculos de cuentas.
 import { saldoTotal, saldoPorTipo } from '@/features/cuentas/calculos';
 // Intereses de las cuentas remuneradas.
@@ -69,10 +69,10 @@ function fechaEnFrase(fecha: string): string {
   return `${Number(fecha.slice(8, 10))} de ${nombreDelMes(fecha.slice(0, 7))}`;
 }
 
-// Porcentaje de una proporción (0,25 → "25 %").
+// Porcentaje de una proporción (0,25 → "25 %"), escrito por el módulo de formato.
 function pct(proporcion: number): string {
   // Sin decimales si es grande, con uno si es pequeño.
-  return `${numeroATexto(proporcion * 100, proporcion < 0.1 ? 1 : 0)} %`;
+  return porcentajeATexto(proporcion * 100, proporcion < 0.1 ? 1 : 0);
 }
 
 // Resumen del mes actual con el mismo cálculo que las pantallas.
@@ -346,7 +346,7 @@ function inversiones(datos: DatosAsistente): string {
   // Líneas.
   const lineas = [`Tienes **${datos.dinero(r.total)}** invertidos en ${r.cuentas.length} ${r.cuentas.length === 1 ? 'cuenta' : 'cuentas'}.`];
   // Ganancia esperada.
-  if (r.rentabilidadMedia !== null) lineas.push(`Con la rentabilidad que pusiste (media del ${numeroATexto(r.rentabilidadMedia, 2)} %), esperarías ganar unos **${datos.dinero(r.gananciaAnual)} en un año** (no está garantizado).`);
+  if (r.rentabilidadMedia !== null) lineas.push(`Con la rentabilidad que pusiste (media del ${porcentajeATexto(r.rentabilidadMedia)}), esperarías ganar unos **${datos.dinero(r.gananciaAnual)} en un año** (no está garantizado).`);
   // Sin rentabilidad.
   else lineas.push('Añade la rentabilidad anual esperada en cada cuenta (Editar cuenta) para estimar lo que ganarás.');
   // Aportaciones.
@@ -371,7 +371,7 @@ function intereses(datos: DatosAsistente): string {
   return [
     `En ${nombreDelMes(mes)} tus cuentas remuneradas llevan **${datos.dinero(total)}** de intereses.`, // Del mes.
     `Con los saldos y TAE de hoy, ganarían unos ${datos.dinero(anual)} al año (unos ${datos.dinero(anual / 12)} al mes) antes de impuestos.`, // Estimación.
-    ...remuneradas.map((c) => `• ${c.nombre}: ${numeroATexto(c.tae ?? 0, 2)} % TAE sobre ${datos.dinero(c.saldo)}`), // Cuentas.
+    ...remuneradas.map((c) => `• ${c.nombre}: ${porcentajeATexto(c.tae ?? 0)} TAE sobre ${datos.dinero(c.saldo)}`), // Cuentas.
   ].join('\n');
 }
 
@@ -438,7 +438,7 @@ function repartoActual(datos: DatosAsistente): string {
     // Euros de esa sección este mes.
     const importe = r.objetivosPorSeccion.find((o) => o.id === s.id)?.importe;
     // Línea.
-    lineas.push(`• ${nombreSeccion(s)}: ${numeroATexto(s.porcentaje, 2)} %${importe !== undefined && r.estado !== 'sin-ingresos' ? ` → ${datos.dinero(importe)} este mes` : ''}`);
+    lineas.push(`• ${nombreSeccion(s)}: ${porcentajeATexto(s.porcentaje)}${importe !== undefined && r.estado !== 'sin-ingresos' ? ` → ${datos.dinero(importe)} este mes` : ''}`);
   }
   // Consejo.
   lineas.push('Lo cambias en **Ajustes → Tu dinero → Plantillas del reparto**.');

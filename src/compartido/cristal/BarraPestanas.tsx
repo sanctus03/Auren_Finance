@@ -25,6 +25,8 @@ import { crearEstilos, desenfoque, espacio, radio, REFLEJO_LENTE, reflejoCristal
 import { useMovimientoReducido } from '../efectos/efectos';
 // Rebote de gelatina.
 import { transicionGelatina } from '../efectos/gelatina';
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '../idioma/traducir';
 
 // Alto de la píldora.
 export const ALTO_BARRA = 64;
@@ -98,7 +100,12 @@ export function BarraPestanas({ state, descriptors, emitter, navigateToTab, inse
 
   // Dibujamos la barra.
   return (
-    <View style={[estilos.zona, { bottom: separacionInferior(insets.bottom) }]} pointerEvents="box-none">
+    <View
+      style={[estilos.zona, { bottom: separacionInferior(insets.bottom) }]} // Flota sobre el borde de abajo.
+      pointerEvents="box-none" // Solo la píldora recibe toques.
+      role="navigation" // Zona de navegación (los lectores de pantalla la encuentran entre las «zonas» de la página).
+      accessibilityLabel={t('Secciones de la app')} // Nombre de la zona.
+    >
       {/* Píldora de cristal. */}
       <View
         style={[estilos.pildora, desenfoque(colores, 26) as ViewStyle, { boxShadow: sombraCristal(colores, 3) } as ViewStyle]} // Cristal, desenfoque y sombra.
@@ -133,7 +140,7 @@ export function BarraPestanas({ state, descriptors, emitter, navigateToTab, inse
               onPress={alTocar} // Cambia de pestaña.
               onLongPress={() => emitter.emit({ type: 'tabLongPress', target: ruta.key })} // Pulsación larga.
               accessibilityRole="tab" // Es una pestaña.
-              accessibilityState={{ selected: activa }} // ¿Elegida?
+              aria-selected={activa} // ¿Elegida?
               accessibilityLabel={options.tabBarAccessibilityLabel ?? etiqueta} // Texto leído.
               style={({ pressed }) => [estilos.pestana, pressed && estilos.pulsada]} // Estilo.
             >

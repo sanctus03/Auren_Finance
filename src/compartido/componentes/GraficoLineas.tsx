@@ -53,6 +53,22 @@ export interface FilaExtra {
   valor: string; // Valor ya formateado.
 }
 
+// A partir de cuántos puntos se dejan de marcar todos (con 12 meses se marcan todos; con los días de un mes, no).
+const MAXIMO_PUNTOS_MARCADOS = 13;
+
+// ¿Se dibuja la esfera del punto «indice»? Con pocos puntos, siempre. Con muchos, solo si cuenta algo:
+// el valor cambia respecto al anterior (el primero, si no es cero), es el último o es el que se está tocando.
+export function puntoVisible(valores: number[], indice: number, activo: number | null): boolean {
+  // Pocos puntos: se marcan todos.
+  if (valores.length <= MAXIMO_PUNTOS_MARCADOS) return true;
+  // El tocado y el último, siempre.
+  if (indice === activo || indice === valores.length - 1) return true;
+  // El primero, si no empieza en cero.
+  if (indice === 0) return valores[0] !== 0;
+  // El resto, solo si el valor cambia respecto al anterior.
+  return valores[indice] !== valores[indice - 1];
+}
+
 // Propiedades del gráfico.
 interface Props {
   series: SerieGrafico[]; // Series a dibujar; la primera es la principal.
@@ -352,18 +368,22 @@ export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearVal
               {activo !== null ? (
                 <Line x1={xActivo} x2={xActivo} y1={MARGEN.arriba - 6} y2={alto - MARGEN.abajo} stroke={colores.textoSecundario} strokeWidth={1} />
               ) : null}
-              {/* Una esfera de cristal en cada valor de la serie principal, con un aro del color de la tarjeta. */}
-              {series[0].valores.map((valor, indice) => (
-                <Circle
-                  key={`punto-${indice}`}
-                  cx={x(indice)}
-                  cy={y(valor)}
-                  r={activo === indice ? 7.5 : 5}
-                  fill={`url(#${idDegradado}e)`}
-                  stroke={colores.tarjeta}
-                  strokeWidth={1.5}
-                />
-              ))}
+              {/* Una esfera de cristal en los valores de la serie principal, con un aro del color de la tarjeta. Con muchos
+                  puntos (por ejemplo, los 31 días de un mes) solo se marcan los que cuentan algo: donde cambia el valor,
+                  el último y el tocado. Antes, un mes sin ingresos ponía 19 esferas seguidas sobre la línea del cero. */}
+              {series[0].valores.map((valor, indice) =>
+                puntoVisible(series[0].valores, indice, activo) ? (
+                  <Circle
+                    key={`punto-${indice}`} // Clave única.
+                    cx={x(indice)} // Posición horizontal.
+                    cy={y(valor)} // Posición vertical.
+                    r={activo === indice ? 7.5 : 5} // Más grande si es el tocado.
+                    fill={`url(#${idDegradado}e)`} // Esfera de cristal.
+                    stroke={colores.tarjeta} // Aro del color de la tarjeta.
+                    strokeWidth={1.5} // Grosor del aro.
+                  />
+                ) : null,
+              )}
               {/* En el punto seleccionado, también resaltamos las series de apoyo. */}
               {activo !== null
                 ? series
@@ -384,6 +404,7 @@ export function GraficoLineas({ series, etiquetasEje, titulosPunto, formatearVal
               onResponderMove={alTocar} // Al arrastrar.
               onResponderRelease={() => setActivo(null)} // Al soltar, el panel vuelve al último punto.
               onResponderTerminate={() => setActivo(null)} // Si el sistema cancela el toque, también.
+              accessibilityRole="image" // Es un gráfico (en la web, role="img": así su descripción sí se lee).
               accessibilityLabel={t('Gráfico de la previsión. Toca o arrastra para ver el valor de cada mes.')} // Descripción.
               {...propsRaton}
             />

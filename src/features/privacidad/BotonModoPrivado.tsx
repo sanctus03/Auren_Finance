@@ -34,7 +34,7 @@ export function BotonModoPrivado() {
     <Pressable
       onPress={() => cambiarModoPrivado(!privado)} // Cambia de estado.
       accessibilityRole="switch" // Es un interruptor.
-      accessibilityState={{ checked: privado }} // Encendido o apagado.
+      aria-checked={privado} // Encendido o apagado.
       accessibilityLabel={privado ? t('Mostrar las cifras') : t('Ocultar las cifras')} // Lo que hará.
       hitSlop={8} // Zona de toque algo mayor.
       style={({ pressed }) => [estilos.boton, privado && { borderColor: colores.primario }, pressed && estilos.pulsado]} // Aspecto.

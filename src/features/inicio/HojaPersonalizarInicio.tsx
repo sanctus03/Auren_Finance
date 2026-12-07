@@ -359,7 +359,7 @@ function BotonRedondo({
       disabled={deshabilitado} // Apagado.
       accessibilityRole="button" // Botón.
       accessibilityLabel={etiqueta} // Texto leído.
-      accessibilityState={{ disabled: deshabilitado }} // Estado.
+      aria-disabled={deshabilitado} // Estado.
       hitSlop={4} // Zona de toque algo mayor.
       style={({ pressed }) => [estilos.boton, deshabilitado && estilos.apagado, pressed && estilos.pulsado]} // Aspecto.
     >

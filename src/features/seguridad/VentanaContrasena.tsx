@@ -198,7 +198,7 @@ const useEstilos = crearEstilos((c) => ({
     borderRadius: radio.m, // Esquinas.
     paddingHorizontal: espacio.m, // Relleno lateral.
     paddingVertical: espacio.m, // Relleno vertical.
-    fontSize: tipografia.normal, // Letra.
+    fontSize: tipografia.campo, // Letra (16 px: el iPhone no amplía la página al escribir).
     color: c.texto, // Color.
   },
   // Aviso de contraseña recordada: icono y texto en fila.

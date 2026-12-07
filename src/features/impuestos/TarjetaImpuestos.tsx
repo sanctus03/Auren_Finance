@@ -15,7 +15,7 @@ import { Text, View } from 'react-native';
 import { FilaDato, Separador } from '@/compartido/componentes/Listas';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de porcentajes.
-import { formatearCompacto, numeroATexto } from '@/compartido/formato';
+import { formatearCompacto, porcentajeATexto } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, espacio, radio, relieveInterior, tipografia, useTema } from '@/compartido/tema';
 // Datos guardados (para leer la moneda elegida).
@@ -66,7 +66,7 @@ export function TarjetaImpuestos({ cuenta }: { cuenta: Cuenta }) {
       {/* Desglose. */}
       <FilaDato etiqueta={remunerada ? t('Intereses previstos') : t('Ganancia prevista')} valor={`+${dinero(irpf.ganancia)}`} color={colores.ingreso} />
       <FilaDato etiqueta={t('IRPF a pagar')} valor={`−${dinero(irpf.total)}`} color={colores.gasto} />
-      <FilaDato etiqueta={t('Tipo medio')} valor={`${numeroATexto(irpf.tipoMedio)} %`} />
+      <FilaDato etiqueta={t('Tipo medio')} valor={porcentajeATexto(irpf.tipoMedio)} />
       <Separador />
       <FilaDato etiqueta={t('Te quedas limpio')} valor={dinero(irpf.neto)} destacado />
 
@@ -82,7 +82,7 @@ export function TarjetaImpuestos({ cuenta }: { cuenta: Cuenta }) {
               {/* Rango del tramo. */}
               <Text style={[texto.secundario, estilos.flexible, usado && estilos.textoUsado]}>{textoTramo(tramo, (importe) => formatearCompacto(importe, moneda))}</Text>
               {/* Porcentaje del tramo. */}
-              <Text style={[estilos.tipo, usado && estilos.textoUsado]}>{tramo.tipo} %</Text>
+              <Text style={[estilos.tipo, usado && estilos.textoUsado]}>{porcentajeATexto(tramo.tipo)}</Text>
               {/* Impuesto de este tramo (o una raya si no se usa). */}
               <Text style={[estilos.cuota, usado && estilos.textoUsado]}>{usado ? dinero(usado.cuota) : '—'}</Text>
             </View>

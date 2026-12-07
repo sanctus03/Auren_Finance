@@ -11,7 +11,7 @@
 // =============================================================================
 
 // Formato de importes.
-import { formatearMoneda, numeroATexto } from '@/compartido/formato';
+import { formatearMoneda, numeroATexto, porcentajeATexto } from '@/compartido/formato';
 // Cálculo del IRPF del ahorro.
 import { calcularIrpfAhorro } from '@/features/impuestos/irpf';
 // Estimación del IRPF de un sueldo.
@@ -103,12 +103,6 @@ export function extraerCantidades(texto: string): Cantidad[] {
 // Formatea un importe en la moneda del usuario.
 type Dinero = (importe: number) => string;
 
-// Formatea un porcentaje con coma decimal ("2,5 %").
-function porcentaje(valor: number): string {
-  // Hasta 2 decimales.
-  return `${numeroATexto(valor, 2)} %`;
-}
-
 // IRPF del ahorro de la ganancia escrita. Siempre en euros (es un impuesto español).
 export function calcularIrpf(texto: string): string {
   // Números de la pregunta que no son porcentajes ni plazos.
@@ -125,12 +119,12 @@ export function calcularIrpf(texto: string): string {
   // Formato en euros.
   const euros = (importe: number) => formatearMoneda(importe, 'EUR');
   // Una línea por tramo usado.
-  const lineas = resultado.tramos.map((t) => `• ${euros(t.base)} al ${t.tramo.tipo} % = ${euros(t.cuota)}`);
+  const lineas = resultado.tramos.map((t) => `• ${euros(t.base)} al ${porcentajeATexto(t.tramo.tipo)} = ${euros(t.cuota)}`);
   // Respuesta completa.
   return [
     `Con una ganancia de **${euros(resultado.ganancia)}** en la base del ahorro:`, // Ganancia.
     ...lineas, // Tramos.
-    `IRPF total: **${euros(resultado.total)}** (un ${porcentaje(resultado.tipoMedio)} de media). Te quedarían **${euros(resultado.neto)}**.`, // Total.
+    `IRPF total: **${euros(resultado.total)}** (un ${porcentajeATexto(resultado.tipoMedio)} de media). Te quedarían **${euros(resultado.neto)}**.`, // Total.
     'Si ya te retuvieron un 19 % (intereses, dividendos), en la renta solo pagarías la diferencia. Es una estimación: confírmalo en la Agencia Tributaria.', // Aviso.
     'Si lo que quieres saber es el IRPF de tu sueldo, pregúntame «¿cuánto IRPF pago con un sueldo de 30.000 €?».', // Pista.
   ].join('\n');
@@ -166,12 +160,12 @@ export function calcularIrpfSueldoTexto(texto: string): string {
   // Líneas de la respuesta.
   return [
     `Con un sueldo **bruto de ${euros(r.bruto)} al año**${mensual ? ` (${euros(sueldo.valor)} × ${pagas} pagas)` : ''}:`, // Sueldo.
-    `• Seguridad Social (${porcentaje(COTIZACION_TRABAJADOR)}): ${euros(r.seguridadSocial)}`, // Cotizaciones.
+    `• Seguridad Social (${porcentajeATexto(COTIZACION_TRABAJADOR)}): ${euros(r.seguridadSocial)}`, // Cotizaciones.
     `• Gastos deducibles fijos: ${euros(r.otrosGastos)}`, // Otros gastos.
     ...(r.reduccion > 0 ? [`• Reducción por rentas del trabajo bajas: ${euros(r.reduccion)}`] : []), // Reducción.
     `• Base liquidable: ${euros(r.baseLiquidable)}`, // Base.
-    `• IRPF estimado: **${euros(r.irpf)}** al año → un **${porcentaje(r.tipoMedio)}** de tu bruto (tipo medio).`, // IRPF.
-    `• Tipo marginal: **${porcentaje(r.tipoMarginal)}** (lo que pagas por cada euro más).`, // Marginal.
+    `• IRPF estimado: **${euros(r.irpf)}** al año → un **${porcentajeATexto(r.tipoMedio)}** de tu bruto (tipo medio).`, // IRPF.
+    `• Tipo marginal: **${porcentajeATexto(r.tipoMarginal)}** (lo que pagas por cada euro más).`, // Marginal.
     `Te quedarían unos **${euros(r.neto)} netos al año**: ${euros(r.neto / 12)} al mes en 12 pagas o ${euros(r.neto / 14)} en 14.`, // Neto.
     ...(avisoNeto ? ['Ojo: he calculado como si esa cifra fuera el **bruto**. Si es lo que cobras en limpio, tu bruto es más alto.'] : []), // Aviso de neto.
     'Es una estimación con las reglas de la renta 2025, para una persona sin hijos ni otras rentas y con la escala autonómica igual a la estatal (cada comunidad cambia algo). La retención de tu nómina puede ser distinta; la cuenta final se hace en la renta.', // Aviso.
@@ -232,7 +226,7 @@ export function calcularInteres(texto: string, dinero: Dinero): string {
   if (tasa !== null && anios === null && (capital > 0 || aportacion > 0)) {
     // Respuesta por plazos.
     return [
-      `Con ${[capital > 0 ? dinero(capital) : null, aportacion > 0 ? `${dinero(aportacion)} al mes` : null].filter(Boolean).join(' y ')} al ${porcentaje(tasa)} anual tendrías:`, // Título.
+      `Con ${[capital > 0 ? dinero(capital) : null, aportacion > 0 ? `${dinero(aportacion)} al mes` : null].filter(Boolean).join(' y ')} al ${porcentajeATexto(tasa)} anual tendrías:`, // Título.
       ...[1, 5, 10, 20].map((plazo) => `• En ${plazo} ${plazo === 1 ? 'año' : 'años'}: ${dinero(valorFuturo(capital, aportacion, tasa, plazo))}`), // Plazos.
       'Es antes de impuestos y sin descontar la inflación. Si es una inversión, la rentabilidad no está garantizada.', // Aviso.
     ].join('\n');
@@ -256,7 +250,7 @@ export function calcularInteres(texto: string, dinero: Dinero): string {
   const partes = [capital > 0 ? dinero(capital) : null, aportacion > 0 ? `${dinero(aportacion)} al mes` : null].filter(Boolean).join(' y ');
   // Respuesta completa.
   return [
-    `Con ${partes} al ${porcentaje(tasa)} anual durante ${plazo}, tendrías unos **${dinero(total)}**.`, // Resultado.
+    `Con ${partes} al ${porcentajeATexto(tasa)} anual durante ${plazo}, tendrías unos **${dinero(total)}**.`, // Resultado.
     `• Pondrías tú: ${dinero(puesto)}`, // Aportado.
     `• Ganancia por el interés compuesto: **${dinero(ganancia)}**`, // Ganancia.
     'Es antes de impuestos y sin descontar la inflación. Si es una inversión, la rentabilidad no está garantizada.', // Aviso.
@@ -304,14 +298,14 @@ export function calcularPorcentaje(texto: string): string {
     // Resultado.
     const resultado = (base * pct.valor) / 100;
     // Respuesta.
-    return `El ${porcentaje(pct.valor)} de ${numeroATexto(base, 2)} es **${numeroATexto(resultado, 2)}**. Sumado daría ${numeroATexto(base + resultado, 2)} y restado ${numeroATexto(base - resultado, 2)}.`;
+    return `El ${porcentajeATexto(pct.valor)} de ${numeroATexto(base, 2)} es **${numeroATexto(resultado, 2)}**. Sumado daría ${numeroATexto(base + resultado, 2)} y restado ${numeroATexto(base - resultado, 2)}.`;
   }
   // Caso "¿qué porcentaje es A de B?".
   if (!pct && otros.length >= 2 && otros[1] !== 0) {
     // Proporción.
     const resultado = (otros[0] / otros[1]) * 100;
     // Respuesta.
-    return `${numeroATexto(otros[0], 2)} es el **${porcentaje(resultado)}** de ${numeroATexto(otros[1], 2)}.`;
+    return `${numeroATexto(otros[0], 2)} es el **${porcentajeATexto(resultado)}** de ${numeroATexto(otros[1], 2)}.`;
   }
   // Sin datos suficientes.
   return 'Dime el porcentaje y la cantidad. Por ejemplo: «¿cuánto es el 21 % de 80?» o «¿qué porcentaje es 30 de 120?».';
@@ -330,6 +324,6 @@ export function calcularDuplicar(texto: string): string | null {
   // Años exactos con interés compuesto.
   const exacto = Math.log(2) / Math.log(1 + tasa / 100);
   // Respuesta.
-  return `Al ${porcentaje(tasa)} anual, tu dinero se duplica en unos **${numeroATexto(exacto, 1)} años** (la regla del 72 da ${numeroATexto(regla, 1)}). Con interés compuesto, cada duplicación tarda lo mismo: en el doble de años tendrías el cuádruple.`;
+  return `Al ${porcentajeATexto(tasa)} anual, tu dinero se duplica en unos **${numeroATexto(exacto, 1)} años** (la regla del 72 da ${numeroATexto(regla, 1)}). Con interés compuesto, cada duplicación tarda lo mismo: en el doble de años tendrías el cuádruple.`;
 }
 

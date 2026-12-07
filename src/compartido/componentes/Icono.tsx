@@ -46,8 +46,10 @@ export function Icono({ nombre, tamano = 20, color }: Props) {
     // Nombre sin el prefijo.
     const material = nombre.slice(PREFIJO_MATERIAL.length) as NombreMaterial;
     // Icono de MaterialIcons.
-    return <MaterialIcons name={material} size={tamano} color={colorFinal} />;
+    return <MaterialIcons name={material} size={tamano} color={colorFinal} aria-hidden />;
   }
   // Si no, el icono de Ionicons con el nombre, tamaño y color indicados.
-  return <Ionicons name={nombre as NombreIonicons} size={tamano} color={colorFinal} />;
+  // aria-hidden (en los dos): el icono es una letra especial de una fuente de iconos que los lectores de pantalla
+  // leerían como un símbolo raro; lo que significa ya lo dice el texto o la etiqueta del botón que lo lleva.
+  return <Ionicons name={nombre as NombreIonicons} size={tamano} color={colorFinal} aria-hidden />;
 }

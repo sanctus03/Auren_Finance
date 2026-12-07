@@ -57,8 +57,8 @@ export function SelectorOpciones<T,>({ etiqueta, opciones, valor, onCambiar }: P
             <Pressable
               key={String(opcion.valor) + opcion.etiqueta} // Clave única.
               onPress={() => onCambiar(opcion.valor)} // Al pulsar, avisamos del nuevo valor.
-              accessibilityRole="button" // Es un botón para los lectores de pantalla.
-              accessibilityState={{ selected: elegida }} // Indica si está elegida.
+              accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
+              aria-checked={elegida} // Indica si está elegida.
               style={({ pressed }) => [
                 estilos.pildora, // Píldora de cristal.
                 elegida && { borderColor: color + '80', backgroundColor: color + '1F', boxShadow: sombraTecla(colores, color) }, // Tecla tintada (con canto de su color) si está elegida.

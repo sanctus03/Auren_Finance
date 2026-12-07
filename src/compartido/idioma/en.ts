@@ -642,7 +642,6 @@ export const en: Record<string, string> = {
   'Para el día a día': 'For day-to-day spending',
   'Para invertir en {0}': 'To invest in {0}',
   'Para vivir: gastos fijos y día a día': 'For living: fixed and day-to-day expenses',
-  'Periodo: {0}. Toca para cambiarlo': 'Period: {0}. Tap to change it',
   'Personaliza tu reparto': 'Customise your split',
   'Personalizada': 'Custom',
   'Personalizada: elige tú los porcentajes': 'Custom: choose the percentages yourself',
@@ -655,7 +654,6 @@ export const en: Record<string, string> = {
   'Plan mensual': 'Monthly plan',
   'Plantillas': 'Templates',
   'Plantillas del reparto': 'Split templates',
-  'Plantillas del reparto. {0} opciones': 'Split templates. {0} options',
   'Poner código': 'Set passcode',
   'Por ejemplo: Fiestas': 'For example: Parties',
   'Porcentaje de {0}': 'Percentage for {0}',
@@ -986,4 +984,11 @@ export const en: Record<string, string> = {
   '¿Dónde está el dinero?': 'Where is the money?',
   '¿Para cuándo?': 'By when?',
   '¿Te llega con tu reparto?': 'Is your split enough?',
+  // ----- 1.7.5 (revisión de diseño, accesibilidad y seguridad) -----
+  'Personalizada (elegida): elige tú los porcentajes': 'Custom (selected): choose the percentages yourself',
+  '{0} {1}. Toca para cambiarlo': '{0} {1}. Tap to change it',
+  'Secciones de la app': 'App sections',
+  'Sin conexión a internet': 'No internet connection',
+  'Los mercados se cargarán solos en cuanto vuelva la conexión. El resto de la app funciona sin internet.': 'Markets will load on their own as soon as the connection is back. The rest of the app works offline.',
+  'Cargando mercados…': 'Loading markets…',
 };

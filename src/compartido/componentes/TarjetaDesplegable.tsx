@@ -44,8 +44,8 @@ export function TarjetaDesplegable({ titulo, resumen, icono, abiertaAlEmpezar = 
       <Pressable
         onPress={() => setAbierta((a) => !a)} // Abre o cierra.
         accessibilityRole="button" // Es un botón.
-        accessibilityState={{ expanded: abierta }} // ¿Abierta?
-        accessibilityLabel={titulo} // Texto leído.
+        aria-expanded={abierta} // ¿Abierta?
+        accessibilityLabel={resumen ? `${titulo}. ${resumen}` : titulo} // Texto leído: lo mismo que se ve (título y resumen).
         style={({ pressed }) => [estilos.cabecera, pressed && estilos.pulsada]} // Estilo.
       >
         {/* Icono en un círculo. */}

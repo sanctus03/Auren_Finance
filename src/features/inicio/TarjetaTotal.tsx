@@ -80,7 +80,7 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
       disabled={cuentas.length === 0} // Sin cuentas no hay evolución que ver.
       accessibilityRole="button" // Es un botón.
       accessibilityLabel={t('Dinero total: {0}. {1} su evolución', dinero(total), abierta ? t('Ocultar') : t('Ver'))} // Texto leído.
-      accessibilityState={{ expanded: abierta }} // ¿Abierta?
+      aria-expanded={abierta} // ¿Abierta?
       style={[estilos.tarjeta, { transform: transformacion }]} // Estilo e inclinación.
     >
       {/* Esferas de cristal flotando en la esquina (solo adorno). */}

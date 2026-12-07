@@ -59,8 +59,8 @@ export function RejillaPlantillas({ reparto, personalizando, onAplicar, onPerson
             <Pressable
               key={plantilla.nombre} // Clave única.
               onPress={() => onAplicar(plantilla)} // Aplicar.
-              accessibilityRole="button" // Es un botón.
-              accessibilityState={{ selected: elegida }} // ¿Está elegida?
+              accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
+              aria-checked={elegida} // ¿Está elegida?
               accessibilityLabel={`${plantilla.nombre}: ${plantilla.descripcion}`} // Descripción.
               style={({ pressed }) => [estilos.plantilla, elegida && estilos.elegida, pressed && estilos.pulsada]} // Estilo.
             >
@@ -93,8 +93,8 @@ export function RejillaPlantillas({ reparto, personalizando, onAplicar, onPerson
         <Pressable
           onPress={onPersonalizar} // Abre o cierra el editor.
           accessibilityRole="button" // Es un botón.
-          accessibilityState={{ selected: personalizadaElegida, expanded: personalizando }} // ¿Elegida? ¿Abierta?
-          accessibilityLabel={t('Personalizada: elige tú los porcentajes')} // Descripción.
+          aria-expanded={personalizando} // ¿Está abierto el editor? (un botón no puede decir «elegido» en la web: va en la etiqueta).
+          accessibilityLabel={personalizadaElegida ? t('Personalizada (elegida): elige tú los porcentajes') : t('Personalizada: elige tú los porcentajes')} // Descripción y si está elegida.
           style={({ pressed }) => [estilos.plantilla, estilos.personalizada, personalizadaElegida && estilos.elegida, pressed && estilos.pulsada]} // Estilo.
         >
           {/* Fila del icono y la flecha de desplegar. */}

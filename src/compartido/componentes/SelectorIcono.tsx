@@ -41,9 +41,9 @@ export function SelectorIcono({ iconos, valor, color, onCambiar }: Props) {
           <Pressable
             key={opcion} // Clave única.
             onPress={() => onCambiar(opcion)} // Elegirlo.
-            accessibilityRole="button" // Botón.
+            accessibilityRole="radio" // Opción de una lista: se anuncia como «botón de opción» (elegida o no).
             accessibilityLabel={t('Icono {0}', opcion.replace('mi:', ''))} // Texto leído.
-            accessibilityState={{ selected: elegido }} // ¿Elegido?
+            aria-checked={elegido} // ¿Elegido?
             style={({ pressed }) => [
               estilos.opcion, // Base.
               elegido && { borderColor: color, backgroundColor: color + '1F', boxShadow: sombraTecla(colores, color) }, // Resaltado con el color elegido (canto teñido).

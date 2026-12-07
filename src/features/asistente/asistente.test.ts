@@ -227,8 +227,8 @@ describe('búsqueda', () => {
 describe('calculadoras', () => {
   // IRPF del ahorro por tramos.
   it('calcula el IRPF del ahorro por tramos', () => {
-    // 6.000 × 19 % + 4.000 × 21 % = 1.980 € (los importes de 4 cifras van sin punto de miles).
-    expect(responder('¿Cuánto IRPF pago si gano 10.000 €?', DATOS).texto).toMatch(/1980,00\s€/); // (el espacio antes del € es uno especial que no se parte)
+    // 6.000 × 19 % + 4.000 × 21 % = 1.980 € (desde la 1.7.5 los importes de 4 cifras también llevan punto de miles).
+    expect(responder('¿Cuánto IRPF pago si gano 10.000 €?', DATOS).texto).toMatch(/1\.980,00\s€/); // (el espacio antes del € es uno especial que no se parte)
   });
 
   // IRPF de un sueldo bruto.
@@ -236,7 +236,7 @@ describe('calculadoras', () => {
     // 30.000 € brutos: 4.927,80 € de IRPF y 23.128,20 € netos.
     const texto = responder('¿Cuánto IRPF pago con un sueldo de 30.000 €?', DATOS).texto;
     // IRPF.
-    expect(texto).toMatch(/4927,80\s€/);
+    expect(texto).toMatch(/4\.927,80\s€/);
     // Neto anual.
     expect(texto).toMatch(/23\.128,20\s€/);
   });
