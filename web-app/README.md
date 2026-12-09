@@ -19,6 +19,7 @@ La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `
 | --- | --- |
 | `preparar-web-app.mjs` | Se ejecuta después de `expo export -p web`. Añade los iconos, el manifiesto, las etiquetas para el iPhone, el service worker, `404.html` y `.nojekyll` a la carpeta `dist/`. |
 | `sw-plantilla.js` | Plantilla del **service worker**: el programa que guarda una copia de la app en el móvil para que abra al instante y funcione sin conexión. |
+| `iniciar-web-app.js` | Programa de arranque de la web. Al publicar se guarda como `iniciar-web-app-<huella>.js` (la huella cambia con su contenido), para que ningún service worker antiguo lo encuentre en su copia vieja. |
 | `iconos/` | Iconos de la app para la pantalla de inicio (iPhone y Android). |
 | `logo-fuente.png` | Logo original (la "A" verde con un gráfico de barras sobre fondo oscuro). De él salen todos los iconos. |
 | `generar-iconos.py` | Script que crea, a partir del logo, los iconos de la web app, el favicon, el logo de la cabecera de Inicio (`assets/logo.png`) y los iconos de la app nativa. Solo hace falta si cambia el logo. |
@@ -55,7 +56,7 @@ Los iPhone modernos tienen las esquinas redondeadas, una muesca arriba y una ray
 La primera vez que se abre la app, el **service worker** descarga y guarda todos sus archivos (unos 2 MB). A partir de ahí:
 
 - **Al abrir la app** intenta traer la última versión de internet. Si no hay conexión, o tarda más de 3 segundos, abre la copia guardada.
-- **El resto de archivos** (código, iconos, fuentes) salen siempre de la copia guardada, así la app abre al instante.
+- **El resto de archivos** (código, iconos, fuentes) salen siempre de la copia guardada, así la app abre al instante. Se busca primero en la copia de la versión actual y solo después en la anterior, para no mezclar archivos de dos versiones.
 - **Cuando se publica una versión nueva**, el service worker la descarga solo y la usa la siguiente vez que se abre la app. Si no ves un cambio, cierra la app del todo y vuelve a abrirla.
 
 Tus datos (cuentas, movimientos...) no forman parte de esta copia: se guardan aparte, en el almacenamiento del navegador, y nunca salen del dispositivo.

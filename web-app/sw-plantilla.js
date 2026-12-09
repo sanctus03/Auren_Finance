@@ -112,7 +112,7 @@ async function abrirApp() {
   // Temporizador: pasado el tiempo de espera, respondemos con la copia guardada si existe.
   const desdeCopia = new Promise((resolver) => {
     // Esperamos los segundos indicados.
-    setTimeout(async () => resolver(await caches.match(URL_INDEX)), ESPERA_RED_SEGUNDOS * 1000);
+    setTimeout(async () => resolver(await buscarGuardado(URL_INDEX)), ESPERA_RED_SEGUNDOS * 1000);
   });
   // Intentamos primero con internet, con un tiempo límite.
   try {
@@ -124,16 +124,30 @@ async function abrirApp() {
     return await desdeRed;
   } catch {
     // Sin conexión: usamos la copia guardada de index.html.
-    const copia = await caches.match(URL_INDEX);
+    const copia = await buscarGuardado(URL_INDEX);
     // Si existe, la devolvemos; si no, un mensaje de error sencillo.
     return copia ?? new Response('Sin conexión. Abre la app con internet al menos una vez.', { status: 503 });
   }
 }
 
+// Busca un archivo guardado dando prioridad a la copia de ESTA versión. "caches.match" a secas recorre las copias
+// de la más antigua a la más nueva, y devolvía primero el archivo viejo: se mezclaban archivos de dos versiones
+// (index.html nuevo con el programa de arranque viejo) y la web se quedaba en blanco.
+async function buscarGuardado(peticion) {
+  // Abrimos la copia de esta versión.
+  const cache = await caches.open(CACHE_ACTUAL);
+  // Buscamos primero ahí.
+  const propia = await cache.match(peticion);
+  // Si está, la devolvemos.
+  if (propia) return propia;
+  // Si no, miramos en las demás copias (la versión anterior, por si una pantalla abierta aún pide un archivo suyo).
+  return caches.match(peticion);
+}
+
 // Devuelve un archivo desde la copia guardada; si no está, lo descarga y lo guarda.
 async function primeroCopia(peticion) {
-  // Buscamos el archivo en todas las copias de la app.
-  const copia = await caches.match(peticion);
+  // Buscamos el archivo primero en la copia de esta versión y, si no está, en las demás.
+  const copia = await buscarGuardado(peticion);
   // Si lo tenemos guardado, lo devolvemos al instante.
   if (copia) return copia;
   // Si no, lo pedimos a internet.

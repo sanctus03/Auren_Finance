@@ -145,6 +145,14 @@ html = html.replace(
 // Si no se ha podido añadir la política (por ejemplo, porque Expo cambió index.html), paramos la publicación:
 // es mejor no publicar que publicar sin protección.
 if (!html.includes('Content-Security-Policy')) throw new Error('No se ha podido añadir la política de seguridad (CSP) a index.html');
+// Leemos el programa de arranque (iniciar-web-app.js).
+const CODIGO_ARRANQUE = readFileSync(join(CARPETA_SCRIPT, 'iniciar-web-app.js'));
+// Huella del programa de arranque: los 12 primeros caracteres del resumen SHA-256 de su contenido.
+const HUELLA_ARRANQUE = createHash('sha256').update(CODIGO_ARRANQUE).digest('hex').slice(0, 12);
+// Nombre publicado: lleva la huella para que cambie cuando cambie el programa. Antes tenía un nombre fijo y los
+// service workers ya instalados (los de antes de la 1.7.5) lo encontraban en su copia vieja, sin la política de
+// tipos de confianza, y la web se quedaba en blanco en los ordenadores. Un nombre nuevo nunca coincide con una copia vieja.
+const NOMBRE_ARRANQUE = `iniciar-web-app-${HUELLA_ARRANQUE}.js`;
 // Etiquetas que se añaden al final de <head>.
 const etiquetas = [
   `<link rel="manifest" href="${BASE}/manifest.webmanifest" />`, // Enlace al manifiesto.
@@ -157,10 +165,10 @@ const etiquetas = [
   `<style id="web-app">html, body { background-color: ${COLOR_FONDO}; overscroll-behavior: none; -webkit-tap-highlight-color: transparent; }</style>`,
   // Pequeño programa (en un archivo aparte, por la CSP) que impide meter la app en un marco,
   // instala el service worker y pide al navegador que no borre los datos.
-  `<script src="${BASE}/iniciar-web-app.js"></script>`,
+  `<script src="${BASE}/${NOMBRE_ARRANQUE}"></script>`, // Con el nombre que lleva la huella del contenido.
 ].join('\n');
-// Copiamos ese programa a la web publicada.
-cpSync(join(CARPETA_SCRIPT, 'iniciar-web-app.js'), join(DIST, 'iniciar-web-app.js'));
+// Guardamos ese programa en la web publicada, con el nombre que lleva la huella.
+writeFileSync(join(DIST, NOMBRE_ARRANQUE), CODIGO_ARRANQUE);
 // Insertamos las etiquetas justo antes de cerrar <head>.
 html = html.replace('</head>', `${etiquetas}\n</head>`);
 // Guardamos el index.html modificado.
