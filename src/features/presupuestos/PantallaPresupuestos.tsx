@@ -16,7 +16,6 @@ import { Text } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
-import { CampoTexto } from '@/compartido/componentes/CampoTexto';
 import { HojaInferior } from '@/compartido/componentes/HojaInferior';
 import { EstadoVacio } from '@/compartido/componentes/Listas';
 import { Pantalla } from '@/compartido/componentes/Pantalla';
@@ -25,7 +24,9 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas.
 import { mesActual } from '@/compartido/fechas';
 // Importes.
-import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
+import { importeATexto, parsearImporte } from '@/compartido/formato';
+// Campo para importes (se tapa en modo privado mientras no se escribe en él).
+import { CampoImporte } from '@/features/privacidad/CampoImporte';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
@@ -53,7 +54,6 @@ export default function PantallaPresupuestos() {
   // Datos del almacén.
   const presupuestos = useAlmacen((estado) => estado.presupuestos); // Límites.
   const movimientos = useAlmacen((estado) => estado.movimientos); // Movimientos.
-  const moneda = useAlmacen((estado) => estado.moneda); // Moneda.
   const cambiarPresupuesto = useAlmacen((estado) => estado.cambiarPresupuesto); // Poner o quitar un límite.
   // Hoja abierta: la categoría que se edita ('' = nueva) o null si está cerrada.
   const [hoja, setHoja] = useState<string | null>(null);
@@ -165,13 +165,11 @@ export default function PantallaPresupuestos() {
           />
         ) : null}
         {/* Límite al mes. */}
-        <CampoTexto
+        <CampoImporte
           etiqueta={t('Límite al mes')}
           valor={limite}
           onCambiar={setLimite}
           placeholder="60"
-          teclado="decimal-pad"
-          sufijo={simboloMoneda(moneda)}
           error={errorLimite}
         />
         {/* Quitar (solo al editar). */}

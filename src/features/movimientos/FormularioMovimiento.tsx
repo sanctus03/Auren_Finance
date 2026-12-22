@@ -28,7 +28,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas.
 import { fechaEnMes, hoyTexto, mesActual } from '@/compartido/fechas';
 // Formato de importes.
-import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
+import { importeATexto, parsearImporte } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, esPaletaOscura, espacio, radio, tinte, useTema } from '@/compartido/tema';
 // Utilidades.
@@ -44,6 +44,8 @@ import { TarjetaTickets, type FotoFormulario } from '@/features/tickets/TarjetaT
 import { categoriaPorDefecto, categoriasDeTipo } from './categorias';
 // Tipos.
 import type { TipoMovimiento } from './tipos';
+// Campo para importes (se tapa en modo privado mientras no se escribe en él).
+import { CampoImporte } from '@/features/privacidad/CampoImporte';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -60,7 +62,6 @@ export default function FormularioMovimiento() {
   const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
   const mesSeleccionado = useAlmacen((estado) => estado.mesSeleccionado); // Mes que se está viendo.
-  const moneda = useAlmacen((estado) => estado.moneda); // Moneda.
   const guardarMovimiento = useAlmacen((estado) => estado.guardarMovimiento); // Acción guardar.
   const eliminarMovimiento = useAlmacen((estado) => estado.eliminarMovimiento); // Acción eliminar.
 
@@ -218,13 +219,11 @@ export default function FormularioMovimiento() {
           />
         ) : null}
         {/* Campo del importe. */}
-        <CampoTexto
+        <CampoImporte
           etiqueta={t('Importe')}
           valor={importe}
           onCambiar={setImporte}
           placeholder="0,00"
-          teclado="decimal-pad"
-          sufijo={simboloMoneda(moneda)}
           error={intentado ? errorImporte : null}
         />
         {/* Selector de categoría con las categorías del tipo elegido. */}

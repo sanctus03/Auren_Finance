@@ -20,8 +20,8 @@ import { CampoTexto } from '@/compartido/componentes/CampoTexto';
 import { Interruptor } from '@/compartido/componentes/Interruptor';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
-// Formato de importes y símbolo de la moneda.
-import { parsearImporte, simboloMoneda } from '@/compartido/formato';
+// Formato de importes.
+import { parsearImporte } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Datos de la app (moneda elegida).
@@ -34,6 +34,8 @@ import { interesesMensualesEstimados } from './intereses';
 import { admiteTae } from './formulario';
 // Tipo de cuenta.
 import { FRECUENCIAS_INTERESES, type FrecuenciaIntereses, type TipoCuenta } from './tipos';
+// Campo para importes (se tapa en modo privado mientras no se escribe en él).
+import { CampoImporte } from '@/features/privacidad/CampoImporte';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -64,19 +66,15 @@ export function CamposRendimiento(props: Props) {
   const { texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
-  // Moneda elegida (para el símbolo del campo de aportación).
-  const moneda = useAlmacen((estado) => estado.moneda);
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Campo de aportación mensual, común a las dos secciones.
   const campoAportacion = (
-    <CampoTexto
+    <CampoImporte
       etiqueta={t('Aportación mensual (opcional)')}
       valor={props.aportacion}
       onCambiar={props.onAportacion}
       placeholder="0,00"
-      teclado="decimal-pad"
-      sufijo={simboloMoneda(moneda)}
       error={props.errorAportacion}
       ayuda={t('Dinero que añades a esta cuenta cada mes. Solo se usa para la previsión.')}
     />

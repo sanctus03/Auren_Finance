@@ -41,6 +41,8 @@ import { PrimerosPasos } from './PrimerosPasos';
 // Tarjetas del resumen.
 import { TarjetaCapacidad } from './TarjetaCapacidad';
 import { TarjetaReparto } from './TarjetasResumen';
+// Botón del ojo (modo privado).
+import { BotonModoPrivado } from '@/features/privacidad/BotonModoPrivado';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 // Idioma elegido (para volver a dibujar los textos al cambiarlo).
@@ -85,7 +87,7 @@ export default function PantallaResumen() {
 
   // Dibujamos la pantalla.
   return (
-    <Pantalla titulo={t('Resumen')}>
+    <Pantalla titulo={t('Resumen')} accion={<BotonModoPrivado />}>
       {/* Periodo que se ve (un mes o varios). */}
       <SelectorPeriodo />
       {sinEmpezar ? (

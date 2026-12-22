@@ -21,7 +21,7 @@ import { Pantalla } from '@/compartido/componentes/Pantalla';
 import { SelectorOpciones } from '@/compartido/componentes/SelectorOpciones';
 import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Formato de importes.
-import { importeATexto, parsearImporte, simboloMoneda } from '@/compartido/formato';
+import { importeATexto, parsearImporte } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Cosa que se toca, con su efecto de pulsar.
@@ -36,6 +36,8 @@ import { useNuevaCategoria } from '@/features/categorias/useNuevaCategoria';
 import { categoriaPorDefecto, categoriasDeTipo } from '@/features/movimientos/categorias';
 // Tipos de movimiento.
 import type { TipoMovimiento } from '@/features/movimientos/tipos';
+// Campo para importes (se tapa en modo privado mientras no se escribe en él).
+import { CampoImporte } from '@/features/privacidad/CampoImporte';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -50,7 +52,6 @@ export default function FormularioRecurrente() {
   // Datos del almacén.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Lista actual.
   const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
-  const moneda = useAlmacen((estado) => estado.moneda); // Moneda.
   const guardarRecurrente = useAlmacen((estado) => estado.guardarRecurrente); // Acción guardar.
   const eliminarRecurrente = useAlmacen((estado) => estado.eliminarRecurrente); // Acción eliminar.
 
@@ -145,13 +146,11 @@ export default function FormularioRecurrente() {
           error={intentado ? errorNombre : null}
         />
         {/* Importe. */}
-        <CampoTexto
+        <CampoImporte
           etiqueta={esIngreso ? t('Importe neto que recibes cada mes') : t('Importe que pagas cada mes')}
           valor={importe}
           onCambiar={setImporte}
           placeholder="0,00"
-          teclado="decimal-pad"
-          sufijo={simboloMoneda(moneda)}
           error={intentado ? errorImporte : null}
           ayuda={t('Si cambia cada mes, pon una estimación. Al marcarlo como cobrado o pagado podrás ajustar el importe real.')}
         />

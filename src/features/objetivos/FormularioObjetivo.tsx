@@ -30,7 +30,9 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // Fechas.
 import { fechaEnMes, hoyTexto, mesActual, sumarMeses } from '@/compartido/fechas';
 // Importes.
-import { importeATexto, simboloMoneda } from '@/compartido/formato';
+import { importeATexto } from '@/compartido/formato';
+// Campo para importes (se tapa en modo privado mientras no se escribe en él).
+import { CampoImporte } from '@/features/privacidad/CampoImporte';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
@@ -58,7 +60,6 @@ export default function FormularioObjetivo() {
   // Datos del almacén.
   const objetivos = useAlmacen((estado) => estado.objetivos); // Objetivos.
   const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
-  const moneda = useAlmacen((estado) => estado.moneda); // Moneda.
   const guardarObjetivo = useAlmacen((estado) => estado.guardarObjetivo); // Guardar.
   const eliminarObjetivo = useAlmacen((estado) => estado.eliminarObjetivo); // Borrar.
   // Objetivo que se edita (si existe).
@@ -143,13 +144,11 @@ export default function FormularioObjetivo() {
           error={intentado ? errores.nombre : null}
         />
         {/* Cantidad que se quiere reunir. */}
-        <CampoTexto
+        <CampoImporte
           etiqueta={t('¿Cuánto quieres reunir?')}
           valor={meta}
           onCambiar={setMeta}
           placeholder="3000"
-          teclado="decimal-pad"
-          sufijo={simboloMoneda(moneda)}
           error={intentado ? errores.meta : null}
         />
       </Tarjeta>
@@ -186,13 +185,11 @@ export default function FormularioObjetivo() {
         />
         {/* A mano: lo que ya tienes apartado. */}
         {cuentaId === null ? (
-          <CampoTexto
+          <CampoImporte
             etiqueta={t('Ya tengo apartado (opcional)')}
             valor={ahorrado}
             onCambiar={setAhorrado}
             placeholder="0"
-            teclado="decimal-pad"
-            sufijo={simboloMoneda(moneda)}
             error={intentado ? errores.ahorrado : null}
           />
         ) : null}

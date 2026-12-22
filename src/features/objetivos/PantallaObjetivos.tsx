@@ -18,7 +18,6 @@ import { Text, View } from 'react-native';
 
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
-import { CampoTexto } from '@/compartido/componentes/CampoTexto';
 import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 import { HojaInferior } from '@/compartido/componentes/HojaInferior';
 import { EstadoVacio } from '@/compartido/componentes/Listas';
@@ -29,7 +28,9 @@ import { Aparecer } from '@/compartido/efectos/Aparecer';
 // Fechas.
 import { hoyTexto, mesActual } from '@/compartido/fechas';
 // Importes.
-import { parsearImporte, simboloMoneda } from '@/compartido/formato';
+import { parsearImporte } from '@/compartido/formato';
+// Campo para importes (se tapa en modo privado mientras no se escribe en él).
+import { CampoImporte } from '@/features/privacidad/CampoImporte';
 // Traducción de los textos.
 import { t } from '@/compartido/idioma/traducir';
 // Tema visual.
@@ -83,7 +84,6 @@ export default function PantallaObjetivos() {
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
   const reparto = useAlmacen((estado) => estado.reparto); // Reparto.
   const baseReparto = useAlmacen((estado) => estado.baseReparto); // Base del reparto.
-  const moneda = useAlmacen((estado) => estado.moneda); // Moneda.
   const celebrarHito = useAlmacen((estado) => estado.celebrarHito); // Apuntar un hito celebrado.
   const apartarEnObjetivo = useAlmacen((estado) => estado.apartarEnObjetivo); // Añadir o retirar.
   // Hoja de añadir o retirar dinero (o null si está cerrada).
@@ -209,13 +209,11 @@ export default function PantallaObjetivos() {
         <Text style={texto.secundario}>
           {hoja?.signo === -1 ? t('¿Cuánto sacas de «{0}»?', hoja.objetivo.nombre) : t('¿Cuánto apartas para «{0}»?', hoja?.objetivo.nombre ?? '')}
         </Text>
-        <CampoTexto
+        <CampoImporte
           etiqueta={t('Cantidad')}
           valor={cantidad}
           onCambiar={setCantidad}
           placeholder="50"
-          teclado="decimal-pad"
-          sufijo={simboloMoneda(moneda)}
           error={cantidad.trim() !== '' && (cantidadNumero === null || cantidadNumero <= 0) ? t('Escribe una cantidad mayor que 0') : null}
         />
       </HojaInferior>

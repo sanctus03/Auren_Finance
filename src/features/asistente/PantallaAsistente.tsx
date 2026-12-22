@@ -12,6 +12,8 @@
 //   - Abajo, la caja para escribir y el botón de enviar.
 //
 // La conversación solo vive mientras la pantalla está abierta: no se guarda.
+// Con el modo privado (el ojo de la cabecera) los mensajes se ven sin cifras,
+// sin perder la conversación; al apagarlo vuelven a verse.
 // Se abre desde la tarjeta "Asistente" de Inicio.
 // =============================================================================
 
@@ -36,10 +38,10 @@ import { anchoMaximo, crearEstilos, espacio, esPaletaOscura, radio, tinte, tipog
 import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
-// Formato de dinero.
-import { useMoneda } from '@/datos/useMoneda';
+// Formato de dinero (el de verdad: aquí se guarda cada mensaje con y sin cifras).
+import { formatearMoneda } from '@/compartido/formato';
 // Modo privado: el asistente no dice tus cifras.
-import { usePrivado } from '@/features/privacidad/privacidad';
+import { ocultarImporte, taparCifras, usePrivado } from '@/features/privacidad/privacidad';
 // Motor del asistente.
 import { LONGITUD_MAXIMA, responder, sugerenciasIniciales, type Contexto } from './asistente';
 // Burbuja de un mensaje.
@@ -55,42 +57,38 @@ import type { Destino, Sugerencia } from './tipos';
 interface Mensaje {
   id: number; // Número de orden (para React).
   autor: 'usuario' | 'asistente'; // Quién lo escribe.
-  texto: string; // Contenido.
+  texto: string; // Contenido, con las cifras.
+  textoPrivado: string; // Lo que se ve con el modo privado.
   ir?: Destino; // Botón "Ir a..." (solo respuestas).
   sugerencias: Sugerencia[]; // Preguntas sugeridas después de este mensaje.
 }
 
 // Mensaje de bienvenida del asistente.
 function bienvenida(): Mensaje {
-  // Saludo con lo que sabe hacer y las primeras sugerencias.
+  // Saludo con lo que sabe hacer (no lleva cifras).
+  const saludo = '¡Hola! Soy el **asistente** de la app. Pregúntame lo que quieras sobre **tus números** (cuánto puedes gastar, en qué gastas más), **cómo usar la app** o dudas de **ahorro, inversión, impuestos y seguridad**.\nTodo se responde en tu móvil, sin internet: tus datos no salen de aquí.';
+  // Saludo y las primeras sugerencias.
   return {
     id: 0, // Primero.
     autor: 'asistente', // Lo dice el asistente.
-    texto: '¡Hola! Soy el **asistente** de la app. Pregúntame lo que quieras sobre **tus números** (cuánto puedes gastar, en qué gastas más), **cómo usar la app** o dudas de **ahorro, inversión, impuestos y seguridad**.\nTodo se responde en tu móvil, sin internet: tus datos no salen de aquí.', // Texto.
+    texto: saludo, // Texto.
+    textoPrivado: saludo, // El mismo en privado.
     sugerencias: sugerenciasIniciales(), // Ideas para empezar.
   };
 }
 
-// Componente de la pantalla. Si se enciende (o se apaga) el modo privado con el chat abierto
-// (por ejemplo, al bloquearse la app), la conversación empieza de cero: las respuestas
-// anteriores podían llevar cifras. Se consigue dándole al chat una "clave" distinta.
+// Componente de la pantalla.
 export default function PantallaAsistente() {
-  // ¿Modo privado? (las cifras de las respuestas salen como «•••• €»).
+  // ¿Modo privado? (los mensajes se ven sin cifras).
   const privado = usePrivado();
-  // El chat, con una clave que cambia con el modo privado.
-  return <ChatAsistente key={privado ? 'privado' : 'normal'} privado={privado} />;
-}
-
-// El chat en sí.
-function ChatAsistente({ privado }: { privado: boolean }) {
   // Colores del modo actual.
   const { colores } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Márgenes de la zona segura.
   const margenes = useSafeAreaInsets();
-  // Formato de importes.
-  const dinero = useMoneda();
+  // Moneda elegida.
+  const moneda = useAlmacen((estado) => estado.moneda);
   // Datos del almacén.
   const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
   const movimientos = useAlmacen((estado) => estado.movimientos); // Gastos e ingresos.
@@ -108,8 +106,8 @@ function ChatAsistente({ privado }: { privado: boolean }) {
 
   // Datos que usan las respuestas (se renuevan si cambia algo).
   const datos = useMemo<DatosAsistente>(
-    () => ({ cuentas, movimientos, recurrentes, reparto, baseReparto, hoy: hoyTexto(), dinero }), // Datos.
-    [cuentas, movimientos, recurrentes, reparto, baseReparto, dinero], // Dependencias.
+    () => ({ cuentas, movimientos, recurrentes, reparto, baseReparto, hoy: hoyTexto(), dinero: (importe) => formatearMoneda(importe, moneda) }), // Datos.
+    [cuentas, movimientos, recurrentes, reparto, baseReparto, moneda], // Dependencias.
   );
 
   // Envía una pregunta y añade la respuesta.
@@ -121,6 +119,13 @@ function ChatAsistente({ privado }: { privado: boolean }) {
       if (!pregunta) return;
       // Respuesta del asistente.
       const respuesta = responder(pregunta, datos, contexto.current);
+      // La misma respuesta para el modo privado: si se pregunta en privado, calculada sin cifras;
+      // si no, la de verdad con las cifras tapadas (por si se enciende el ojo después).
+      const respuestaPrivada = privado
+        ? responder(pregunta, { ...datos, dinero: () => ocultarImporte(moneda) }, contexto.current).texto // En privado.
+        : taparCifras(respuesta.texto); // Tapada.
+      // La pregunta en privado: tal cual si ya se escribió así; si no, con sus cifras tapadas.
+      const preguntaPrivada = privado ? pregunta : taparCifras(pregunta);
       // Si se entendió, la guardamos como contexto de la siguiente.
       if (respuesta.confianza !== 'baja') contexto.current = { anterior: respuesta.consulta ?? pregunta, ultimaEntrada: respuesta.entradaId };
       // Añadimos la pregunta y la respuesta.
@@ -130,14 +135,14 @@ function ChatAsistente({ privado }: { privado: boolean }) {
         // Lista nueva.
         return [
           ...anteriores, // Lo de antes.
-          { id: siguiente, autor: 'usuario', texto: pregunta, sugerencias: [] }, // Pregunta.
-          { id: siguiente + 1, autor: 'asistente', texto: respuesta.texto, ir: respuesta.ir, sugerencias: respuesta.sugerencias }, // Respuesta.
+          { id: siguiente, autor: 'usuario', texto: pregunta, textoPrivado: preguntaPrivada, sugerencias: [] }, // Pregunta.
+          { id: siguiente + 1, autor: 'asistente', texto: respuesta.texto, textoPrivado: respuestaPrivada, ir: respuesta.ir, sugerencias: respuesta.sugerencias }, // Respuesta.
         ];
       });
       // Vaciamos la caja.
       setBorrador('');
     },
-    [datos], // Depende de los datos.
+    [datos, moneda, privado], // Depende de los datos, la moneda y el modo privado.
   );
 
   // Abre la pantalla de la que habla una respuesta.
@@ -170,11 +175,11 @@ function ChatAsistente({ privado }: { privado: boolean }) {
           {/* En inglés, aviso de que las respuestas van en español. */}
           {idiomaDeLaApp() === 'en' ? <Text style={estilos.aviso}>{t('El asistente responde en español.')}</Text> : null}
           {/* Con el modo privado, aviso de que no dice cifras. */}
-          {privado ? <Text style={estilos.aviso}>{t('Modo privado: el asistente no dice tus cifras. Apágalo con el ojo de Inicio.')}</Text> : null}
+          {privado ? <Text style={estilos.aviso}>{t('Modo privado: el asistente no dice tus cifras. Apágalo con el ojo de arriba.')}</Text> : null}
           {/* Mensajes. */}
           {mensajes.map((mensaje) => (
             // Burbuja de cada mensaje.
-            <BurbujaMensaje key={mensaje.id} autor={mensaje.autor} texto={mensaje.texto} ir={mensaje.ir} onIr={irA} />
+            <BurbujaMensaje key={mensaje.id} autor={mensaje.autor} texto={privado ? mensaje.textoPrivado : mensaje.texto} ir={mensaje.ir} onIr={irA} />
           ))}
           {/* Sugerencias de la última respuesta. */}
           {ultimo.sugerencias.length > 0 ? (

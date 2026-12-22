@@ -52,6 +52,8 @@ import { esRemunerada, interesesDelMes, interesesMensualesEstimados, proximoAbon
 import { infoFrecuencia, infoTipoCuenta } from './tipos';
 // Últimas cifras del IBAN.
 import { finalIban, formatearIban } from './iban';
+// Acciones de la cabecera (con el ojo del modo privado).
+import { AccionesCabecera } from '@/features/privacidad/AccionesCabecera';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -117,6 +119,11 @@ export default function PantallaDetalleCuenta() {
     .sort((a, b) => b.fecha.localeCompare(a.fecha)) // Del más nuevo al más viejo.
     .slice(0, MOVIMIENTOS_RECIENTES); // Solo los primeros.
 
+  // Estilo del título de la cabecera: el común (src/app/_layout.tsx) más un margen derecho. En web, a la derecha hay
+  // «Editar» y el ojo y la cabecera no les reserva sitio suficiente: con el margen, un nombre largo se corta antes
+  // con «…» en vez de quedar encima de «Editar». Va aparte porque el tipo de la opción no admite márgenes (la web sí).
+  const estiloTitulo = { color: colores.texto, fontWeight: '800' as const, marginRight: 72 };
+
   // Dibujamos la pantalla.
   return (
     <Pantalla>
@@ -124,12 +131,15 @@ export default function PantallaDetalleCuenta() {
       <Stack.Screen
         options={{
           title: cuenta.nombre, // Nombre de la cuenta como título.
+          headerTitleStyle: estiloTitulo, // Título que se corta antes de llegar a «Editar».
           headerRight: () => (
-            // Botón "Editar".
-            <Pressable onPress={() => editarCuenta(cuenta.id)} hitSlop={10} accessibilityRole="button" style={estilos.botonCabecera}>
-              {/* Texto del botón. */}
-              <Text style={estilos.textoBotonCabecera}>{t('Editar')}</Text>
-            </Pressable>
+            // Botón "Editar" y, a su derecha, el ojo del modo privado.
+            <AccionesCabecera>
+              <Pressable onPress={() => editarCuenta(cuenta.id)} hitSlop={10} accessibilityRole="button" style={estilos.botonCabecera}>
+                {/* Texto del botón. */}
+                <Text style={estilos.textoBotonCabecera}>{t('Editar')}</Text>
+              </Pressable>
+            </AccionesCabecera>
           ),
         }}
       />
@@ -317,7 +327,7 @@ const BLANCO_FONDO = 0.2;
 // Estilos de la pantalla (cambian con el modo claro u oscuro).
 const useEstilos = crearEstilos((c) => ({
   // Botón "Editar" de la cabecera.
-  botonCabecera: { paddingHorizontal: espacio.l },
+  botonCabecera: { paddingLeft: espacio.l }, // El margen derecho lo pone AccionesCabecera.
   // Texto del botón "Editar".
   textoBotonCabecera: { color: c.primario, fontSize: tipografia.normal, fontWeight: '600' },
   // Tarjeta de pago del color de la cuenta con el saldo (el color y la sombra se ponen al dibujarla).

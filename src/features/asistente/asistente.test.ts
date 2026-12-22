@@ -6,6 +6,8 @@
 import { formatearMoneda } from '@/compartido/formato';
 // Datos de ejemplo de la app.
 import { crearDatosEjemplo } from '@/datos/datosEjemplo';
+// Modo privado: cifras ocultas.
+import { ocultarImporte, taparCifras } from '@/features/privacidad/privacidad';
 // Reparto inicial (para los datos vacíos).
 import { REPARTO_INICIAL } from '@/features/reparto/tipos';
 // Motor del asistente.
@@ -409,6 +411,18 @@ describe('conversación', () => {
     expect(respuesta.sugerencias.length).toBeLessThanOrEqual(4);
     // Ninguna es la propia respuesta.
     expect(respuesta.sugerencias.map((s) => s.id)).not.toContain(respuesta.entradaId);
+  });
+
+  // En modo privado el chat guarda la respuesta con cifras y sin ellas.
+  it('responde igual en privado, sin decir cifras', () => {
+    // Pregunta sobre tus números.
+    const normal = responder('¿Cuánto dinero tengo?', DATOS);
+    // La misma con el formato que oculta.
+    const privada = responder('¿Cuánto dinero tengo?', { ...DATOS, dinero: () => ocultarImporte('EUR') });
+    // Misma entrada, mismo botón y mismas sugerencias.
+    expect([privada.entradaId, privada.ir, privada.sugerencias]).toEqual([normal.entradaId, normal.ir, normal.sugerencias]);
+    // Ni la calculada en privado ni la tapada después enseñan importes.
+    for (const texto of [privada.texto, taparCifras(normal.texto)]) expect(texto).not.toMatch(/\d[.,]\d{2}/);
   });
 
   // El umbral medio está por debajo del alto.

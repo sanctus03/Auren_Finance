@@ -56,6 +56,8 @@ import { iniciarCopiaNube } from '@/features/copia-nube/copiaAutomatica';
 import { useVueltaDropbox } from '@/features/copia-nube/useVueltaDropbox';
 // Tickets adjuntos: borra las fotos cifradas que ya no usa ningún movimiento (al importarlo y al abrir la app).
 import { limpiarTicketsHuerfanos } from '@/features/tickets/sincronizar';
+// Botón del ojo (y otras acciones) a la derecha de las cabeceras de la pila.
+import { AccionesCabecera } from '@/features/privacidad/AccionesCabecera';
 // Modo privado: al salir de la app, si se eligió, se ocultan las cifras.
 import { iniciarModoPrivadoAlSalir } from '@/features/privacidad/privacidad';
 
@@ -169,6 +171,7 @@ export default function LayoutRaiz() {
           headerTintColor: colores.primario, // Color del botón "atrás".
           headerTitleStyle: { color: colores.texto, fontWeight: '800' }, // Título en negrita.
           contentStyle: { backgroundColor: fondoPantallas }, // Fondo de las pantallas.
+          headerRight: () => <AccionesCabecera />, // El ojo del modo privado, en todas las pantallas de la pila.
         }}
       >
         {/* Las pestañas: sin cabecera propia (cada pestaña tiene la suya). */}

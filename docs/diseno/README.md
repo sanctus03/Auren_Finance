@@ -79,6 +79,7 @@ Solo para lo que flota. Relleno translúcido + `backdrop-filter: blur(…) satur
 - **Gráficos**: el circular sigue en 3D, con luz realista (cara de arriba iluminada, paredes en sombra según hacia dónde miran, sombra suave en el suelo) y colores vivos; las líneas, como en una app de bolsa (línea limpia, área con degradado que se desvanece, puntos blancos con borde de color).
 - **Calendario**: celdas planas y redondeadas; solo se tiñen los días con gasto (rojo según la intensidad) o solo con ingresos (verde); los días vacíos son transparentes; hoy, un círculo del color de la marca; el elegido, un anillo; pulsado, el gris de relleno.
 - **Título grande**: va dentro del desplazamiento y se va con él. La barra compacta de cristal (muesca + 44 px, título de 17 seminegrita centrado) es transparente en reposo y aparece con un fundido de 180 ms al pasar de 40 px (en Inicio, el logo flota y el cristal sale tras 8 px).
+- **Ojo del modo privado**: botón redondo de 40 px arriba a la derecha, en todas las pantallas. En las pestañas va en la barra compacta (`accion={<BotonModoPrivado />}`); en el resto lo pone la pila sola (`AccionesCabecera`), detrás de las acciones propias de la pantalla.
 - **Sombras de color en modo oscuro**: sobre negro una sombra verde parece un halo, así que `sombraDeColor` usa una sombra negra y solo un toque tenue del color (opacidad 0,2).
 
 ## Movimiento
