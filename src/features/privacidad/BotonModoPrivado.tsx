@@ -1,8 +1,8 @@
 // =============================================================================
-// MODO PRIVADO · BOTÓN DEL OJO (CABECERA DE INICIO)
+// MODO PRIVADO · BOTÓN DEL OJO (CABECERAS)
 // -----------------------------------------------------------------------------
-// Botón redondo de cristal a la derecha de la cabecera de Inicio. Un toque
-// oculta todas las cifras («•••• €»); otro toque las vuelve a mostrar.
+// Botón redondo de cristal a la derecha de la cabecera de todas las pantallas.
+// Un toque oculta todas las cifras («•••• €»); otro toque las vuelve a mostrar.
 // =============================================================================
 
 // Botón que se puede tocar.
@@ -37,7 +37,7 @@ export function BotonModoPrivado() {
       onPress={() => cambiarModoPrivado(!privado)} // Cambia de estado.
       accessibilityRole="switch" // Es un interruptor.
       aria-checked={privado} // Encendido o apagado.
-      accessibilityLabel={privado ? t('Mostrar las cifras') : t('Ocultar las cifras')} // Lo que hará.
+      accessibilityLabel={t('Ocultar las cifras')} // Nombre fijo: si está activado lo dice aria-checked.
       hitSlop={8} // Zona de toque algo mayor.
       style={estilos.boton} // Aspecto, hundido y sombra corta al pulsar.
     >

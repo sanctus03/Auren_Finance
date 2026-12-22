@@ -51,6 +51,8 @@ import { TarjetaEstado, versionCorta } from './TarjetaEstado';
 import { TarjetaIdioma } from './TarjetaIdioma';
 // Tarjeta de «Inicio a tu gusto».
 import { TarjetaPersonalizarInicio } from '@/features/inicio/TarjetaPersonalizarInicio';
+// Botón del ojo (modo privado).
+import { BotonModoPrivado } from '@/features/privacidad/BotonModoPrivado';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -114,7 +116,7 @@ export default function PantallaConfiguracion() {
 
   // Dibujamos la pantalla.
   return (
-    <Pantalla titulo={t('Ajustes')}>
+    <Pantalla titulo={t('Ajustes')} accion={<BotonModoPrivado />}>
       {/* ---------- 0. Estado de la app ---------- */}
       <TarjetaEstado />
 

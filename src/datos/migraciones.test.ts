@@ -7,8 +7,8 @@ import { leerApariencia, migrarDatos, VERSION_DATOS } from './migraciones';
 // Diseño de Inicio de siempre (para comparar).
 import { DISENO_INICIAL } from '@/features/inicio/diseno';
 
-// Lo que la migración a la versión 5 (app 1.7) añade a cualquier dato anterior.
-const NOVEDADES_17 = { objetivos: [], presupuestos: [], suscripcionesIgnoradas: [], inicio: DISENO_INICIAL, privadoAlAbrir: false };
+// Lo que las migraciones a las versiones 5 (app 1.7) y 6 (ojo recordado) añaden a cualquier dato anterior.
+const NOVEDADES_17 = { objetivos: [], presupuestos: [], suscripcionesIgnoradas: [], inicio: DISENO_INICIAL, privadoAlAbrir: false, modoPrivado: false };
 
 // Pruebas de la migración de los datos guardados.
 describe('migrarDatos', () => {
@@ -55,8 +55,20 @@ describe('migrarDatos', () => {
     // Se respeta el orden elegido, se quita lo desconocido, el bloque que falta entra en su sitio
     // (los objetivos, tras las cuentas) y el bloque del asistente no se puede ocultar.
     expect(migrados.inicio).toEqual({ orden: ['nota', 'total', 'accesos', 'mes', 'cuentas', 'objetivos', 'baldosas'], ocultos: ['mes'] });
-    // El modo privado al abrir se conserva.
-    expect(migrados.privadoAlAbrir).toBe(true);
+    // Quien abría en privado sigue con las cifras ocultas, y ahora manda el ojo.
+    expect(migrados.modoPrivado).toBe(true);
+    // La opción queda apagada.
+    expect(migrados.privadoAlAbrir).toBe(false);
+  });
+  // De la versión 5 a la 6 el ojo pasa a guardarse, según lo que se hubiera elegido.
+  it.each([true, false])('pasa de la versión 5 a la 6 con «al abrir» = %s', (alAbrir) => {
+    // Las cifras empiezan como se abría la app y la opción queda apagada.
+    expect(migrarDatos({ privadoAlAbrir: alAbrir }, 5)).toEqual({ privadoAlAbrir: false, modoPrivado: alAbrir });
+  });
+  // Quien vuelve a activar la opción en la versión 6 la conserva.
+  it('respeta «al abrir» en los datos de la versión 6', () => {
+    // Datos ya en la versión 6.
+    expect(migrarDatos({ privadoAlAbrir: true, modoPrivado: false }, 6)).toEqual({ privadoAlAbrir: true, modoPrivado: false });
   });
   // Los datos que ya están en la versión actual no se tocan.
   it('no cambia los datos de la versión actual', () => {

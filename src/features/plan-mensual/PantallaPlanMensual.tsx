@@ -41,6 +41,8 @@ import { buscarCategoria } from '@/features/movimientos/categorias';
 import type { TipoMovimiento } from '@/features/movimientos/tipos';
 // Plan del mes: filas con su estado (cobrado/pagado o previsto) y totales.
 import { planDelMes, type FilaPlan } from './calculos';
+// Botón del ojo (modo privado).
+import { BotonModoPrivado } from '@/features/privacidad/BotonModoPrivado';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 // Botón "+" con el menú "¿Qué quieres apuntar?".
@@ -116,7 +118,7 @@ export default function PantallaPlanMensual() {
 
   // Dibujamos la pantalla.
   return (
-    <Pantalla titulo={t('Plan mensual')} flotante={<BotonApuntar />}>
+    <Pantalla titulo={t('Plan mensual')} accion={<BotonModoPrivado />} flotante={<BotonApuntar />}>
       {/* Selector de mes. */}
       <SelectorPeriodo soloMes />
 

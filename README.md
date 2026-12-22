@@ -50,7 +50,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 - **Inicio**: el dinero total entre todas tus cuentas en una tarjeta 3D, como una tarjeta de pago, que se inclina hacia el dedo (tócalo para ver **cómo evolucionaría** en 6 meses, 1, 3 o 5 años con los intereses y la rentabilidad previstos), **accesos rápidos** para apuntar un gasto, un ingreso o importar el extracto, tu **capacidad de gasto, ahorro e inversión** del mes con una barra que cambia de color según te acercas al límite y tus cuentas en un bloque con su gráfico de anillo en 3D.
 - **Inicio a tu gusto**: elige qué bloques ves y en qué orden (en *Ajustes*, al final de Inicio o manteniendo pulsada la pestaña *Inicio*).
-- **Modo privado**: el ojo de la cabecera de Inicio cambia todas las cifras por «•••• €» (en todas las pantallas y en el asistente), para enseñar la app o usarla en público. Puedes hacer que se abra siempre con las cifras ocultas.
+- **Modo privado**: el ojo de la cabecera, en todas las pantallas, cambia todas las cifras por «•••• €» (también en el asistente), para enseñar la app o usarla en público. La app recuerda cómo lo dejas y, si quieres, puede ocultarlas cada vez que vuelves a ella.
 - **Cuentas bancarias** (corriente, ahorro, inversión, efectivo...) con 36 colores. Dentro de cada cuenta, toca el IBAN para verlo completo.
 - **Cuentas remuneradas con TAE**: la app suma los intereses el día en que los paga tu banco: cada día (como Revolut), cada mes, cada 3 o 6 meses o una vez al año.
 - **Previsión a 3, 6 y 12 meses** de tus cuentas de inversión y remuneradas, con un **gráfico interactivo**: toca o arrastra el dedo para ver el valor de cada mes.
@@ -265,7 +265,7 @@ src/
 │   ├── resumen/          → Cálculo de la capacidad de gasto del mes.
 │   ├── analisis/         → Análisis de un periodo: balance, mes a mes, ganancias de ahorro e inversión.
 │   ├── seguridad/        → Cifrado de los datos, bloqueo con código, contraseña o Face ID.
-│   ├── privacidad/       → Modo privado: ocultar las cifras (y al abrir la app).
+│   ├── privacidad/       → Modo privado: el ojo de todas las pantallas, que se recuerda, y ocultar al volver a la app.
 │   ├── copia-seguridad/  → Guardar y recuperar todos los datos en un archivo cifrado.
 │   ├── copia-nube/       → Copia automática cifrada en Dropbox (PKCE, sin secretos).
 │   └── configuracion/    → Página de Ajustes: estado, tu dinero (reparto, cuentas, moneda), apariencia (modo, efectos, idioma), seguridad y datos.

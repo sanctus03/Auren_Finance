@@ -60,6 +60,13 @@ Rediseño gráfico completo, sin funciones nuevas: la app pasa a una estética m
 
 - En un navegador de ordenador que ya había abierto la app antes de la versión 1.7.5, la web se quedaba en blanco. Ahora la copia sin conexión usa siempre los archivos de la versión actual y el archivo de arranque cambia de nombre en cada versión, así que se arregla solo la próxima vez que la abras (no hace falta borrar nada).
 
+### Ajuste (22 de diciembre de 2026)
+
+- El **ojo** para ocultar las cifras está ahora en **todas las pantallas**.
+- La app **recuerda cómo lo dejas**, aunque salgas o el móvil la cierre. «Ocultar las cifras al abrir la app» queda apagado tras actualizar; puedes volver a activarlo en *Ajustes*.
+- Con las cifras ocultas, en los **formularios** los importes también se tapan, salvo el que estás escribiendo.
+- En el **asistente**, tocar el ojo ya no borra la conversación.
+
 ---
 
 ## 1.7.5 · Más clara, más accesible y más segura

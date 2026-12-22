@@ -26,7 +26,7 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 // IBAN: mostrar con espacios.
 import { formatearIban } from './iban';
 // Funciones de formato de importes.
-import { importeATexto, simboloMoneda } from '@/compartido/formato';
+import { importeATexto } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Utilidades: crear ids y pedir confirmación.
@@ -43,6 +43,8 @@ import { prepararCuenta } from './formulario';
 import { esRemunerada } from './intereses';
 // Tipos y listas de cuentas.
 import { COLORES_CUENTA, TIPOS_CUENTA, TONOS_CUENTA, type FrecuenciaIntereses, type TipoCuenta } from './tipos';
+// Campo para importes (se tapa en modo privado mientras no se escribe en él).
+import { CampoImporte } from '@/features/privacidad/CampoImporte';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -56,8 +58,6 @@ export default function FormularioCuenta() {
   const { id } = useLocalSearchParams<{ id: string }>();
   // Lista de cuentas.
   const cuentas = useAlmacen((estado) => estado.cuentas);
-  // Moneda elegida, para mostrar su símbolo.
-  const moneda = useAlmacen((estado) => estado.moneda);
   // Acción para guardar una cuenta.
   const guardarCuenta = useAlmacen((estado) => estado.guardarCuenta);
   // Acción para eliminar una cuenta.
@@ -163,13 +163,11 @@ export default function FormularioCuenta() {
           onCambiar={setTipo}
         />
         {/* Campo del saldo actual. */}
-        <CampoTexto
+        <CampoImporte
           etiqueta={t('Saldo actual')}
           valor={saldo}
           onCambiar={setSaldo}
           placeholder="0,00"
-          teclado="decimal-pad"
-          sufijo={simboloMoneda(moneda)}
           error={intentado ? errores.saldo : null}
           ayuda={t('El dinero que hay ahora mismo en la cuenta. Puedes corregirlo cuando quieras.')}
         />

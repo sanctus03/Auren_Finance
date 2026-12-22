@@ -140,8 +140,8 @@ interface Acciones {
 
 // El estado completo: datos guardados + periodo que se está viendo + modo privado + acciones.
 // mesSeleccionado es el mes elegido; rango, si se eligieron varios meses (null = un solo mes).
-// modoPrivado indica si las cifras están ocultas ahora mismo (no se guarda: al abrir la app
-// vale lo que diga privadoAlAbrir).
+// modoPrivado indica si las cifras están ocultas ahora mismo (el ojo). Se guarda en el dispositivo,
+// así la app se abre como se dejó; no forma parte de DatosGuardados (ver partialize).
 export type EstadoApp = DatosGuardados & { mesSeleccionado: string; rango: RangoMeses | null; modoPrivado: boolean } & Acciones;
 
 // Datos con los que arranca la app la primera vez (todo vacío).
@@ -192,7 +192,7 @@ export const useAlmacen = create<EstadoApp>()(
       mesSeleccionado: mesActual(),
       // Sin rango: se ve un solo mes.
       rango: null,
-      // Cifras a la vista hasta que se carguen los datos (entonces manda privadoAlAbrir).
+      // Cifras a la vista hasta que se carguen los datos (entonces manda lo guardado, o privadoAlAbrir).
       modoPrivado: false,
 
       // ----- CUENTAS -----
@@ -463,8 +463,8 @@ export const useAlmacen = create<EstadoApp>()(
       version: VERSION_DATOS,
       // Si los datos guardados son de una versión anterior, los adaptamos al formato actual.
       migrate: (guardados, version) => migrarDatos(guardados, version) as unknown as EstadoApp,
-      // Elegimos qué se guarda: solo los datos, no el mes seleccionado ni las acciones.
-      partialize: (estado): DatosGuardados => ({
+      // Elegimos qué se guarda: los datos y el ojo, no el mes seleccionado ni las acciones.
+      partialize: (estado): DatosGuardados & Pick<EstadoApp, 'modoPrivado'> => ({
         cuentas: estado.cuentas, // Cuentas.
         movimientos: estado.movimientos, // Movimientos.
         recurrentes: estado.recurrentes, // Ingresos mensuales y gastos fijos.
@@ -479,6 +479,9 @@ export const useAlmacen = create<EstadoApp>()(
         suscripcionesIgnoradas: estado.suscripcionesIgnoradas, // Suscripciones descartadas.
         inicio: estado.inicio, // Diseño de Inicio.
         privadoAlAbrir: estado.privadoAlAbrir, // Modo privado al abrir.
+        // El ojo es un ajuste de este dispositivo: se guarda, pero no está en DatosGuardados ni en DATOS_INICIALES
+        // para que no vaya en la copia de seguridad y tocarlo no provoque una subida a Dropbox.
+        modoPrivado: estado.modoPrivado, // ¿Cifras ocultas ahora?
       }),
     },
   ),

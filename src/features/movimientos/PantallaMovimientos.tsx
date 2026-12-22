@@ -55,6 +55,8 @@ import { CalendarioMes } from './CalendarioMes';
 import { buscarCategoria } from './categorias';
 // Tipos.
 import type { Movimiento, TipoMovimiento } from './tipos';
+// Botón del ojo (modo privado).
+import { BotonModoPrivado } from '@/features/privacidad/BotonModoPrivado';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 // Burbuja de cristal de color con un icono.
@@ -159,7 +161,7 @@ export default function PantallaMovimientos() {
   // Dibujamos la pantalla.
   return (
     // Pantalla con el botón "+" (menú "¿Qué quieres apuntar?").
-    <Pantalla titulo={t('Movimientos')} flotante={<BotonApuntar />}>
+    <Pantalla titulo={t('Movimientos')} accion={<BotonModoPrivado />} flotante={<BotonApuntar />}>
       {/* Periodo que se ve. */}
       <SelectorPeriodo />
       {/* Avisos de los presupuestos de este mes (80 % y pasados). */}

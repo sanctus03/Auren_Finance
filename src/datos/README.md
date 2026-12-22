@@ -13,7 +13,7 @@ Aquí se guarda **toda la información del usuario** y se definen las únicas ac
 
 ### Datos nuevos de la 1.7 (versión de datos 5)
 
-`objetivos` (objetivos de ahorro), `presupuestos` (límite al mes por categoría), `suscripcionesIgnoradas`, `inicio` (orden y bloques ocultos de Inicio) y `privadoAlAbrir`. El interruptor `modoPrivado` vive en el almacén pero **no se guarda**: al abrir la app vale lo que diga `privadoAlAbrir`, y vuelve a encenderse al bloquear la app o salir de ella si se eligió. Los movimientos pueden llevar `tickets` (ids de las fotos cifradas) y los gastos fijos, `comercio` (si vienen de una suscripción detectada). La migración de la versión 4 a la 5 añade todo esto con sus valores por defecto.
+`objetivos` (objetivos de ahorro), `presupuestos` (límite al mes por categoría), `suscripcionesIgnoradas`, `inicio` (orden y bloques ocultos de Inicio) y `privadoAlAbrir`. El interruptor `modoPrivado` (el ojo) se guarda en el dispositivo desde la versión 6 de los datos, pero no forma parte de `DatosGuardados` (no va en la copia); si se eligió `privadoAlAbrir`, vuelve a encenderse al bloquear la app o salir de ella. Los movimientos pueden llevar `tickets` (ids de las fotos cifradas) y los gastos fijos, `comercio` (si vienen de una suscripción detectada). La migración de la versión 4 a la 5 añade todo esto con sus valores por defecto; la de la 5 a la 6 pasa «al abrir» al ojo recordado y deja la opción apagada.
 
 ## Cómo se usa desde una pantalla
 

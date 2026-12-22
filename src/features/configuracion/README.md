@@ -29,7 +29,7 @@ Los colores de la app están en `src/compartido/tema.ts`, en dos paletas con los
 ## Novedades de la 1.7
 
 - **Apariencia → Inicio a tu gusto** (`TarjetaPersonalizarInicio.tsx`, en `src/features/inicio`): abre «Personalizar Inicio».
-- **Seguridad y privacidad → Modo privado** (`TarjetaPrivacidad.tsx`, en `src/features/privacidad`): ocultar las cifras ahora y al abrir la app.
+- **Seguridad y privacidad → Modo privado** (`TarjetaPrivacidad.tsx`, en `src/features/privacidad`): ocultar las cifras ahora (lo mismo que el ojo de arriba, que se recuerda) y, opcionalmente, cada vez que se vuelve a la app.
 
 ## Aspecto (desde la 1.7.6)
 

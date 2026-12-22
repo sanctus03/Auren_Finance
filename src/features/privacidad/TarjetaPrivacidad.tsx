@@ -2,8 +2,8 @@
 // MODO PRIVADO · TARJETA DE AJUSTES
 // -----------------------------------------------------------------------------
 // En Ajustes → Seguridad y privacidad: un interruptor para ocultar las cifras
-// ahora mismo y otro para que se oculten solas cada vez que se abre la app
-// (también al desbloquearla tras salir de ella).
+// ahora mismo (el mismo que el ojo, y se recuerda) y otro para que se oculten
+// solas cada vez que se sale de la app o se bloquea.
 // =============================================================================
 
 // Componentes compartidos.
@@ -18,7 +18,7 @@ import { useAlmacen } from '@/datos/almacen';
 export function TarjetaPrivacidad() {
   // ¿Está encendido ahora?
   const modoPrivado = useAlmacen((estado) => estado.modoPrivado);
-  // ¿Se enciende al abrir la app?
+  // ¿Se enciende solo al volver a la app?
   const privadoAlAbrir = useAlmacen((estado) => estado.privadoAlAbrir);
   // Acciones.
   const cambiarModoPrivado = useAlmacen((estado) => estado.cambiarModoPrivado);
@@ -29,14 +29,14 @@ export function TarjetaPrivacidad() {
       {/* Ocultar ahora. */}
       <Interruptor
         titulo={t('Ocultar las cifras')}
-        descripcion={t('Todas las cantidades se ven como «••••». También desde el ojo de la cabecera de Inicio.')}
+        descripcion={t('Todas las cantidades se ven como «••••». Es lo mismo que el ojo de arriba, que está en todas las pantallas. La app recuerda cómo lo dejas.')}
         valor={modoPrivado}
         onCambiar={cambiarModoPrivado}
       />
       {/* Ocultar al abrir. */}
       <Interruptor
         titulo={t('Ocultar las cifras al abrir la app')}
-        descripcion={t('Cada vez que abras o desbloquees la app, empezará con las cifras ocultas.')}
+        descripcion={t('Cada vez que salgas de la app y vuelvas, las cifras empezarán ocultas. Si está apagado, siguen como las dejaste.')}
         valor={privadoAlAbrir}
         onCambiar={cambiarPrivadoAlAbrir}
       />

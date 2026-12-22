@@ -30,6 +30,8 @@ import { colorSeccion } from './aspecto';
 import { normalizarPorcentaje, porcentajeDesdeImporte } from './calculos';
 // Tipos y grupos del reparto.
 import { GRUPOS_REPARTO, infoGrupo, nombreSeccion, type GrupoReparto, type SeccionReparto } from './tipos';
+// Modo privado: la cantidad en euros se tapa.
+import { CIFRA_OCULTA, usePrivado } from '@/features/privacidad/privacidad';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -49,6 +51,8 @@ export function FilaSeccion({ seccion, base, onCambiar, onEliminar }: Props) {
   const estilos = useEstilos();
   // Moneda elegida (para el símbolo del campo en euros).
   const moneda = useAlmacen((estado) => estado.moneda);
+  // ¿Modo privado? (la caja en euros se ve como «••••»).
+  const privado = usePrivado();
   // Color de la sección.
   const color = colorSeccion(seccion, colores);
   // Dinero que supone el porcentaje este mes.
@@ -137,6 +141,7 @@ export function FilaSeccion({ seccion, base, onCambiar, onEliminar }: Props) {
           sufijo={simboloMoneda(moneda)}
           etiqueta={t('Cantidad de {0} en {1}', nombreSeccion(seccion), simboloMoneda(moneda))}
           deshabilitado={base <= 0}
+          oculto={privado ? CIFRA_OCULTA : null} // Tapada en modo privado (salvo al escribir).
         />
       </View>
     </View>

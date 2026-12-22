@@ -26,10 +26,11 @@ interface Props {
   sufijo: string; // Símbolo fijo a la derecha ("%" o "€").
   etiqueta: string; // Descripción para lectores de pantalla.
   deshabilitado?: boolean; // Si es true, no se puede escribir.
+  oculto?: string | null; // Si se indica, se ve en lugar del número mientras no se está escribiendo.
 }
 
 // Componente CampoNumero.
-export function CampoNumero({ valor, onCambiar, sufijo, etiqueta, deshabilitado }: Props) {
+export function CampoNumero({ valor, onCambiar, sufijo, etiqueta, deshabilitado, oculto }: Props) {
   // Colores del modo actual.
   const { colores } = useTema();
   // Estilos del modo actual.
@@ -58,7 +59,7 @@ export function CampoNumero({ valor, onCambiar, sufijo, etiqueta, deshabilitado 
     <View style={[estilos.caja, enfocado && estilos.cajaEnfocada, deshabilitado && estilos.deshabilitada]}>
       {/* Caja de texto numérica. */}
       <TextInput
-        value={mostrado} // Texto visible.
+        value={oculto && !enfocado ? oculto : mostrado} // Texto visible (o lo que lo tapa).
         onChangeText={cambiarTexto} // Al escribir.
         onFocus={() => {
           // Al entrar, empezamos a editar...

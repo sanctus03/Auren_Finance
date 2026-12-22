@@ -24,10 +24,11 @@ interface Props {
   ayuda?: string; // Texto de ayuda gris debajo de la caja.
   sufijo?: string; // Texto fijo a la derecha, por ejemplo '€' o '%'.
   multilinea?: boolean; // Si es true, permite varias líneas.
+  oculto?: string | null; // Si se indica, se ve en lugar del valor mientras no se está escribiendo (y no está vacío).
 }
 
 // Componente CampoTexto.
-export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, error, ayuda, sufijo, multilinea }: Props) {
+export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, error, ayuda, sufijo, multilinea, oculto }: Props) {
   // Colores y textos del modo actual.
   const { colores, texto } = useTema();
   // Estilos del modo actual.
@@ -44,7 +45,7 @@ export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, e
       <View style={[estilos.caja, enfocado && estilos.cajaEnfocada, error ? estilos.cajaError : null]}>
         {/* Caja donde se escribe. */}
         <TextInput
-          value={valor} // Texto actual.
+          value={oculto && !enfocado && valor !== '' ? oculto : valor} // Texto actual (o lo que lo tapa).
           onChangeText={onCambiar} // Aviso al escribir.
           placeholder={placeholder} // Texto de ejemplo.
           placeholderTextColor={colores.textoSecundario} // Color del texto de ejemplo.
@@ -84,7 +85,7 @@ const useEstilos = crearEstilos((c) => ({
   // Anillo rojo cuando hay error.
   cajaError: { boxShadow: `0 0 0 1.5px ${c.gasto}` },
   // La entrada ocupa todo el ancho disponible.
-  entrada: { flex: 1, paddingVertical: espacio.m, fontSize: tipografia.campo, color: c.texto, outlineWidth: 0 }, // 16 px: el iPhone no amplía la página al escribir.
+  entrada: { flex: 1, minWidth: 0, paddingVertical: espacio.m, fontSize: tipografia.campo, color: c.texto, outlineWidth: 0 }, // 16 px: el iPhone no amplía la página al escribir. minWidth 0: en web puede encoger y el sufijo (€) no se sale.
   // Altura mínima si es de varias líneas.
   entradaMultilinea: { minHeight: 72, textAlignVertical: 'top' },
   // Sufijo en gris.

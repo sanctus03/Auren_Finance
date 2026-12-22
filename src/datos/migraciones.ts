@@ -23,6 +23,12 @@
 //     - Se añaden los objetivos de ahorro, los presupuestos por categoría, las
 //       suscripciones descartadas (todo empieza vacío), el diseño de Inicio (el
 //       de siempre) y el modo privado al abrir (apagado).
+//
+//   Versión 5 → 6:
+//     - El ojo del modo privado pasa a guardarse (la app se abre como se dejó).
+//       Quien tenía «Ocultar las cifras al abrir la app» empieza esta primera vez
+//       con las cifras ocultas, y la opción se apaga: a partir de ahí manda el
+//       ojo (se puede volver a activar en Ajustes).
 // =============================================================================
 
 // Tipo de la apariencia.
@@ -33,7 +39,7 @@ import { leerRepartoOInicial } from '@/features/reparto/calculos';
 import { leerDiseno } from '@/features/inicio/diseno';
 
 // Versión actual del formato de los datos guardados.
-export const VERSION_DATOS = 5;
+export const VERSION_DATOS = 6;
 
 // Comprueba que la apariencia guardada es una de las válidas (si no, "automático").
 export function leerApariencia(valor: unknown): Apariencia {
@@ -71,6 +77,13 @@ export function migrarDatos(guardados: unknown, version: number): Record<string,
     datos.inicio = leerDiseno(datos.inicio);
     // Modo privado al abrir: solo si ya estaba activado.
     datos.privadoAlAbrir = datos.privadoAlAbrir === true;
+  }
+  // De la versión 5 a la 6: el ojo se recuerda.
+  if (version < 6) {
+    // Quien abría la app en privado sigue viéndola oculta: nada queda a la vista por sorpresa.
+    datos.modoPrivado = datos.privadoAlAbrir === true;
+    // Desde ahora manda el ojo.
+    datos.privadoAlAbrir = false;
   }
   // Devolvemos los datos ya adaptados.
   return datos;
