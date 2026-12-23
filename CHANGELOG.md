@@ -43,6 +43,10 @@ La web app se **sincroniza entre el móvil y el ordenador**: entras con tu cuent
 
 - Después de actualizar, una hoja cuenta **lo que ha cambiado**. Se puede volver a ver en *Ajustes → Ver novedades*.
 
+### Arreglos
+
+- En el navegador, si tocabas *Inicio* justo mientras cambiaban los datos, la pestaña podía salirse de la app y volver a la página anterior. Ya no pasa.
+
 ### Lo que todavía no
 
 - La sincronización **no está en la app nativa** (iPhone o Android): allí funciona como antes, sin cuenta y con los datos solo en el dispositivo.
