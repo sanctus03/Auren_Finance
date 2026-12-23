@@ -54,4 +54,6 @@ EXPO_OFFLINE=1 npx expo export -p web --clear --output-dir /tmp/dist-nueva && no
 DIST_VIEJA=/tmp/auren-vieja/dist DIST_NUEVA=/tmp/dist-nueva BD_LOCAL=postgresql://postgres:postgres@127.0.0.1:54322/postgres node pruebas/actualizacion.mjs
 ```
 
+Con `PERFILES=pin,libre,contrasena` (por defecto, los tres) se recorren solo algunos: así pueden ir a la vez en procesos separados, cada uno con su puerto libre.
+
 `preparar-web-app.mjs` lee `app.json` de su propia carpeta, así que cada versión se prepara con su script.

@@ -36,6 +36,11 @@ const ESPERA = 20000; // Máximo por condición.
 const CLAVE_COPIA = 'Copia-inventada-2026'; // Contraseña de las copias.
 const TANDA = Date.now().toString(36); // Correos distintos en cada ejecución.
 mkdirSync(CAPTURAS, { recursive: true });
+// Qué perfiles se recorren (`PERFILES=pin,libre`): cada proceso usa su puerto libre, así que pueden ir a la vez.
+const TODOS = ['pin', 'libre', 'contrasena'];
+const PERFILES = (process.env.PERFILES ?? TODOS.join(',')).split(',').map((n) => n.trim()).filter(Boolean);
+// Un nombre mal escrito no puede acabar en «todo bien» sin haber probado nada.
+if (!PERFILES.length || PERFILES.some((n) => !TODOS.includes(n))) throw new Error(`PERFILES solo admite: ${TODOS.join(', ')}`);
 for (const dir of [VIEJA, NUEVA]) if (!existsSync(path.join(dir, 'index.html'))) throw new Error(`Falta la app exportada en ${dir}`);
 
 // ---------------------------------------------------------------- Servidor web (una sola dirección, dos versiones)
@@ -64,7 +69,7 @@ async function comprobar(nombre, funcion, p) {
   } catch (error) {
     fallos += 1;
     console.log(`✗ ${nombre} · ${String(error.message ?? error).split('\n').slice(0, 4).join(' | ').slice(0, 400)}`);
-    await p?.screenshot({ path: `${CAPTURAS}/fallo-${fallos}.png` }).catch(() => {});
+    await p?.screenshot({ path: `${CAPTURAS}/fallo-${PERFILES.join('-')}-${fallos}.png` }).catch(() => {});
   }
 }
 function exigir(condicion, mensaje) {
@@ -224,6 +229,11 @@ async function crearDatos(d) {
   await p.goto(URL_APP);
   await pestana(p, 'Ajustes');
   await boton(p, 'Cargar datos de ejemplo').click();
+  // Se espera a ver el ejemplo antes de cambiar de pestaña: la versión publicada (1.7.6) no lleva la
+  // protección de src/compartido/historialWeb.ts y, yendo tan deprisa, «Inicio» puede sacar de la app.
+  await ver(texto(p, /^4 cuentas · /));
+  // Y un respiro: con el ordenador cargado, verlo no basta para que el router haya terminado.
+  await p.waitForTimeout(1500);
   // Una cuenta propia.
   await pestana(p, 'Inicio');
   await boton(p, /^(Añadir mi primera cuenta|Añadir cuenta)$/).click();
@@ -478,9 +488,14 @@ async function recorrido({ nombre, tipo, codigo, dropbox, segundo }) {
 }
 
 try {
-  await recorrido({ nombre: 'pin', tipo: 'movil', codigo: 'pin', dropbox: true, segundo: 'ordenador' });
-  await recorrido({ nombre: 'libre', tipo: 'ordenador', segundo: 'movil' });
-  await recorrido({ nombre: 'contrasena', tipo: 'movil', codigo: 'contrasena' });
+  for (const perfil of [
+    { nombre: 'pin', tipo: 'movil', codigo: 'pin', dropbox: true, segundo: 'ordenador' },
+    { nombre: 'libre', tipo: 'ordenador', segundo: 'movil' },
+    { nombre: 'contrasena', tipo: 'movil', codigo: 'contrasena' },
+  ]) {
+    // Solo los pedidos.
+    if (PERFILES.includes(perfil.nombre)) await recorrido(perfil);
+  }
   await comprobar('sin errores de consola ni de CSP', async () => exigir(errores.length === 0, errores.slice(0, 5).join(' || ')));
 } finally {
   servidor.close();

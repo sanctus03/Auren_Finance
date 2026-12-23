@@ -22,7 +22,7 @@ import { useSync } from './estadoSync';
 // Controlador.
 import { detenerSync, sincronizarAhora } from './controlador';
 // Lo que se prueba.
-import { useSesion } from './sesion';
+import { contarPendientes, useSesion } from './sesion';
 
 // -----------------------------------------------------------------------------
 // Supabase falso
@@ -35,6 +35,7 @@ const mockNube = {
   sesion: null as { user: { id: string; email: string } } | null, // Sesión de este dispositivo.
   aviso: null as ((evento: string) => void) | null, // Quién escucha la sesión.
   caido: false, // ¿Sin internet?
+  fotosCaidas: false, // ¿Fallan solo las subidas de fotos?
   enviado: [] as string[], // Contraseñas que ha recibido el servidor.
   fotos: new Map<string, Uint8Array>(), // Archivos de fotos.
   validas: new Set<string>(), // Invitaciones sin usar.
@@ -103,7 +104,11 @@ jest.mock('./servidor', () => {
     },
     escucharAvisos: () => () => undefined,
     rutaFoto: (id: string, opaco: string) => `${id}/${opaco}`,
-    subirFoto: async (_cliente: unknown, ruta: string, bytes: Uint8Array) => (red(), void mockNube.fotos.set(ruta, bytes)),
+    subirFoto: async (_cliente: unknown, ruta: string, bytes: Uint8Array) => {
+      red();
+      if (mockNube.fotosCaidas) throw new Error('cubo lleno'); // Solo fallan las fotos.
+      mockNube.fotos.set(ruta, bytes);
+    },
     bajarFoto: async (_cliente: unknown, ruta: string) => (red(), mockNube.fotos.get(ruta) ?? null),
     borrarFotos: async (_cliente: unknown, rutas: string[]) => (red(), rutas.forEach((ruta) => mockNube.fotos.delete(ruta))),
     leerLlaves: async () => mockNube.llaves.get(usuario()) ?? null,
@@ -154,6 +159,7 @@ beforeEach(async () => {
   mockNube.servidores.clear();
   mockNube.sesion = null;
   mockNube.caido = false;
+  mockNube.fotosCaidas = false;
   mockNube.enviado = [];
   mockNube.fotos.clear();
   mockNube.validas = new Set([INVITACION, OTRA_INVITACION]);
@@ -370,5 +376,26 @@ describe('cerrar sesión con fotos', () => {
     await expect(idsTicketsGuardados()).resolves.toEqual([]);
     expect(mockNube.fotos.size).toBe(1);
     await expect(leerSecreto(CLAVES.fotosSync)).resolves.toBeNull();
+  });
+});
+
+// El guardián de «Cerrar sesión» con los datos subidos y una foto que no.
+describe('cerrar sesión con solo una foto por subir', () => {
+  // La cabecera y el guardián dicen lo mismo, y no se sale sin avisar.
+  it('no sale ni borra nada, y cuenta lo mismo que la cabecera', async () => {
+    await estrenar();
+    await sesion().conectar();
+    await sincronizarAhora();
+    // El movimiento sube, la foto no.
+    mockNube.fotosCaidas = true;
+    await guardarTickets([{ id: 'foto-1', bytes: jpegDePrueba() }]);
+    useAlmacen.setState({ movimientos: [{ id: 'm1', tipo: 'gasto', importe: 3, fecha: '2026-12-01', categoriaId: 'ocio', cuentaId: null, nota: '', recurrenteId: null, tickets: ['foto-1'] }] });
+    await sincronizarAhora();
+    expect(useSync.getState().visible).toMatchObject({ fase: 'pendiente', pendientes: 1 });
+    await expect(contarPendientes()).resolves.toBe(1);
+    await expect(sesion().salir({ perderPendientes: false })).resolves.toEqual({ hecho: false, pendientes: 1 });
+    expect(sesion().estado).toBe('dentro');
+    expect(useAlmacen.getState().movimientos).toHaveLength(1);
+    await expect(idsTicketsGuardados()).resolves.toEqual(['foto-1']);
   });
 });

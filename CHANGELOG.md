@@ -8,6 +8,48 @@ La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con
 
 ---
 
+## 2.0 · Tus datos, en todos tus dispositivos
+
+*23 de diciembre de 2026* · [Cambios respecto a la 1.7.6](https://github.com/sanctus03/Auren_Finance/compare/v1.7.6...v2.0)
+
+La web app se **sincroniza entre el móvil y el ordenador**: entras con tu cuenta y lo que apuntas en un sitio aparece en el otro. Todo viaja **cifrado de extremo a extremo**: el servidor no puede leer tus datos. Para usar la web app **ahora hace falta una cuenta**, y las cuentas nuevas solo se crean con invitación.
+
+### Al actualizar
+
+- La app te pedirá **entrar o crear una cuenta**. Para crearla necesitas una **invitación**: con el enlace sale directamente «Crear cuenta»; sin él, pulsa *Crear una cuenta* y escribe el código o pega el enlace entero.
+- **Lo que ya tenías en el dispositivo se conserva** y se sube a tu cuenta. Antes se guarda una copia previa en el propio dispositivo, y puedes guardar además una en un archivo.
+- En el iPhone, la app del icono y Safari guardan los datos por separado: crea la cuenta o entra **desde donde tengas tus datos** (normalmente, el icono). El enlace de invitación se abre en Safari, así que, si usas el icono, pégalo allí dentro.
+- Al crear la cuenta se enseña tu **código de recuperación**: guárdalo fuera de la app. Sin la contraseña y sin ese código no hay forma de leer tus datos.
+- **Cierra las otras pestañas** del navegador que tengan la app abierta: solo puede funcionar una a la vez.
+
+### Sincronización entre dispositivos
+
+- Los cambios aparecen en el otro dispositivo **en segundos**, también las fotos de los tickets.
+- **Sin internet sigues trabajando**; lo pendiente se sube al volver la conexión.
+- Si cambias lo mismo en dos dispositivos a la vez, **no se pierde nada**: aparece en *Cambios por revisar* y eliges con cuál te quedas.
+- **Lo que borras, se borra en todos.** Si de golpe se va a borrar una parte grande de tus datos, la app se para y te pregunta.
+- La primera vez eliges entre **unir** los datos del dispositivo con los de la cuenta, sin duplicados, o usar solo los de la nube.
+- En la cabecera se ve el estado (*Sincronizado*, pendientes, *Sin conexión* o *Error*) y en *Ajustes → Sincronización*, el detalle y *Cerrar sesión* (que borra los datos de ese dispositivo).
+- La apariencia, el idioma, el orden de Inicio, el modo privado y el código de bloqueo **son de cada dispositivo**.
+- Los servidores están en la Unión Europea (Fráncfort).
+
+### Cuentas con invitación
+
+- Cada invitación es un enlace de **un solo uso** que caduca a los 7 días.
+- Quien puede invitar tiene en *Ajustes* el apartado **Invitar a alguien**: crear el enlace, compartirlo o cancelarlo.
+- Cada persona tiene su cuenta y **solo ve sus datos**.
+
+### Novedades de cada actualización
+
+- Después de actualizar, una hoja cuenta **lo que ha cambiado**. Se puede volver a ver en *Ajustes → Ver novedades*.
+
+### Lo que todavía no
+
+- La sincronización **no está en la app nativa** (iPhone o Android): allí funciona como antes, sin cuenta y con los datos solo en el dispositivo.
+- La contraseña se cambia desde *He olvidado la contraseña* (con tu correo y el código de recuperación); el correo no se puede cambiar.
+
+---
+
 ## 1.7.6 · Nuevo diseño, más limpio y con profundidad real
 
 *7 de diciembre de 2026* · [Cambios respecto a la 1.7.5](https://github.com/sanctus03/Auren_Finance/compare/v1.7.5...v1.7.6)

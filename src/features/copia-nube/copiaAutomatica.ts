@@ -38,8 +38,8 @@ import { copiasOrdenadas } from './copiasDiarias';
 import { canjearCodigo, ClienteDropbox, direccionAutorizacion, ErrorDropbox, type ArchivoNube, type SesionDropbox } from './dropbox';
 // Motor de la copia automática.
 import { crearMotor, datosVacios, ErrorNube, type EstadoMotor, type MotorCopiaNube } from './motor';
-// Fotos de los tickets para meterlas en la copia (1.7).
-import { idsDeMovimientos, leerTicketsParaCopia } from '@/features/tickets/almacenTickets';
+// Fotos de los tickets para meterlas en la copia (1.7), las mismas que en la copia de Ajustes.
+import { adjuntosDeCopia } from '@/features/copia-seguridad/copiaCompleta';
 // Inicio de sesión seguro (PKCE).
 import { crearSolicitudPkce } from './pkce';
 
@@ -202,7 +202,7 @@ async function arrancar(sesion: SesionDropbox): Promise<void> {
       return leerContrasenaCopia(llave);
     },
     leerDatos: () => useAlmacen.getState(), // Datos actuales.
-    leerAdjuntos: (datos) => leerTicketsParaCopia(idsDeMovimientos(datos.movimientos)), // Fotos de sus tickets (1.7).
+    leerAdjuntos: adjuntosDeCopia, // Fotos de sus tickets (1.7).
     estadoInicial: { ultimaCopia: guardado.ultimaCopia ?? null, pendiente: guardado.pendiente === true }, // Estado guardado.
     // Cada cambio de estado se enseña en pantalla y se guarda (solo la fecha y si hay algo pendiente).
     alCambiarEstado: (estado) => {

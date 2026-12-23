@@ -14,7 +14,7 @@
 // Fusión de tres vías.
 import { fusionar } from './fusion';
 // Conversiones y comparaciones.
-import { aDatos, aRegistros, calcularPendientes, canonico, claveDe, iguales, normalizar, type Pendiente, type RegistroLocal } from './registros';
+import { aDatos, aRegistros, calcularPendientes, cambiosSinSubir, canonico, claveDe, iguales, normalizar, type Pendiente, type RegistroLocal } from './registros';
 // Tipos.
 import {
   ErrorSinConexion,
@@ -173,8 +173,8 @@ export function crearMotor({ servidor, cifrador, dispositivo, usuarioId, alCambi
 
   // Cambios sin subir de unos datos.
   function pendientesDe(datos: DatosSincronizables, base: Record<Clave, RegistroBase>): Pendiente[] {
-    // Registros actuales contra la base.
-    return calcularPendientes(aRegistros(datos, base, dispositivo.ahora()), base);
+    // La cuenta común, con el reloj del dispositivo.
+    return cambiosSinSubir(datos, base, dispositivo.ahora());
   }
 
   // Termina un paso que se quedó a medias (ver cabecera).

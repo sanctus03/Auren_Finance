@@ -6,7 +6,7 @@ Auren Finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el
 | --- | --- |
 | [`pentest-1.7.md`](pentest-1.7.md) | Prueba de intrusión de la versión 1.7: modo privado, fotos de tickets, copias con fotos y Dropbox. |
 | [`pentest-1.6.md`](pentest-1.6.md) | Prueba de intrusión de la versión 1.6: qué se atacó, qué se encontró y cómo se arregló. |
-| [`arquitectura-cuentas.md`](arquitectura-cuentas.md) | Diseño de seguridad para las futuras cuentas con servidor (cifrado de extremo a extremo, IDOR, proveedor recomendado). |
+| [`arquitectura-cuentas.md`](arquitectura-cuentas.md) | Diseño previo (versión 1.6) de las cuentas con servidor, que existen desde la 2.0: cifrado de extremo a extremo, IDOR, proveedor recomendado. Cómo quedaron: [`../sincronizacion.md`](../sincronizacion.md). |
 | [`regla-proteger-main.json`](regla-proteger-main.json) | Regla de GitHub lista para importar que protege la rama principal. |
 | [`../../SECURITY.md`](../../SECURITY.md) | Cómo avisar de un fallo de seguridad en privado. |
 

@@ -11,12 +11,10 @@
 import { useAlmacen } from '@/datos/almacen';
 // Formato de las copias: crear, leer y cifrar con contraseña.
 import { crearTextoCopia, crearTextoCopiaCifrada, leerCopiaSinCifrar, nombreArchivoCopia } from '@/features/copia-seguridad/copia';
-// Recuperar una copia (fotos y datos).
-import { restaurarCopiaCompleta } from '@/features/copia-seguridad/copiaCompleta';
+// Elegir las fotos de una copia y recuperarla (fotos y datos).
+import { adjuntosDeCopia, restaurarCopiaCompleta } from '@/features/copia-seguridad/copiaCompleta';
 // Secretos cifrados de la bóveda.
 import { CLAVES, leerSecreto, llaveActual, olvidarSecreto, recordarSecreto } from '@/features/seguridad/boveda';
-// Fotos de los tickets.
-import { idsDeMovimientos, leerTicketsParaCopia, TICKETS_DISPONIBLES } from '@/features/tickets/almacenTickets';
 
 // Guarda los datos actuales como copia previa. Falla si no se puede (así no se sigue adelante sin copia).
 export async function guardarCopiaPrevia(ahora: Date = new Date()): Promise<void> {
@@ -24,8 +22,8 @@ export async function guardarCopiaPrevia(ahora: Date = new Date()): Promise<void
   if (!llaveActual()) throw new Error('app bloqueada');
   // Datos actuales.
   const datos = useAlmacen.getState();
-  // Fotos de sus tickets (si la plataforma las tiene).
-  const adjuntos = TICKETS_DISPONIBLES ? await leerTicketsParaCopia(idsDeMovimientos(datos.movimientos)) : [];
+  // Fotos de sus tickets (ninguna si la plataforma no las tiene).
+  const adjuntos = await adjuntosDeCopia(datos);
   // La guardamos cifrada en la bóveda.
   await recordarSecreto(CLAVES.copiaPrevia, crearTextoCopia(datos, ahora, adjuntos));
 }

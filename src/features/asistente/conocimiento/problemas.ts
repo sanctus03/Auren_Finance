@@ -88,7 +88,7 @@ export const PROBLEMAS = conTema('problemas', [
     id: 'mercados-no-cargan',
     preguntas: ['Los mercados no cargan', 'No se ven las cotizaciones', 'La pantalla de inversión está en blanco', 'No salen los precios de la bolsa', 'TradingView no carga'],
     claves: ['no cargan', 'cotizaciones', 'precios'],
-    respuesta: 'La pantalla de mercados necesita **conexión a internet** (el resto de la app no). Comprueba tu conexión y vuelve a entrar. Algunos bloqueadores de contenido o redes de empresa pueden impedir que cargue el recuadro de TradingView.',
+    respuesta: 'La pantalla de mercados necesita **conexión a internet** (apuntar y consultar tus datos, no). Comprueba tu conexión y vuelve a entrar. Algunos bloqueadores de contenido o redes de empresa pueden impedir que cargue el recuadro de TradingView.',
     ir: 'inversion',
     relacionadas: ['mercados-pantalla', 'sin-internet'],
   },

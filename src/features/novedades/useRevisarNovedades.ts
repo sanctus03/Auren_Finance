@@ -13,7 +13,7 @@ import { useEffect } from 'react';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // ¿Hay algo apuntado?
-import { hayDatosLocales } from '@/features/sincronizacion/sesion';
+import { hayDatosLocales } from '@/features/sincronizacion/campos';
 
 // La marca de este dispositivo.
 import { useNovedades } from './estado';

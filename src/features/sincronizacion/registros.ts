@@ -259,3 +259,10 @@ export function calcularPendientes(actuales: ReadonlyMap<Clave, RegistroLocal>, 
   // Devolvemos los pendientes.
   return pendientes;
 }
+
+// Lo que falta por subir de unos datos. La usan el motor (y con él la cabecera), las fotos y
+// «Cerrar sesión», para que no puedan decir cosas distintas. La hora solo ordena lo nuevo: no cambia la cuenta.
+export function cambiosSinSubir(datos: DatosSincronizables, base: Record<Clave, RegistroBase>, ahora: Date = new Date()): Pendiente[] {
+  // Registros actuales contra la base.
+  return calcularPendientes(aRegistros(datos, base, ahora), base);
+}

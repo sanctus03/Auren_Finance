@@ -20,6 +20,8 @@ import { crearId } from '@/compartido/utilidades';
 // Para que las pantallas puedan pedir una foto que falta.
 import { registrarDescargaDeFotos } from '@/features/tickets/almacenTickets';
 
+// Qué campos viajan.
+import { CAMPOS_SYNC, soloSincronizables } from './campos';
 // Cifrado de los registros.
 import { crearCifrador } from './cifradoSync';
 // Conexión con Supabase.
@@ -27,7 +29,7 @@ import { obtenerCliente } from './cliente';
 // Sincronización de las fotos de los tickets.
 import { crearSyncFotos, type SyncFotos } from './fotos';
 // Comparación de los datos con lo que hay en el servidor.
-import { aRegistros, calcularPendientes } from './registros';
+import { cambiosSinSubir } from './registros';
 // Estado que ven las pantallas.
 import { SYNC_PARADO, useSync } from './estadoSync';
 // Importar la llave de datos guardada.
@@ -43,12 +45,6 @@ import { nombreDispositivo } from './textos';
 // Tipos.
 import { ErrorSync, type DatosSincronizables, type Dispositivo, type EstadoMotor, type EstadoVisible } from './tipos';
 
-// Campos del almacén que se sincronizan (un cambio en cualquiera hay que subirlo).
-const CAMPOS_SYNC = [
-  'cuentas', 'movimientos', 'recurrentes', 'objetivos', 'categoriasPropias',
-  'presupuestos', 'suscripcionesIgnoradas', 'reparto', 'baseReparto', 'moneda', 'conflictos',
-] as const;
-
 // ¿Está escribiendo el propio motor? (esos cambios no hay que volver a subirlos).
 let escribiendoMotor = false;
 
@@ -62,22 +58,8 @@ export function nombreDeEste(): string {
 
 // Parte sincronizable de los datos actuales.
 export function datosSincronizables(): DatosSincronizables {
-  // Estado del almacén.
-  const s = useAlmacen.getState();
   // Solo lo que viaja entre dispositivos.
-  return {
-    cuentas: s.cuentas, // Cuentas.
-    movimientos: s.movimientos, // Movimientos.
-    recurrentes: s.recurrentes, // Fijos.
-    objetivos: s.objetivos, // Objetivos.
-    categoriasPropias: s.categoriasPropias, // Categorías.
-    presupuestos: s.presupuestos, // Presupuestos.
-    suscripcionesIgnoradas: s.suscripcionesIgnoradas, // Descartadas.
-    reparto: s.reparto, // Reparto.
-    baseReparto: s.baseReparto, // Base del reparto.
-    moneda: s.moneda, // Moneda.
-    conflictos: s.conflictos, // Conflictos.
-  };
+  return soloSincronizables(useAlmacen.getState());
 }
 
 // Espera a que los datos estén de verdad escritos en el dispositivo.
@@ -152,7 +134,7 @@ async function datosAlDia(datos: DatosSincronizables): Promise<boolean> {
   // Lo conocido del servidor.
   const base = (await leerEstadoMotor())?.base;
   // Sin estado no se sabe; con estado, no puede quedar ninguna diferencia.
-  return !!base && calcularPendientes(aRegistros(datos, base, new Date()), base).length === 0;
+  return !!base && cambiosSinSubir(datos, base).length === 0; // La misma cuenta que el motor y «Cerrar sesión».
 }
 
 // Arranca la sincronización.

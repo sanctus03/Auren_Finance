@@ -33,12 +33,14 @@ import { crearCopiaCifradaCompleta } from '@/features/copia-seguridad/copiaCompl
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
+// ¿Hay algo apuntado aquí?
+import { hayDatosLocales } from './campos';
 // Guardar una copia en un archivo.
 import { BotonCopiaArchivo } from './BotonCopiaArchivo';
 // Marco común.
 import { MarcoSesion } from './MarcoSesion';
 // Estado de la sesión.
-import { hayDatosLocales, useSesion } from './sesion';
+import { useSesion } from './sesion';
 
 // Qué formulario se ve.
 type Modo = 'entrar' | 'crear' | 'olvidada';

@@ -11,7 +11,7 @@ La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `
 3. Elige **Añadir a pantalla de inicio** y pulsa **Añadir**.
 4. Abre la app siempre desde el nuevo icono **Auren Finance**.
 
-> Importante: los datos de la app abierta desde el icono son **distintos** de los de Safari. Usa siempre el icono. Para pasar datos de un sitio a otro (o a otro móvil), usa **Ajustes → Copia de seguridad**.
+> Importante: los datos de la app abierta desde el icono son **distintos** de los de Safari. Usa siempre el icono. Para tener tus datos en otro sitio (o en otro móvil), entra allí con tu cuenta; los que aún no estén en ella se pasan con **Ajustes → Copia de seguridad**.
 
 ## Archivos
 

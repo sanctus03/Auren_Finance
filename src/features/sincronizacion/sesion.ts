@@ -31,6 +31,8 @@ import { desconectarDropbox } from '@/features/copia-nube/copiaAutomatica';
 // Secretos cifrados de la bóveda.
 import { CLAVES, enCola, leerSecreto, olvidarContrasenaCopia, olvidarSecreto, recordarSecreto, vaciarPendientes } from '@/features/seguridad/boveda';
 
+// Qué campos viajan y si hay algo apuntado.
+import { hayDatosLocales, soloSincronizables } from './campos';
 // Cifrado de los registros.
 import { crearCifrador } from './cifradoSync';
 // Conexión con Supabase.
@@ -67,11 +69,11 @@ import {
 // Primera sincronización.
 import { compararConNube, type Comparacion } from './primeraVez';
 // Registros.
-import { aDatos, aRegistros, calcularPendientes, claveDe } from './registros';
+import { aDatos, cambiosSinSubir, claveDe } from './registros';
 // Servidor de Supabase.
 import { cambiarEnvolturaContrasena, crearLlaves, crearServidor, leerLlaves } from './servidor';
 // Tipos.
-import { ErrorSinConexion, type DatosSincronizables, type RegistroBase } from './tipos';
+import { ErrorSinConexion, type RegistroBase } from './tipos';
 
 // Pantallas posibles.
 export type FaseSesion = 'cargando' | 'fuera' | 'recuperando' | 'codigo-nuevo' | 'primera-vez' | 'otra-cuenta' | 'dentro';
@@ -125,14 +127,6 @@ const INICIAL = {
   estado: 'cargando' as FaseSesion, correo: null, vinculado: false, aviso: null, error: null,
   codigo: null, resumen: null, nubeVacia: true, ocupado: false, invitacion: null as string | null, invitador: false,
 };
-
-// ¿Hay algo apuntado en este dispositivo que se pudiera subir?
-export function hayDatosLocales(datos: Pick<DatosSincronizables, 'cuentas' | 'movimientos' | 'recurrentes' | 'objetivos' | 'categoriasPropias' | 'presupuestos' | 'suscripcionesIgnoradas'>): boolean {
-  // Cualquiera de las listas con algo.
-  return [datos.cuentas, datos.movimientos, datos.recurrentes, datos.objetivos, datos.categoriasPropias, datos.presupuestos, datos.suscripcionesIgnoradas].some(
-    (lista) => lista.length > 0,
-  );
-}
 
 // Traduce un error de la cuenta a una frase.
 export function mensajeDeError(error: unknown): string {
@@ -229,7 +223,7 @@ export async function contarPendientes(): Promise<number | null> {
     // Sin nada apuntado y sin base, no hay nada que perder.
     if (!estado && !hayDatosLocales(datos)) return 0;
     // Diferencias entre lo de aquí y lo del servidor, más las fotos que solo están aquí.
-    return calcularPendientes(aRegistros(datos, base, new Date()), base).length + (await contarFotosSinSubir(estado?.usuarioId ?? null, datos));
+    return cambiosSinSubir(datos, base).length + (await contarFotosSinSubir(estado?.usuarioId ?? null, datos));
   } catch {
     // No se sabe.
     return null;
@@ -258,17 +252,9 @@ async function descargarNube(identidad: Identidad) {
     if (filas.length < 500) break;
   }
   // Datos tal como los vería la app (los ajustes que falten, los de fábrica).
-  const datos = aDatos(new Map(Object.entries(base)), datosVacios());
+  const datos = aDatos(new Map(Object.entries(base)), soloSincronizables(DATOS_INICIALES)); // Lo de una app recién instalada.
   // Devolvemos todo.
   return { base, cursor, datos };
-}
-
-// Datos sincronizables de una app recién instalada.
-function datosVacios(): DatosSincronizables {
-  // Los iniciales del almacén.
-  const { cuentas, movimientos, recurrentes, objetivos, categoriasPropias, presupuestos, suscripcionesIgnoradas, reparto, baseReparto, moneda, conflictos } = DATOS_INICIALES;
-  // Solo la parte que viaja.
-  return { cuentas, movimientos, recurrentes, objetivos, categoriasPropias, presupuestos, suscripcionesIgnoradas, reparto, baseReparto, moneda, conflictos };
 }
 
 // ¿Se está cerrando la sesión a propósito? (entonces el aviso de Supabase no cuenta).

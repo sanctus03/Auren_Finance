@@ -1,6 +1,6 @@
 # Diseño de seguridad para las futuras cuentas con servidor
 
-> Estado: **diseño** (versión 1.6). Todavía no hay servidor. Este documento fija las reglas que tendrá que cumplir el día que se añada la creación de cuentas para ver los mismos datos desde varios dispositivos.
+> Estado: **diseño previo** (versión 1.6), de cuando todavía no había servidor. Las cuentas existen desde la **2.0**: cómo quedaron de verdad está en [`../sincronizacion.md`](../sincronizacion.md). Este documento se conserva porque explica el porqué de las reglas.
 
 ## El objetivo en una frase
 

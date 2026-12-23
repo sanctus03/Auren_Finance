@@ -102,7 +102,7 @@ export const APP = conTema('app', [
     id: 'instalar-iphone',
     preguntas: ['¿Cómo instalo la app en el iPhone?', 'Añadir a pantalla de inicio', 'Descargar la app', '¿Está en la App Store?', 'Instalar en iOS', 'Poner el icono en el móvil', 'Instalar la app'],
     claves: ['instalar', 'iphone', 'app store', 'icono', 'safari'],
-    respuesta: 'Es gratis y sin App Store:\n1. Abre **sanctus03.github.io/Auren_Finance** en **Safari**.\n2. Toca **Compartir** (el cuadrado con la flecha) → **Añadir a pantalla de inicio** → **Añadir**.\n3. Abre siempre la app desde el icono **Auren Finance**: se ve a pantalla completa, funciona sin conexión y tus datos se quedan en el iPhone.',
+    respuesta: 'Es gratis y sin App Store:\n1. Abre **sanctus03.github.io/Auren_Finance** en **Safari**.\n2. Toca **Compartir** (el cuadrado con la flecha) → **Añadir a pantalla de inicio** → **Añadir**.\n3. Abre siempre la app desde el icono **Auren Finance**: se ve a pantalla completa, funciona sin conexión y tus datos se guardan cifrados en el iPhone y en tu cuenta.',
     relacionadas: ['instalar-android', 'actualizar-app', 'sin-internet'],
   },
   // Instalar en Android.
@@ -135,7 +135,7 @@ export const APP = conTema('app', [
     id: 'invitar',
     preguntas: ['¿Cómo invito a alguien?', 'Invitar a un amigo', '¿Cómo creo una invitación?', 'No tengo código de invitación', '¿Cómo me registro?'],
     claves: ['invitar', 'invitacion', 'registrarse'],
-    respuesta: 'Las cuentas solo se crean **con invitación**: cada una sirve una vez y caduca a los 7 días. Si tu cuenta puede invitar, verás **Ajustes → Sincronización → Invitaciones**: crea un enlace y mándaselo a la otra persona. Cada persona tiene su propia cuenta y **sus propios datos**, no ve los tuyos. Si no tienes invitación, pídesela a quien te habló de la app; mientras tanto puedes guardar una copia de tus datos desde la pantalla de entrada.',
+    respuesta: 'Las cuentas solo se crean **con invitación**: cada una sirve una vez y caduca a los 7 días. Si tu cuenta puede invitar, verás **Ajustes → Sincronización → Invitar a alguien**: crea un enlace y mándaselo a la otra persona. Cada persona tiene su propia cuenta y **sus propios datos**, no ve los tuyos. Si no tienes invitación, pídesela a quien te habló de la app; mientras tanto puedes guardar una copia de tus datos desde la pantalla de entrada.',
     ir: 'ajustes',
     relacionadas: ['sincronizar', 'datos-donde'],
   },
@@ -178,7 +178,7 @@ export const APP = conTema('app', [
     id: 'sin-internet',
     preguntas: ['¿Funciona sin internet?', '¿Necesito conexión?', 'Usar la app sin datos móviles', 'Modo avión', '¿Funciona offline?'],
     claves: ['internet', 'offline', 'avion', 'conexion'],
-    respuesta: 'Sí. Una vez instalada, la app y este asistente funcionan **sin conexión**. Solo necesitan internet la pantalla de **mercados** (para traer los precios) y las actualizaciones de la app.',
+    respuesta: 'Sí. Una vez instalada y con tu cuenta abierta, la app y este asistente funcionan **sin conexión**: lo que apuntes se sube al volver internet. Sí lo necesitan entrar en la cuenta, sincronizar, la copia en Dropbox, la pantalla de **mercados** (para traer los precios) y las actualizaciones de la app.',
     relacionadas: ['mercados-no-cargan', 'actualizar-app'],
   },
   // Notificaciones y recordatorios.
