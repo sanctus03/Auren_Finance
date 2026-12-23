@@ -7,8 +7,10 @@
 // La versión para la app nativa está en preferencias.ts.
 // =============================================================================
 
+// Nombres de almacenamiento (app real o prueba).
+import { NOMBRES } from '@/compartido/entorno';
 // Clave con la que se guarda la copia en el navegador.
-const CLAVE = 'auric-preferencias';
+const CLAVE = NOMBRES.preferencias; // 'auric-preferencias' en la app real.
 
 // Preferencias que se copian.
 export interface PreferenciasVisibles {

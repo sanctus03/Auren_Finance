@@ -15,7 +15,7 @@ export const APP = conTema('app', [
     id: 'que-es-app',
     preguntas: ['¿Qué es Auren Finance?', '¿Para qué sirve esta app?', '¿Qué hace la app?', '¿Cómo funciona la app?', '¿Cómo funciona esto?', 'Explícame la app', '¿De qué va esto?'],
     claves: ['auren', 'finance', 'app', 'funciona'],
-    respuesta: 'Auren Finance te ayuda a **controlar tus gastos y saber cuánto puedes gastar cada mes**. Apuntas tus cuentas, tus ingresos y gastos fijos y lo que vas gastando, y la app te dice cuánto te queda, en qué se va tu dinero y cuánto deberías ahorrar e invertir según tu reparto. Todo se guarda cifrado en tu móvil, sin conectarse a tu banco.',
+    respuesta: 'Auren Finance te ayuda a **controlar tus gastos y saber cuánto puedes gastar cada mes**. Apuntas tus cuentas, tus ingresos y gastos fijos y lo que vas gastando, y la app te dice cuánto te queda, en qué se va tu dinero y cuánto deberías ahorrar e invertir según tu reparto. Todo va cifrado, se sincroniza entre tus dispositivos con tu cuenta y no se conecta a tu banco.',
     relacionadas: ['primeros-pasos', 'capacidad-explicacion', 'pestanas'],
   },
   // Primeros pasos.
@@ -49,7 +49,7 @@ export const APP = conTema('app', [
     id: 'datos-ejemplo',
     preguntas: ['¿Cómo pruebo la app con datos de ejemplo?', 'Cargar datos de ejemplo', 'Datos de prueba', 'Quiero ver la app con ejemplos', 'Modo demo', '¿Qué son los datos de ejemplo?'],
     claves: ['ejemplo', 'prueba', 'demo'],
-    respuesta: 'Ve a **Ajustes → Datos → Cargar datos de ejemplo** (o, si aún no tienes cuentas, al botón **Probar con datos de ejemplo** de Inicio). Se cargan cuentas, un sueldo, gastos fijos y gastos del mes para que veas cómo funciona todo. **Ojo**: sustituyen tus datos actuales; si ya tienes datos, guarda antes una copia de seguridad.',
+    respuesta: 'Ve a **Ajustes → Datos → Cargar datos de ejemplo** (o, si aún no tienes cuentas, al botón **Usar datos de ejemplo** de Inicio). Se cargan cuentas, un sueldo, gastos fijos y gastos del mes para que veas cómo funciona todo. **Ojo**: sustituyen tus datos actuales; si ya tienes datos, guarda antes una copia de seguridad.',
     ir: 'ajustes',
     relacionadas: ['borrar-todo', 'copia-guardar'],
   },
@@ -58,7 +58,7 @@ export const APP = conTema('app', [
     id: 'borrar-todo',
     preguntas: ['¿Cómo borro todos mis datos?', 'Empezar de cero', 'Reiniciar la app', 'Borrar todo', 'Resetear la app', 'Quitar los datos de ejemplo', 'Eliminar todos los datos'],
     claves: ['reiniciar', 'resetear', 'reset', 'cero'],
-    respuesta: 'En **Ajustes → Datos → Borrar todos los datos**. Se borran cuentas, movimientos, plan y reparto de este dispositivo y **no se puede deshacer**, así que guarda antes una copia de seguridad si quieres conservar algo. También sirve para quitar los datos de ejemplo.',
+    respuesta: 'En **Ajustes → Datos → Borrar todos los datos**. Se borran cuentas, movimientos, plan y reparto, también en tus otros dispositivos, y **no se puede deshacer**: guarda antes una copia de seguridad si quieres conservar algo. También sirve para quitar los datos de ejemplo. Si solo quieres sacar tus datos de este dispositivo, usa **Cerrar sesión**.',
     ir: 'ajustes',
     relacionadas: ['copia-guardar', 'datos-ejemplo'],
   },
@@ -118,16 +118,34 @@ export const APP = conTema('app', [
     id: 'ordenador',
     preguntas: ['¿Puedo usar la app en el ordenador?', 'Usar en el PC', 'Abrir en el Mac', 'Versión de escritorio', '¿Funciona en el portátil?'],
     claves: ['ordenador', 'pc', 'mac', 'portatil', 'escritorio', 'windows'],
-    respuesta: 'Sí, abre la misma dirección en el navegador del ordenador. Pero ten en cuenta que **cada dispositivo guarda sus propios datos**: lo que apuntes en el ordenador no aparece en el móvil. Para pasar tus datos de uno a otro, usa una **copia de seguridad**.',
+    respuesta: 'Sí: abre la misma dirección en el navegador del ordenador y **entra con tu cuenta**. Verás lo mismo que en el móvil, y los cambios de uno aparecen en el otro.',
     relacionadas: ['sincronizar', 'copia-guardar'],
   },
   // Sincronizar entre dispositivos.
   {
     id: 'sincronizar',
-    preguntas: ['¿Se sincroniza entre dispositivos?', '¿Puedo usar la app en dos móviles?', 'Compartir la app con mi pareja', 'Usar la misma cuenta en el iPad', '¿Hay sincronización en la nube?', 'Varios usuarios'],
+    preguntas: ['¿Se sincroniza entre dispositivos?', '¿Puedo usar la app en dos móviles?', 'Compartir la app con mi pareja', 'Usar la misma cuenta en el iPad', '¿Hay sincronización en la nube?', '¿Cómo sincronizo?', '¿Cómo sincronizo el móvil con el ordenador?', 'Varios usuarios'],
     claves: ['sincronizar', 'sincronizacion', 'nube', 'pareja', 'compartir', 'usuarios'],
-    respuesta: 'Por ahora **no**: no hay servidor ni cuentas de usuario, así tus datos nunca salen de tu móvil. Cada dispositivo tiene los suyos. Si quieres llevar tus datos a otro dispositivo, guarda una **copia de seguridad cifrada** en uno y recupérala en el otro, o activa la **copia automática en Dropbox** y recupera la última copia en el otro conectando el mismo Dropbox. Las cuentas con sincronización están pensadas para más adelante.',
-    relacionadas: ['copia-guardar', 'cambiar-movil'],
+    respuesta: 'Sí, desde la **2.0**. Entra con la **misma cuenta** (correo y contraseña) en el móvil y en el ordenador: lo que apuntas en uno aparece en el otro, con las fotos de los tickets. Sin internet puedes seguir apuntando y se sube al volver la conexión. Si cambias lo mismo en dos sitios a la vez, la app te deja elegir en **Cambios por revisar**. El detalle está en **Ajustes → Sincronización**.',
+    ir: 'ajustes',
+    relacionadas: ['invitar', 'cuenta-contrasena', 'datos-donde'],
+  },
+  // Invitar a otra persona.
+  {
+    id: 'invitar',
+    preguntas: ['¿Cómo invito a alguien?', 'Invitar a un amigo', '¿Cómo creo una invitación?', 'No tengo código de invitación', '¿Cómo me registro?'],
+    claves: ['invitar', 'invitacion', 'registrarse'],
+    respuesta: 'Las cuentas solo se crean **con invitación**: cada una sirve una vez y caduca a los 7 días. Si tu cuenta puede invitar, verás **Ajustes → Sincronización → Invitaciones**: crea un enlace y mándaselo a la otra persona. Cada persona tiene su propia cuenta y **sus propios datos**, no ve los tuyos. Si no tienes invitación, pídesela a quien te habló de la app; mientras tanto puedes guardar una copia de tus datos desde la pantalla de entrada.',
+    ir: 'ajustes',
+    relacionadas: ['sincronizar', 'datos-donde'],
+  },
+  // Contraseña de la cuenta.
+  {
+    id: 'cuenta-contrasena',
+    preguntas: ['¿Qué pasa si pierdo la contraseña?', 'He olvidado la contraseña de mi cuenta', 'Recuperar mi cuenta', '¿Qué es el código de recuperación?', 'No puedo entrar en mi cuenta'],
+    claves: ['contrasena cuenta', 'codigo de recuperacion'],
+    respuesta: 'En la pantalla de entrada toca **He olvidado la contraseña**: recibirás un correo con un enlace. Para poner una nueva necesitas además el **código de recuperación** que se enseñó al crear la cuenta. Como todo va cifrado, **sin la contraseña y sin ese código nadie puede recuperar lo que hay en la nube**, tampoco la app: guárdalos en tu gestor de contraseñas y haz de vez en cuando una copia de seguridad.',
+    relacionadas: ['copia-guardar', 'sincronizar'],
   },
   // Conectar con el banco.
   {
@@ -143,7 +161,7 @@ export const APP = conTema('app', [
     id: 'app-gratis',
     preguntas: ['¿La app es gratis?', '¿Cuánto cuesta?', '¿Hay que pagar?', '¿Tiene suscripción?', '¿Tiene anuncios?', '¿Es de pago?'],
     claves: ['gratis', 'precio', 'cuesta', 'anuncios', 'publicidad', 'pago'],
-    respuesta: 'Es **gratis**, sin anuncios ni suscripciones, y no vende datos (de hecho, tus datos ni siquiera salen de tu móvil).',
+    respuesta: 'Es **gratis**, sin anuncios ni suscripciones, y no vende datos (además, van cifrados: nadie más puede leerlos).',
     relacionadas: ['datos-donde', 'quien-hizo'],
   },
   // Actualizar la app.

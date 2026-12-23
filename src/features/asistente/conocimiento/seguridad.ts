@@ -12,7 +12,7 @@ export const SEGURIDAD = conTema('seguridad', [
     id: 'datos-donde',
     preguntas: ['¿Dónde se guardan mis datos?', '¿Mis datos están seguros?', '¿Es segura la app?', '¿Quién puede ver mis datos?', '¿Mandáis mis datos a algún servidor?', '¿Es privada la app?', '¿Vendéis mis datos?'],
     claves: ['seguro', 'privacidad', 'datos', 'servidor'],
-    respuesta: 'Tus datos se guardan **solo en tu móvil** y **cifrados** (AES-256). No hay servidor, no se conecta a tu banco y la página **no puede enviar nada a otros sitios**. Hay dos excepciones: la pantalla de mercados, que trae precios públicos y no recibe ningún dato tuyo, y la **copia automática en Dropbox** si tú la activas, que sube tus datos **ya cifrados** (Dropbox no puede leerlos). Ni siquiera quien hizo la app puede ver tus cuentas.',
+    respuesta: 'Se guardan **cifrados** (AES-256) en tu dispositivo y, desde la **2.0**, también en tu cuenta, para tenerlos en todos tus dispositivos. Se cifran **antes de salir** (cifrado de extremo a extremo): ni el servidor ni quien hizo la app pueden leerlos. El servidor solo sabe tu correo, cuándo sincronizas y cuánto ocupa. La app no se conecta a tu banco. Aparte, la pantalla de mercados trae precios públicos sin recibir datos tuyos, y la **copia en Dropbox**, si la activas, sube tus datos ya cifrados.',
     relacionadas: ['codigo-poner', 'cifrado', 'github-publico'],
   },
   // Cifrado.
@@ -139,15 +139,15 @@ export const SEGURIDAD = conTema('seguridad', [
     id: 'cambiar-movil',
     preguntas: ['Voy a cambiar de móvil', '¿Cómo paso mis datos a otro iPhone?', 'Móvil nuevo', 'Pasar la app a otro teléfono', 'Migrar mis datos', 'He cambiado de móvil y no están mis datos'],
     claves: ['cambiar de movil', 'movil nuevo', 'otro iphone', 'migrar'],
-    respuesta: 'En el móvil viejo: **Ajustes → Datos → Guardar copia cifrada** y guárdala en iCloud Drive (o envíatela). En el nuevo: instala la app desde Safari (**Compartir → Añadir a pantalla de inicio**), abre **Ajustes → Recuperar una copia**, elige el archivo y escribe su contraseña. Si tenías la **copia automática en Dropbox**, basta con conectar el mismo Dropbox en Ajustes y tocar **Recuperar la más reciente**. Las copias del iPhone no siempre incluyen los datos de las web apps, así que **no te fíes solo de ellas**.',
-    relacionadas: ['copia-guardar', 'copia-automatica', 'instalar-iphone'],
+    respuesta: 'Instala la app en el móvil nuevo desde Safari (**Compartir → Añadir a pantalla de inicio**) y **entra con tu cuenta**: tus datos bajan solos. Antes, en el móvil viejo, mira en **Ajustes → Sincronización** que ponga que todo está subido. Si no usas cuenta, guarda una **copia cifrada** y recupérala en el nuevo.',
+    relacionadas: ['sincronizar', 'copia-guardar', 'copia-automatica', 'instalar-iphone'],
   },
   // GitHub público.
   {
     id: 'github-publico',
     preguntas: ['El código de la app es público, ¿es peligroso?', '¿Alguien puede ver mis datos en GitHub?', 'Repositorio público', '¿Pueden hackear la app?', '¿Pueden modificar la app?'],
     claves: ['github', 'repositorio', 'hackear', 'codigo publico'],
-    respuesta: 'En GitHub solo está el **código** de la app, nunca tus datos (viven cifrados en tu móvil). Que el código sea público no expone nada tuyo, y nadie puede cambiar la app sin permiso del dueño del repositorio. Además, la app tiene una política de seguridad que impide ejecutar código de otros sitios o enviar datos fuera, y se ha hecho una prueba de intrusión.',
+    respuesta: 'En GitHub solo está el **código** de la app, nunca tus datos (viven cifrados en tu dispositivo y en tu cuenta). Que el código sea público no expone nada tuyo, y nadie puede cambiar la app sin permiso del dueño del repositorio. Además, la app tiene una política de seguridad que impide ejecutar código de otros sitios o enviar datos a otros servidores que no sean el de tu cuenta y, si la activas, Dropbox.',
     relacionadas: ['datos-donde', 'cifrado'],
   },
   // Privacidad de mercados.

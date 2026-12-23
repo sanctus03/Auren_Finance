@@ -11,6 +11,8 @@ Aquí se guarda **toda la información del usuario** y se definen las únicas ac
 | `datosEjemplo.ts` | Datos de prueba realistas para explorar la app. |
 | `useMoneda.ts` | Hooks para mostrar importes con la moneda elegida (`useMoneda`) y en corto para los ejes (`useMonedaCompacta`). Con el **modo privado** (1.7) devuelven «•••• €». |
 
+La versión de datos 7 (app 2.0) añade `conflictos` (cambios hechos a la vez en dos dispositivos, pendientes de revisar).
+
 ### Datos nuevos de la 1.7 (versión de datos 5)
 
 `objetivos` (objetivos de ahorro), `presupuestos` (límite al mes por categoría), `suscripcionesIgnoradas`, `inicio` (orden y bloques ocultos de Inicio) y `privadoAlAbrir`. El interruptor `modoPrivado` (el ojo) se guarda en el dispositivo desde la versión 6 de los datos, pero no forma parte de `DatosGuardados` (no va en la copia); si se eligió `privadoAlAbrir`, vuelve a encenderse al bloquear la app o salir de ella. Los movimientos pueden llevar `tickets` (ids de las fotos cifradas) y los gastos fijos, `comercio` (si vienen de una suscripción detectada). La migración de la versión 4 a la 5 añade todo esto con sus valores por defecto; la de la 5 a la 6 pasa «al abrir» al ojo recordado y deja la opción apagada.
@@ -24,4 +26,4 @@ const cuentas = useAlmacen((estado) => estado.cuentas);
 const guardarCuenta = useAlmacen((estado) => estado.guardarCuenta);
 ```
 
-Los datos **no salen del dispositivo**: no hay servidor ni conexión con bancos.
+No hay conexión con bancos. Los datos solo salen del dispositivo **cifrados**: a tus otros dispositivos (ver [`src/features/sincronizacion`](../features/sincronizacion/README.md)) y, si la activas, a tu copia en Dropbox.

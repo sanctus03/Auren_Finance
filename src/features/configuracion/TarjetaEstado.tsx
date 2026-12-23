@@ -23,6 +23,8 @@ import { crearEstilos, elevacion, espacio, esPaletaOscura, radio, tinte, tipogra
 import { SEGURIDAD_DISPONIBLE } from '@/features/seguridad/plataforma';
 // Estado del bloqueo.
 import { useSeguridad } from '@/features/seguridad/seguridad';
+// ¿Hay sincronización aquí?
+import { SINCRONIZACION_DISPONIBLE } from '@/features/sincronizacion/disponible';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -69,8 +71,8 @@ export function TarjetaEstado() {
         />
         {/* Face ID / huella (solo si está activado). */}
         {biometriaActiva ? <Chapa icono="finger-print" texto={t('Face ID')} color={colores.ingreso} /> : null}
-        {/* Solo en este dispositivo. */}
-        <Chapa icono="phone-portrait-outline" texto={t('Solo en tu móvil')} color={colores.primario} />
+        {/* Sincronizado entre dispositivos. */}
+        {SINCRONIZACION_DISPONIBLE ? <Chapa icono="sync-outline" texto={t('En tus dispositivos')} color={colores.primario} /> : null}
       </View>
       {/* Consejo si no hay código. */}
       {!codigoActivo && SEGURIDAD_DISPONIBLE ? (

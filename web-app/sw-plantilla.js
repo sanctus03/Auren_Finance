@@ -19,7 +19,7 @@
 // Versión de la app publicada (cambia cada vez que cambia algún archivo).
 const VERSION = '__VERSION__';
 // Prefijo común de los nombres de las copias (cachés) de esta app.
-const PREFIJO = 'cuentas-claras-';
+const PREFIJO = '__PREFIJO__'; // Lo pone preparar-web-app.mjs (web-app/entorno.js).
 // Nombre de la copia de esta versión.
 const CACHE_ACTUAL = PREFIJO + VERSION;
 // Lista de archivos de la app que se guardan nada más instalar (rutas relativas a este archivo).

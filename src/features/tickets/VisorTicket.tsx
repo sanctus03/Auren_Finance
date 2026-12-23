@@ -45,7 +45,7 @@ function Contenido({ foto, onCerrar }: { foto: { id: string; bytes?: Uint8Array 
   // Márgenes del móvil.
   const margenes = useSafeAreaInsets();
   // Foto descifrada.
-  const { uri, error } = useFotoTicket(foto.id, foto.bytes);
+  const { uri, error, falta } = useFotoTicket(foto.id, foto.bytes);
   // Dibujamos.
   return (
     <View style={[estilos.fondo, { paddingTop: margenes.top + espacio.s, paddingBottom: margenes.bottom + espacio.s }]}>
@@ -62,9 +62,18 @@ function Contenido({ foto, onCerrar }: { foto: { id: string; bytes?: Uint8Array 
         ) : error ? (
           // No se ha podido leer.
           <Text style={estilos.error}>{t('No se ha podido abrir la foto.')}</Text>
+        ) : falta === 'sin-conexion' ? (
+          // No está aquí y no hay internet.
+          <Text style={estilos.error}>{t('Sin conexión: esta foto está en otro dispositivo o en la nube. Se verá cuando vuelva internet.')}</Text>
+        ) : falta === 'no-esta' ? (
+          // El otro dispositivo aún no la ha subido.
+          <Text style={estilos.error}>{t('Esta foto todavía no está en la nube. Aparecerá cuando el dispositivo que la hizo la suba.')}</Text>
         ) : (
-          // Descifrando.
-          <ActivityIndicator color="#FFFFFF" />
+          // Descargando o descifrando.
+          <>
+            <ActivityIndicator color="#FFFFFF" />
+            {falta === 'descargando' ? <Text style={estilos.error}>{t('Descargando…')}</Text> : null}
+          </>
         )}
       </View>
     </View>

@@ -90,7 +90,7 @@ export function TarjetaTickets({ fotos, onCambiar }: Props) {
   return (
     <Tarjeta titulo={t('Ticket o factura')} icono="receipt-outline">
       {/* Explicación corta. */}
-      <Text style={texto.secundario}>{t('Guarda una foto del ticket o la factura (hasta 3). Se guarda cifrada en este dispositivo.')}</Text>
+      <Text style={texto.secundario}>{t('Guarda una foto del ticket o la factura (hasta 3). Se guarda cifrada y llega a tus otros dispositivos.')}</Text>
       {/* Miniaturas (si hay). */}
       {fotos.length > 0 ? (
         <View style={estilos.fila}>

@@ -197,7 +197,7 @@ export default function PantallaInicio() {
               {/* Botón para crear la primera cuenta. */}
               <Boton titulo={t('Añadir mi primera cuenta')} icono="add" onPress={nuevaCuenta} />
               {/* Botón para ver la app con datos de ejemplo. */}
-              <Boton titulo={t('Probar con datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
+              <Boton titulo={t('Usar datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
             </EstadoVacio>
           </Tarjeta>
 

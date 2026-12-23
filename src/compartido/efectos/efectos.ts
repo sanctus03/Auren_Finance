@@ -13,6 +13,8 @@
 // (así la pantalla de bloqueo ya sale con ellas antes de descifrar nada).
 // =============================================================================
 
+// Nombres de almacenamiento (app real o prueba).
+import { NOMBRES } from '@/compartido/entorno';
 // useSyncExternalStore deja a un componente "escuchar" un valor que vive fuera de React (el ajuste del móvil).
 import { useSyncExternalStore } from 'react';
 // AccessibilityInfo dice si el móvil tiene activado "Reducir movimiento"; Platform distingue web y móvil.
@@ -38,7 +40,7 @@ interface EstadoEfectos {
 }
 
 // Clave con la que se guardan (nueva en la 1.6.5; no toca los datos cifrados de la app).
-const CLAVE = 'auren-efectos';
+const CLAVE = NOMBRES.efectos; // 'auren-efectos' en la app real.
 
 // Almacenamiento: en la web, el del navegador al momento (así se leen antes de dibujar la
 // primera pantalla y no hay parpadeo); en el móvil, AsyncStorage.

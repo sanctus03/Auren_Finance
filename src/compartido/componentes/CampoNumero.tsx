@@ -113,7 +113,8 @@ const useEstilos = crearEstilos((c) => ({
     fontFamily: fuenteCifras, // Cifras redondeadas.
     fontVariant: ['tabular-nums'], // Números de ancho fijo.
     color: c.texto, // Color del texto.
-    outlineWidth: 0, // Sin el contorno del navegador (el anillo lo dibuja la caja).
+    outlineWidth: 0, // Sin contorno (móvil).
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null), // Web: sin el recuadro negro del navegador (el anillo del foco lo dibuja la caja).
     textAlign: 'right', // Número a la derecha, junto al símbolo.
   },
   // Símbolo en gris.

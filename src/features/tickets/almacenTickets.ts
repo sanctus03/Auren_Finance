@@ -157,7 +157,40 @@ export function guardarTickets(fotos: { id: string; bytes: Uint8Array }[]): Prom
     await baseDatos.guardar(entradas);
     // Las apuntamos como recién guardadas.
     for (const foto of fotos) guardadasAhora.add(foto.id);
+    // Avisamos a las pantallas que las estén esperando.
+    oyentes.forEach((avisar) => avisar(fotos.map((foto) => foto.id)));
   });
+}
+
+// -----------------------------------------------------------------------------
+// Fotos que están en la nube pero todavía no aquí
+// -----------------------------------------------------------------------------
+// Resultado de intentar bajar una foto.
+export type ResultadoDescarga = 'lista' | 'no-esta' | 'sin-conexion' | 'error';
+
+// Quienes quieren saber cuándo se guarda una foto.
+const oyentes = new Set<(ids: string[]) => void>();
+// Cómo bajar una foto (lo pone la sincronización mientras está en marcha).
+let descargador: ((id: string) => Promise<ResultadoDescarga>) | null = null;
+
+// Avisa al guardar fotos. Devuelve cómo dejar de escuchar.
+export function alGuardarTickets(oyente: (ids: string[]) => void): () => void {
+  // Lo apuntamos.
+  oyentes.add(oyente);
+  // Cómo quitarlo.
+  return () => void oyentes.delete(oyente);
+}
+
+// La sincronización registra (o quita, con null) la forma de bajar fotos.
+export function registrarDescargaDeFotos(funcion: ((id: string) => Promise<ResultadoDescarga>) | null): void {
+  // La guardamos.
+  descargador = funcion;
+}
+
+// Intenta traer de la nube una foto que falta aquí.
+export function descargarTicket(id: string): Promise<ResultadoDescarga> {
+  // Sin sincronización en marcha no se puede.
+  return descargador ? descargador(id) : Promise.resolve('no-esta');
 }
 
 // Lee y descifra una foto (null si no existe).
@@ -220,8 +253,8 @@ export async function leerTicketsParaCopia(ids: string[]): Promise<AdjuntoCopia[
   for (const id of new Set(ids)) {
     // Intentamos leerla.
     try {
-      // Bytes de la foto.
-      const bytes = await leerTicket(id);
+      // Bytes de la foto (si falta aquí, se intenta bajar antes).
+      const bytes = (await leerTicket(id)) ?? ((await descargarTicket(id)) === 'lista' ? await leerTicket(id) : null);
       // Si existe, la añadimos en Base64.
       if (bytes) adjuntos.push({ id, jpeg: aBase64(bytes) });
     } catch {
@@ -244,4 +277,13 @@ export async function guardarTicketsDeCopia(adjuntos: AdjuntoCopia[]): Promise<v
 export function idsDeMovimientos(movimientos: { tickets?: string[] }[]): string[] {
   // Juntamos las listas de cada movimiento.
   return movimientos.flatMap((m) => m.tickets ?? []);
+}
+
+// Ids de fotos que guardan los conflictos pendientes (la versión descartada y la que quedó puesta).
+export function idsDeConflictos(conflictos: { tipo: string; aplicada: { datos: Record<string, unknown> | null }; descartada: { datos: Record<string, unknown> } }[]): string[] {
+  // Solo los conflictos de movimientos llevan fotos.
+  return conflictos
+    .filter((c) => c.tipo === 'movimiento') // Movimientos.
+    .flatMap((c) => [c.descartada.datos.tickets, c.aplicada.datos?.tickets]) // Las dos versiones.
+    .flatMap((lista) => (Array.isArray(lista) ? lista.filter(esIdTicket) : [])); // Solo ids válidos.
 }

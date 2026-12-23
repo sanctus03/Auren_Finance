@@ -81,7 +81,7 @@ export interface CopiaSeguridad {
   app: typeof APP_COPIA; // Marca de la app.
   version: number; // Versión del formato.
   fecha: string; // Momento en que se hizo la copia (formato ISO, por ejemplo 2026-12-01T18:00:00.000Z).
-  datos: DatosGuardados; // Todos los datos del usuario.
+  datos: Omit<DatosGuardados, 'conflictos'>; // Todos los datos del usuario (sin los conflictos de la sincronización).
   adjuntos: AdjuntoCopia[]; // Fotos de los tickets (id e imagen JPEG en Base64).
 }
 
@@ -529,6 +529,7 @@ export function leerCopiaSinCifrar(texto: string): CopiaLeida {
       suscripcionesIgnoradas: ignoradas, // Suscripciones descartadas.
       inicio: leerDiseno(datos.inicio), // Diseño de Inicio (si no venía, el de siempre).
       privadoAlAbrir: datos.privadoAlAbrir === true, // Modo privado al abrir.
+      conflictos: [], // Las copias no guardan conflictos.
     },
     adjuntos, // Fotos de los tickets.
     fecha: typeof contenido.fecha === 'string' ? contenido.fecha : '', // Fecha de la copia.

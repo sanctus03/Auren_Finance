@@ -95,7 +95,7 @@ export const CHARLA = conTema('charla', [
     id: 'quien-hizo',
     preguntas: ['¿Quién ha hecho la app?', '¿Quién es el creador?', '¿De quién es Auren Finance?', '¿Quién desarrolla la app?', '¿Es de un banco?'],
     claves: ['creador', 'desarrollador', 'autor'],
-    respuesta: 'Auren Finance es una app independiente: **no pertenece a ningún banco** ni vende tus datos. No tiene servidor ni publicidad: todo se guarda cifrado en tu móvil (y, si tú la activas, una copia cifrada en tu Dropbox).',
+    respuesta: 'Auren Finance es una app independiente: **no pertenece a ningún banco**, no vende tus datos y no tiene publicidad. Tus datos van cifrados en tu dispositivo y en tu cuenta (y, si la activas, hay una copia cifrada en tu Dropbox).',
     relacionadas: ['app-gratis', 'datos-donde'],
   },
   // Chiste.

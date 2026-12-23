@@ -29,6 +29,10 @@
 //       Quien tenía «Ocultar las cifras al abrir la app» empieza esta primera vez
 //       con las cifras ocultas, y la opción se apaga: a partir de ahí manda el
 //       ojo (se puede volver a activar en Ajustes).
+//
+//   Versión 6 → 7 (app 2.0, sincronización):
+//     - Se añade la lista de conflictos pendientes (empieza vacía). No se toca
+//       ningún otro dato: la cuenta y la nube se configuran después, al entrar.
 // =============================================================================
 
 // Tipo de la apariencia.
@@ -39,7 +43,7 @@ import { leerRepartoOInicial } from '@/features/reparto/calculos';
 import { leerDiseno } from '@/features/inicio/diseno';
 
 // Versión actual del formato de los datos guardados.
-export const VERSION_DATOS = 6;
+export const VERSION_DATOS = 7;
 
 // Comprueba que la apariencia guardada es una de las válidas (si no, "automático").
 export function leerApariencia(valor: unknown): Apariencia {
@@ -84,6 +88,11 @@ export function migrarDatos(guardados: unknown, version: number): Record<string,
     datos.modoPrivado = datos.privadoAlAbrir === true;
     // Desde ahora manda el ojo.
     datos.privadoAlAbrir = false;
+  }
+  // De la versión 6 a la 7: sincronización (sin conflictos pendientes).
+  if (version < 7) {
+    // La lista empieza vacía.
+    if (!Array.isArray(datos.conflictos)) datos.conflictos = [];
   }
   // Devolvemos los datos ya adaptados.
   return datos;

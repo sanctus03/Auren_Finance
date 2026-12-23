@@ -8,11 +8,13 @@
 // del resto de apps. La versión web está en plataforma.web.ts.
 // =============================================================================
 
+// Nombres de almacenamiento (app real o prueba).
+import { NOMBRES } from '@/compartido/entorno';
 // En la app nativa el cifrado y el bloqueo aún no están disponibles.
 export const SEGURIDAD_DISPONIBLE = false;
 
 // Clave con la que se guardan los datos (la misma de siempre).
-export const CLAVE_DATOS_ANTIGUOS = 'cuentas-claras-datos';
+export const CLAVE_DATOS_ANTIGUOS = NOMBRES.datos; // 'cuentas-claras-datos' en la app real.
 
 // En la app nativa no hay datos antiguos que pasar al cifrado.
 export const datosAntiguos = {

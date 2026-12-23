@@ -10,6 +10,15 @@ Auren Finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el
 | [`regla-proteger-main.json`](regla-proteger-main.json) | Regla de GitHub lista para importar que protege la rama principal. |
 | [`../../SECURITY.md`](../../SECURITY.md) | Cómo avisar de un fallo de seguridad en privado. |
 
+## Cuentas y sincronización (2.0)
+
+Diseño completo en [`../sincronizacion.md`](../sincronizacion.md). Solo en la web.
+
+- **Cifrado de extremo a extremo**: cada registro y cada foto se cifran en el dispositivo (AES-256-GCM) antes de subirlos a Supabase. La contraseña no sale del dispositivo (se envía una clave derivada).
+- **Qué ve el servidor**: el correo, identificadores opacos, versiones, tamaños, fechas y bloques cifrados.
+- **Cuentas solo con invitación** y seguridad por filas (RLS): cada usuario solo lee y escribe lo suyo. Pruebas en `supabase/pruebas/rls.mjs`.
+- **Contraseña olvidada**: hace falta el correo y el código de recuperación; sin contraseña ni código, los datos de la nube no se pueden leer.
+
 ## Qué protege la app (versión 1.7)
 
 ### Tus datos en el móvil
@@ -42,19 +51,19 @@ Solo si tú la activas en *Ajustes → Copia de seguridad → Conectar Dropbox*.
 - **La sesión de Dropbox** (token de renovación) se guarda **cifrada con la llave de datos** en la bóveda, con su propio contexto; se vuelve a cifrar al poner o quitar el código y se borra al desconectar o al borrar todos los datos. El token de acceso (unas 4 horas) solo vive en memoria.
 - **El código de vuelta se borra de la dirección** en cuanto la app la lee (no queda en el historial).
 - **Una app vacía nunca sube nada**, y *Borrar todos los datos* desconecta antes Dropbox: así no se puede pisar una copia buena con una vacía. Se guardan las 7 copias más recientes (una por día).
-- **CSP**: `connect-src` solo se abre a `https://api.dropboxapi.com` y `https://content.dropboxapi.com`.
+- **CSP**: para Dropbox, `connect-src` se abre a `https://api.dropboxapi.com` y `https://content.dropboxapi.com`.
 - **Tamaño máximo** al bajar una copia: un archivo enorme en la carpeta no puede dejar la app sin memoria.
 
 ### La web app
 
-- **Política de seguridad de contenido (CSP)**: la página solo puede ejecutar su propio código y **solo puede conectarse a Dropbox** (para la copia automática, que ya va cifrada). Aunque alguien consiguiera colar código, no podría enviar tus datos a ningún otro sitio. La otra excepción es el marco de TradingView de la pantalla de *Inversión*, que vive aislado y no recibe ningún dato tuyo.
+- **Política de seguridad de contenido (CSP)**: la página solo puede ejecutar su propio código y **solo puede conectarse a Dropbox y al proyecto de Supabase de la sincronización** (lo que se envía a ambos va cifrado). La CSP limita a dónde podría enviar datos un código colado. La otra excepción es el marco de TradingView de la pantalla de *Inversión*, que vive aislado y no recibe ningún dato tuyo.
 - **Protección contra ventanas incrustadas** (clickjacking): si otra web mete la app en un marco para engañarte, la app no se muestra.
 - **Sin referencias**: al abrir enlaces externos no se envía la dirección de la app.
 - **Almacenamiento persistente**: se pide al navegador que no borre los datos por falta de espacio.
 
 ### El repositorio de GitHub
 
-- **El repositorio solo contiene código**, nunca datos de nadie. Tus cuentas viven cifradas en tu móvil. Que el repositorio sea público no expone ningún dato.
+- **El repositorio solo contiene código**, nunca datos de nadie. Tus cuentas viven cifradas en tus dispositivos (y, sincronizadas, cifradas en Supabase). Que el repositorio sea público no expone ningún dato.
 - **Nadie puede subir cambios (push) a tu repositorio** sin que tú le des permiso de colaborador. Con GitKraken (o cualquier otro programa), cualquiera puede *descargar* (clonar o hacer pull) el código público, pero no tus datos, porque no están ahí. Lo único que puede hacer un desconocido es proponer cambios (pull request), y tú decides si los aceptas.
 - **CodeQL** analiza el código en busca de fallos de seguridad en cada cambio y cada semana.
 - **Dependabot** avisa y propone actualizaciones de las librerías con fallos conocidos.
