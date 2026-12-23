@@ -30,6 +30,8 @@ try {
 const CARPETA_WEB = '/Auren_Finance/';
 // Base de datos local de la app (con la copia de prueba, EXPO_PUBLIC_ENTORNO=prueba, cambia de nombre).
 const BOVEDA = process.env.EXPO_PUBLIC_ENTORNO === 'prueba' ? 'auren-prueba-boveda' : 'auric-boveda';
+// El correo tal como lo guarda el servidor: la copia de prueba le añade «+prueba» (src/features/sincronizacion/correo.ts).
+const enServidor = (correo) => (process.env.EXPO_PUBLIC_ENTORNO === 'prueba' ? correo.replace('@', '+prueba@') : correo);
 const DIST = path.resolve(process.env.CARPETA_DIST ?? 'dist-local'); // App exportada (si no se da URL_APP).
 const CAPTURAS = process.env.CAPTURAS ?? '/tmp/capturas-e2e';
 const MAILPIT = process.env.MAILPIT ?? 'http://127.0.0.1:54324';
@@ -365,7 +367,7 @@ function volcarAlmacenamiento(p) {
 }
 
 function filasEnBase(correo) {
-  const sql = `select count(*) from public.registros r join auth.users u on u.id = r.usuario_id where u.email = '${correo.replace(/'/g, "''")}'`;
+  const sql = `select count(*) from public.registros r join auth.users u on u.id = r.usuario_id where u.email = '${enServidor(correo).replace(/'/g, "''")}'`;
   return Number(execFileSync('psql', [BASE_DATOS, '-tAc', sql]).toString().trim());
 }
 
@@ -879,7 +881,7 @@ async function grupo5(usuario) {
     await boton(e.p, 'Enviar enlace').click();
     await ver(texto(e.p, /te hemos enviado un enlace/));
     const enlace = await hasta(async () => {
-      const lista = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${usuario.correo}`)}`)).json();
+      const lista = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${enServidor(usuario.correo)}`)}`)).json();
       if (!lista.messages?.length) return null;
       const correo = await (await fetch(`${MAILPIT}/api/v1/message/${lista.messages[0].ID}`)).json();
       return (correo.HTML || correo.Text).match(/https?:\/\/[^"'\s<>)]*\/auth\/v1\/verify[^"'\s<>)]*/)?.[0].replace(/&amp;/g, '&');
@@ -938,7 +940,7 @@ async function sinTokens(p, cuando) {
 // Consulta a la base del Supabase local (solo con BD_LOCAL).
 const sql = (consulta) => execFileSync('psql', [BASE_DATOS, '-tAc', consulta]).toString().trim();
 const literal = (valor) => `'${valor.replace(/'/g, "''")}'`; // Texto entre comillas para SQL.
-const idUsuario = (correo) => `(select id from auth.users where email = ${literal(correo)})`; // Su id.
+const idUsuario = (correo) => `(select id from auth.users where email = ${literal(enServidor(correo))})`; // Su id.
 // Fotos cifradas que hay en el almacén del usuario.
 const fotosEnAlmacen = (correo) => Number(sql(`select count(*) from storage.objects where bucket_id = 'tickets' and name like ${idUsuario(correo)}::text || '/%'`));
 const esperarAlmacen = async (correo, n) => {
@@ -1468,7 +1470,7 @@ async function grupo12() {
     // Ahora se puede escribir otro código.
     await ver(visible(campoCodigo(d.p)));
     if (nombreFoto) await foto(d.p, nombreFoto, NO_VALE);
-    exigir(sql(`select count(*) from auth.users where email = ${literal(tercero.correo)}`) === '0', 'se ha creado la cuenta');
+    exigir(sql(`select count(*) from auth.users where email = ${literal(enServidor(tercero.correo))}`) === '0', 'se ha creado la cuenta');
     await d.contexto.close();
   }
 

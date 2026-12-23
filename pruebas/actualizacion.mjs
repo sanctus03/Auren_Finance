@@ -88,11 +88,11 @@ async function hasta(funcion, mensaje, ms = ESPERA) {
 const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
 async function dropboxFalso(contexto, subidas) {
   // El inicio de sesión vuelve al momento a la app con un código inventado.
-  await contexto.route(/www\.dropbox\.com\/oauth2\/authorize/, (r) => {
+  await contexto.route(/^https:\/\/www\.dropbox\.com\/oauth2\/authorize/, (r) => {
     const u = new URL(r.request().url());
     r.fulfill({ status: 302, headers: { location: `${u.searchParams.get('redirect_uri')}?code=codigo-falso&state=${u.searchParams.get('state')}` } });
   });
-  await contexto.route(/dropboxapi\.com/, async (r) => {
+  await contexto.route(/^https:\/\/(api|content)\.dropboxapi\.com\//, async (r) => {
     const u = r.request().url();
     if (r.request().method() === 'OPTIONS') return r.fulfill({ status: 204, headers: CORS });
     const json = (o) => r.fulfill({ status: 200, headers: { ...CORS, 'content-type': 'application/json' }, body: JSON.stringify(o) });
