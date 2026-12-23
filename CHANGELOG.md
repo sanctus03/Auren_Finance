@@ -46,6 +46,7 @@ La web app se **sincroniza entre el móvil y el ordenador**: entras con tu cuent
 ### Arreglos
 
 - En el navegador, si tocabas *Inicio* justo mientras cambiaban los datos, la pestaña podía salirse de la app y volver a la página anterior. Ya no pasa.
+- Ajuste posterior: en *Movimientos*, la lista podía salir en el orden en que se apuntó y repetir un día. Ahora va del más reciente al más antiguo y cada día aparece una sola vez.
 
 ### Lo que todavía no
 

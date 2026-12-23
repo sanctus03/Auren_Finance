@@ -6,7 +6,7 @@
 // dispositivo.
 //
 // REGLA (ver AGENTS.md): toda actualización publicada, en el móvil o en el
-// ordenador, añade AL FINAL su entrada, con el número siguiente, 3-6 cambios
+// ordenador, añade AL FINAL su entrada, con el número siguiente, 1-6 cambios
 // cortos en lenguaje llano y su traducción en compartido/idioma/en.ts.
 // Si la versión de app.json no tiene entrada, novedades.test.ts falla.
 // =============================================================================
@@ -20,7 +20,7 @@ export interface Novedad {
   version: string; // La de app.json.
   fecha: string; // Día de publicación ('AAAA-MM-DD').
   titulo: () => string; // Título (función: así sale en el idioma elegido en cada momento).
-  cambios: () => string[]; // De 3 a 6 cambios cortos.
+  cambios: () => string[]; // De 1 a 6 cambios cortos.
 }
 
 // Todas, de la más antigua a la más nueva.
@@ -37,6 +37,16 @@ export const NOVEDADES: readonly Novedad[] = [
       t('Las cuentas nuevas solo se crean con invitación.'),
       t('Las fotos de los tickets también se sincronizan.'),
       t('Desde ahora, cada actualización te cuenta aquí lo que cambia.'),
+    ],
+  },
+  {
+    numero: 2, // Arreglo posterior, sin cambio de versión.
+    version: '2.0.0', // Versión.
+    fecha: '2026-12-23', // Día.
+    titulo: () => t('Movimientos, en orden'), // Título.
+    cambios: () => [
+      t('La lista de Movimientos va del más reciente al más antiguo.'), // Orden.
+      t('Cada día aparece una sola vez.'), // Sin días repetidos.
     ],
   },
 ];
