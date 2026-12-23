@@ -1,5 +1,7 @@
 # Copia automática en Dropbox
 
+> Funciona junto a la sincronización: lo que llega de otro dispositivo se copia como cualquier cambio (copiar no modifica los datos, así que no hay bucles). En la copia de prueba está apagada (`src/compartido/entorno.ts`).
+
 Conectas tu Dropbox una vez y, a partir de ahí, la app sube sola una **copia cifrada** unos segundos después de cada cambio. Dropbox solo guarda un archivo que no puede leer. Está en **Ajustes → Copia de seguridad**, debajo de los botones de la copia manual, y solo en la web app.
 
 ## Cómo se usa

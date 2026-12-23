@@ -1,8 +1,8 @@
 # Auren Finance · App de control de gastos
 
-Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a mes, saber cuánto puedes gastar y ver crecer tus ahorros e inversiones. Tus datos se guardan **solo en tu móvil y cifrados**.
+Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a mes, saber cuánto puedes gastar y ver crecer tus ahorros e inversiones. Tus datos se guardan **cifrados** y, en la web app, se **sincronizan entre el móvil y el ordenador** sin que el servidor pueda leerlos.
 
-**Úsala ya:** <https://sanctus03.github.io/Auren_Finance/> (cómo instalarla en el iPhone, [más abajo](#instalarla-en-el-iphone)).
+**Úsala ya:** <https://sanctus03.github.io/Auren_Finance/> (cómo instalarla en el iPhone, [más abajo](#instalarla-en-el-iphone)). La web app **necesita una cuenta**, que se crea con una [invitación](#en-todos-tus-dispositivos); si ya tenías datos en el dispositivo, se conservan y se suben al crearla.
 
 <table>
   <tr>
@@ -14,7 +14,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
   <tr>
     <td align="center"><img src="docs/capturas/cuenta.png" width="180" alt="Cuenta de inversión con previsión" /><br /><sub>Cuenta con previsión</sub></td>
     <td align="center"><img src="docs/capturas/bloqueo.png" width="180" alt="Pantalla de bloqueo con código" /><br /><sub>Bloqueo con código</sub></td>
-    <td align="center"><img src="docs/capturas/configuracion.png" width="180" alt="Ajustes con la versión, el estado de la seguridad y Tu dinero" /><br /><sub>Ajustes</sub></td>
+    <td align="center"><img src="docs/capturas/configuracion.png" width="180" alt="Ajustes con la versión, el estado de la seguridad y la sincronización" /><br /><sub>Ajustes</sub></td>
     <td align="center"><img src="docs/capturas/configuracion-cuentas.png" width="180" alt="Configuración de cuentas" /><br /><sub>Configuración de cuentas</sub></td>
   </tr>
   <tr>
@@ -32,6 +32,12 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
   <tr>
     <td align="center"><img src="docs/capturas/personalizar-inicio.png" width="180" alt="Personalizar Inicio: un bloque levantado mientras se arrastra por sus tres rayas para cambiar el orden" /><br /><sub>Ordenar Inicio arrastrando</sub></td>
   </tr>
+  <tr>
+    <td align="center"><img src="docs/capturas/entrar.png" width="180" alt="Pantalla para entrar con correo y contraseña o crear una cuenta" /><br /><sub>Entrar</sub></td>
+    <td align="center"><img src="docs/capturas/sincronizacion.png" width="180" alt="Ajustes, apartado Sincronización: todo al día, la cuenta de ejemplo e «Invitar a alguien»" /><br /><sub>Sincronización e invitaciones</sub></td>
+    <td align="center"><img src="docs/capturas/conflictos.png" width="180" alt="Cambios por revisar: el mismo gasto con un importe distinto en el ordenador y en el iPhone" /><br /><sub>Cambios por revisar</sub></td>
+    <td align="center"><img src="docs/capturas/novedades.png" width="180" alt="Hoja «Novedades de la 2.0» con lo que trae la actualización" /><br /><sub>Novedades</sub></td>
+  </tr>
 </table>
 
 ## Índice
@@ -45,6 +51,17 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 - [Derechos de autor](#derechos-de-autor)
 
 ## Qué puedes hacer
+
+### En todos tus dispositivos
+
+- **Sincronización entre móvil y ordenador** (en la web app): entra con tu correo y contraseña y lo que apuntas en un sitio aparece en el otro en segundos, también las fotos de los tickets. Todo va **cifrado de extremo a extremo** y se guarda en servidores de la Unión Europea (Fráncfort).
+- **Funciona sin internet**: sigues apuntando y se sube al volver la conexión. En la cabecera se ve si está *Sincronizado*, si hay cambios pendientes, si no hay conexión o si ha fallado algo.
+- **Nada se pierde sin avisar**: si cambias lo mismo en dos sitios a la vez, eliges con cuál quedarte en *Cambios por revisar*. Lo que borras se borra en todos, y ante un borrado grande la app pregunta antes.
+- **La primera vez** puedes unir los datos del dispositivo con los de la cuenta sin duplicarlos; antes se guarda una copia previa.
+- **Cuentas solo con invitación**: enlaces de un solo uso que caducan a los 7 días y que crea, en *Ajustes → Invitar a alguien*, quien puede invitar. Cada persona ve solo sus datos.
+- Al crear la cuenta se te da un **código de recuperación**. Guárdalo: sin la contraseña y sin él nadie puede leer los datos.
+- **Novedades**: tras cada actualización, una hoja cuenta lo que ha cambiado (también en *Ajustes → Ver novedades*).
+- En la app nativa la sincronización todavía no está: funciona sin cuenta, con los datos solo en el dispositivo.
 
 ### Tu dinero de un vistazo
 
@@ -71,7 +88,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 - **Capacidad de gasto**: cuánto te queda este mes, cuánto puedes gastar al día y a qué ritmo vas.
 - **Objetivos de ahorro**: nombre, cantidad y fecha («Viaje a Japón: 3.000 € para junio»). La app te dice **cuánto apartar cada mes**, lo compara con lo que tu reparto dedica a ahorrar y **lo celebra** al llegar al 25, 50, 75 y 100 %. El dinero puede vivir en una cuenta (su saldo cuenta como ahorrado) o apuntarse a mano.
 - **Presupuestos por categoría**: un límite al mes para restaurantes, el súper o el ocio, con su barra en *Resumen* y un aviso en *Movimientos* al llegar al 80 % y al pasarte. Se suman a tu capacidad de gasto, no la sustituyen.
-- **Suscripciones detectadas**: la app encuentra los cargos que se repiten cada mes (Netflix, Spotify, el gimnasio…), te propone pasarlos a gastos fijos con un toque y **avisa si suben de precio**. Todo se calcula en el móvil.
+- **Suscripciones detectadas**: la app encuentra los cargos que se repiten cada mes (Netflix, Spotify, el gimnasio…), te propone pasarlos a gastos fijos con un toque y **avisa si suben de precio**. Todo se calcula en tu dispositivo.
 - **Resumen de cualquier periodo**: balance, reparto, en qué se fue el dinero (**gráfico circular en 3D**: toca un sector y se eleva) y lo que ganan tus ahorros e inversiones.
 
 ### Inversión y mercados
@@ -82,15 +99,15 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 - Un **chat de dudas** en *Inicio* (baldosa **Asistente**): pregúntale cuánto puedes gastar hoy, en qué gastas más, cómo se usa cualquier parte de la app o dudas de **ahorro, inversión, impuestos, la declaración de la renta y seguridad**. Calcula el **IRPF y el neto de tu sueldo** y lo que pagas por tus inversiones. Unas 260 respuestas con más de 1.400 formas de preguntarlas; entiende faltas de ortografía, sinónimos y preguntas encadenadas («¿y el mes pasado?»).
 - Responde con **tus propios números** y tiene **calculadoras**: IRPF del ahorro, interés compuesto, cuánto apartar para un objetivo, porcentajes y años para duplicar el dinero.
-- Funciona **sin internet y sin inteligencia artificial externa**: nada de lo que preguntas sale del móvil, y la conversación no se guarda.
+- Funciona **sin internet y sin inteligencia artificial externa**: nada de lo que preguntas sale de tu dispositivo, y la conversación no se guarda.
 
 ### Seguridad y personalización
 
 - **Datos cifrados** (AES-256) y bloqueo con **código, contraseña o Face ID** (si lo activas, Face ID salta solo al abrir la app). Se bloquea sola al salir y tapa los saldos en el selector de apps.
-- **Copia de seguridad cifrada** con contraseña, para cambiar de móvil o no perder nada (incluye las fotos de los tickets). La contraseña de la última copia sale ya puesta (guardada cifrada en el móvil).
+- **Copia de seguridad cifrada** con contraseña, para cambiar de móvil o no perder nada (incluye las fotos de los tickets). La contraseña de la última copia sale ya puesta (guardada cifrada en el dispositivo).
 - **Copia automática en Dropbox** (opcional): conectas tu Dropbox una vez y la app sube sola una copia **cifrada** tras cada cambio (una al día, las 7 últimas). Dropbox no puede leerla y la app solo ve su propia carpeta.
 - **Diseño limpio y redondeado con profundidad real**: tarjetas claras que flotan sobre el fondo con sombras suaves y reales; **cristal de verdad** (desenfocado) solo en lo que flota encima: la barra de pestañas, la cabecera al desplazar y las hojas que suben; iconos en azulejos de color de esquinas suaves; cifras en letra redondeada; títulos grandes que se recogen al bajar; botones y tarjetas que se hunden al tocarlos (las tarjetas, además, se inclinan hacia el dedo) y una pastilla que se desliza por la barra de pestañas. En *Efectos* puedes dejar las animaciones al mínimo o poner las superficies sólidas. Las reglas del diseño están en [`docs/diseno`](docs/diseno/README.md).
-- **Ajustes por apartados**: arriba la versión y el estado de la seguridad; después **tu dinero** (plantillas del reparto y **configuración de cuentas** con la unidad monetaria), **apariencia** (modo claro, oscuro o automático, efectos e **idioma español o inglés**), **seguridad y privacidad** (con el modo privado) y **datos**.
+- **Ajustes por apartados**: arriba la versión y el estado de la seguridad; después **tu dinero** (plantillas del reparto y **configuración de cuentas** con la unidad monetaria), **apariencia** (modo claro, oscuro o automático, efectos e **idioma español o inglés**), **seguridad y privacidad** (con el modo privado) y **datos**; en la web app, además, **sincronización** (tu cuenta e invitaciones).
 
 ## Instalarla en el iPhone
 
@@ -98,21 +115,23 @@ Gratis, sin App Store ni ordenador:
 
 1. Abre <https://sanctus03.github.io/Auren_Finance/> en **Safari**.
 2. Pulsa **Compartir** (el cuadrado con la flecha hacia arriba) → **Añadir a pantalla de inicio** → **Añadir**.
-3. Abre la app siempre desde el icono **Auren Finance**: se ve a pantalla completa, funciona sin conexión y tus datos se quedan en el iPhone.
+3. Abre la app siempre desde el icono **Auren Finance**: se ve a pantalla completa y funciona sin conexión.
+4. **Entra con tu cuenta** (correo y contraseña). Si aún no la tienes, pulsa *Crear una cuenta* y pega tu enlace de invitación. El enlace por sí solo se abre en Safari, que guarda los datos aparte del icono: después, en el icono, entra con el mismo correo y contraseña.
 
 Las actualizaciones llegan solas al abrir la app con conexión. Más detalles en [`web-app/README.md`](web-app/README.md).
 
-> **Si ya tenías el icono antiguo** (*Auric finance*, en la dirección `…/APP_GASTOS/`): la app se ha mudado a la dirección de arriba. Guarda una **copia de seguridad** desde el icono antiguo (*Ajustes → Sistema*; en la versión nueva está en *Ajustes → Datos*), añade la dirección nueva a la pantalla de inicio, recupera la copia y después borra el icono antiguo (al borrarlo se borran sus datos).
+> **Si ya tenías el icono antiguo** (*Auric finance*, en la dirección `…/APP_GASTOS/`): la app se ha mudado a la dirección de arriba. Guarda una **copia de seguridad** desde el icono antiguo (*Ajustes → Sistema*; en la versión nueva está en *Ajustes → Datos*), añade la dirección nueva a la pantalla de inicio, entra con tu cuenta, recupera la copia y después borra el icono antiguo (al borrarlo se borran sus datos).
 
 ## Versiones
 
-La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "1.7.0"`; las que acaban en `.0` se muestran sin él: `1.6.0` → **1.6**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión. El próximo paquete grande será la **1.8**.
+La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "2.0.0"`; las que acaban en `.0` se muestran sin él: `2.0.0` → **2.0**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión.
 
 El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANGELOG.md), y cada versión tiene su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases) (con su etiqueta `vX.Y` y el enlace para comparar con la anterior).
 
 | Versión | Qué trajo |
 | --- | --- |
-| 1.7.6 | **Nuevo diseño, más limpio y con profundidad real**: rediseño gráfico completo sin funciones nuevas. Fuera el destello que recorría cada tarjeta y todas las capas de brillo, halos, gemas y gel: tarjetas claras con sombras reales, cristal desenfocado solo en la barra de pestañas, la cabecera y las hojas, iconos en azulejos de color, cifras en letra redondeada y títulos grandes que se recogen al bajar. Gráfico circular 3D con luz y sombra realistas, gráfico de líneas como el de una app de bolsa, calendario más limpio, pantalla de bloqueo con teclado redondo y chat con burbujas. Todo lo que se toca responde igual (se hunde y vuelve con un muelle; las filas se iluminan). Cambiar de pestaña, un 23 % más rápido. |
+| 2.0 | **Tus datos, en todos tus dispositivos**: sincronización entre móvil y ordenador en la web app, con cuenta y contraseña y cifrada de extremo a extremo; funciona sin internet, los cambios a la vez se revisan sin perder nada y las fotos de los tickets también viajan. Cuentas solo con invitación y hoja de novedades tras cada actualización. |
+| 1.7.6 | **Nuevo diseño, más limpio y con profundidad real**: rediseño gráfico completo sin funciones nuevas. Fuera el destello que recorría cada tarjeta y todas las capas de brillo, halos, gemas y gel: tarjetas claras con sombras reales, cristal desenfocado solo en la barra de pestañas, la cabecera y las hojas, iconos en azulejos de color, cifras en letra redondeada y títulos grandes que se recogen al bajar. Gráfico circular 3D con luz y sombra realistas, gráfico de líneas como el de una app de bolsa, calendario más limpio, pantalla de bloqueo con teclado redondo y chat con burbujas. Todo lo que se toca responde igual (se hunde y vuelve con un muelle; las filas se iluminan). Cambiar de pestaña, un 23 % más rápido. Ajuste posterior: el ojo de las cifras, en todas las pantallas y con memoria. |
 | 1.7.5 | **Más clara, más accesible y más segura**: revisión de todas las pantallas sin funciones nuevas. Cifras con el punto de los miles siempre (8.000,00 €), «%» y «€» que no se separan de su número, filas del Plan con la cuenta entera, gráfico de Resumen más limpio, avisos en ámbar más legibles y Mercados con aviso sin conexión. Lectores de pantalla que saben qué está elegido, marcado o abierto; se puede ampliar con dos dedos. Tipos de confianza (Trusted Types) contra ataques XSS y publicación sin ejecutar programas de las librerías. Un 30 % menos de bloqueos al cambiar de pestaña. |
 | 1.7 | **Objetivos, presupuestos y privacidad**: **objetivos de ahorro** con cuánto apartar cada mes, comparación con el reparto y celebraciones al 25, 50, 75 y 100 %; **presupuestos por categoría** con barras en Resumen y avisos en Movimientos al 80 y al 100 %; **suscripciones detectadas** en tus movimientos, con un toque para pasarlas a gastos fijos y aviso de subidas de precio; **modo privado** (el ojo de Inicio oculta todas las cifras, también en el asistente); **Inicio a tu gusto** (ocultar y ordenar bloques); **fotos de tickets** cifradas en cada movimiento y dentro de la copia; **copia automática cifrada en Dropbox**. Prueba de intrusión de lo nuevo con sus arreglos (fotos "bomba" y archivos enormes rechazados). |
 | 1.6.8 | **Cristal 3D animado**: los iconos pasan a ser gemas de cristal de color con brillo, reflejo en cúpula y una franja de luz lateral (como un icono de app en relieve); tarjetas, botones y pastillas con más volumen y la misma franja de luz; botones, pestañas y tarjetas que **rebotan** al tocarlos y un **destello de luz** que recorre cada tarjeta al aparecer (se desactiva con «animaciones mínimas»). La **copia de seguridad recuerda su última contraseña** (guardada cifrada en el móvil, nunca en la copia). Textos más profesionales (gráfico circular y sectores). Mismo rendimiento. |
@@ -128,9 +147,11 @@ El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANG
 
 ## Seguridad y privacidad
 
-- Tus datos se guardan **solo en tu móvil, cifrados**. La app no se conecta a ningún banco ni envía tus datos a ningún servidor.
+- Tus datos se guardan **cifrados en tu dispositivo**. La app no se conecta a ningún banco.
+- En la web app, además, se guardan en **tu cuenta**, en Supabase (Unión Europea), **cifrados antes de salir del dispositivo**. La contraseña no se envía (solo una clave derivada de ella) y el servidor no puede leer nada: ve tu correo, cuándo sincronizas, cuántos registros y fotos hay y cuánto ocupan.
+- Solo se puede crear una cuenta con **invitación**, y cada usuario solo puede leer y escribir lo suyo.
 - Si tú la activas, la **copia automática en Dropbox** sube tus datos **ya cifrados** a la carpeta de la app en tu Dropbox: Dropbox no puede leerlos.
-- La otra conexión externa es la de la pantalla de *Inversión*, que muestra los mercados de TradingView sin enviarle nada tuyo. El **asistente** funciona sin internet: tus preguntas no salen del móvil.
+- La pantalla de *Inversión* muestra los mercados de TradingView sin enviarle nada tuyo. El **asistente** funciona sin internet: tus preguntas no salen del dispositivo.
 - Las **fotos de los tickets** se guardan cifradas como el resto, sin la ubicación ni los datos de la cámara. El **modo privado** tapa todas las cifras para quien mire tu pantalla.
 - Este repositorio solo contiene el **código**: nunca datos de nadie.
 
@@ -178,7 +199,9 @@ Ejemplo: sueldo de 2.000 €, alquiler de 600 € y reparto 70 / 20 / 10 sobre t
 
 4. Escanea el **código QR** con la cámara (iPhone) o con Expo Go (Android).
 
-> Consejo: en la pantalla de inicio pulsa **"Probar con datos de ejemplo"** para ver la app llena de datos.
+Con Expo Go se ve la app nativa, que no pide cuenta ni sincroniza.
+
+> Consejo: en la pantalla de inicio pulsa **"Usar datos de ejemplo"** para ver la app llena de datos.
 
 | Orden | Qué hace |
 | --- | --- |
@@ -187,6 +210,13 @@ Ejemplo: sueldo de 2.000 €, alquiler de 600 € y reparto 70 / 20 / 10 sobre t
 | `npm test` | Ejecuta las pruebas automáticas. |
 | `npm run typecheck` | Revisa que no haya errores de tipos. |
 | `npm run lint` | Revisa el estilo del código. |
+
+### Sincronización: base de datos y copia de prueba
+
+- La base de datos es de [Supabase](https://supabase.com): las migraciones, cómo crear la primera invitación y las pruebas de seguridad están en [`supabase/`](supabase/README.md); el diseño, en [`docs/sincronizacion.md`](docs/sincronizacion.md).
+- **Sin configurar nada, la web usa el proyecto real** (`src/features/sincronizacion/proyecto.json`). Para probar, usa un Supabase local y exporta antes `EXPO_PUBLIC_SUPABASE_URL` y `EXPO_PUBLIC_SUPABASE_CLAVE`.
+- Con `EXPO_PUBLIC_ENTORNO=prueba` se genera la **copia de prueba**: el mismo código con otro nombre, otro almacenamiento, sin Dropbox y con cuentas distintas de las reales (ver [`src/compartido/entorno.ts`](src/compartido/entorno.ts)).
+- [`pruebas/`](pruebas/README.md) maneja la web app como una persona: dos dispositivos a la vez y la actualización desde la versión publicada.
 
 ### Publicación
 
@@ -214,7 +244,10 @@ Auren_Finance/
 │   ├── capturas/         → Capturas de pantalla de este README.
 │   ├── diseno/           → Sistema de diseño: colores, sombras, cristal, componentes y movimiento.
 │   ├── revisiones/       → Revisiones completas de la app (diseño, accesibilidad, seguridad y fluidez).
-│   └── seguridad/        → Seguridad: resumen, prueba de intrusión, diseño para cuentas en servidor y regla de GitHub.
+│   ├── seguridad/        → Seguridad: resumen, pruebas de intrusión, diseño de las cuentas y regla de GitHub.
+│   └── sincronizacion.md → Diseño de la sincronización entre dispositivos.
+├── supabase/             → Base de datos de la sincronización: migraciones y pruebas de seguridad.
+├── pruebas/              → Pruebas en el navegador (dos dispositivos y actualización).
 ├── .github/
 │   ├── workflows/        → Publicación automática en GitHub Pages, registro de versiones (etiquetas y Releases) y análisis de seguridad (CodeQL).
 │   ├── versiones/        → Script que crea la etiqueta y la Release de cada versión a partir de CHANGELOG.md.
@@ -233,7 +266,7 @@ Todo el código está en `src/`, **ordenado por funcionalidades**. Cada archivo 
 ```
 src/
 ├── app/                  → Rutas (pantallas) de la app. Solo enlazan con las funcionalidades.
-│   ├── _layout.tsx       → Navegación principal (pestañas + ventanas de formularios), bloqueo e idioma.
+│   ├── _layout.tsx       → Navegación principal (pestañas + ventanas de formularios), bloqueo, sesión e idioma.
 │   ├── (pestanas)/       → Las 5 pestañas de la barra inferior.
 │   ├── cuenta/[id].tsx   → Pantalla de una cuenta (saldo, previsión y movimientos).
 │   ├── editar-cuenta/[id].tsx → Formulario de cuenta.
@@ -241,6 +274,7 @@ src/
 │   ├── importar-extracto.tsx → Importar el extracto del banco en PDF.
 │   ├── inversion.tsx     → Pantalla de inversión y mercados.
 │   ├── asistente.tsx     → Chat del asistente (se abre desde Inicio).
+│   ├── conflictos.tsx    → Cambios por revisar (hechos a la vez en dos dispositivos).
 │   ├── movimiento/[id].tsx → Formulario de gasto o ingreso.
 │   └── recurrente/[id].tsx → Formulario de ingreso mensual o gasto fijo.
 │
@@ -268,9 +302,11 @@ src/
 │   ├── privacidad/       → Modo privado: el ojo de todas las pantallas, que se recuerda, y ocultar al volver a la app.
 │   ├── copia-seguridad/  → Guardar y recuperar todos los datos en un archivo cifrado.
 │   ├── copia-nube/       → Copia automática cifrada en Dropbox (PKCE, sin secretos).
+│   ├── sincronizacion/   → Cuenta, entrada, invitaciones, cifrado y sincronización entre dispositivos.
+│   ├── novedades/        → Hoja con lo que trae cada actualización.
 │   └── configuracion/    → Página de Ajustes: estado, tu dinero (reparto, cuentas, moneda), apariencia (modo, efectos, idioma), seguridad y datos.
 │
-├── datos/                → Dónde y cómo se guardan los datos en el móvil.
+├── datos/                → Dónde y cómo se guardan los datos en el dispositivo.
 │   ├── almacen.ts        → Estado global de la app y sus acciones.
 │   ├── migraciones.ts    → Adapta los datos guardados con versiones anteriores.
 │   ├── datosEjemplo.ts   → Datos de prueba.
@@ -306,6 +342,7 @@ Dentro de cada funcionalidad se repite la misma estructura:
 - [Expo](https://expo.dev) SDK 58 + React Native + TypeScript: una sola base de código para iPhone, Android y web.
 - [Expo Router](https://docs.expo.dev/router/introduction/): navegación por archivos.
 - [Zustand](https://zustand.docs.pmnd.rs): estado de la app guardado en el dispositivo (cifrado en la web app con la Web Crypto API del navegador).
+- [Supabase](https://supabase.com): cuentas y almacén cifrado de la sincronización (solo en la web app).
 - [Jest](https://jestjs.io): pruebas automáticas.
 
 ## Derechos de autor

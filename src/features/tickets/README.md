@@ -1,6 +1,6 @@
 # Tickets adjuntos
 
-En el formulario de un gasto o ingreso puedes guardar **hasta 3 fotos del ticket o la factura**. Se guardan **cifradas** en el dispositivo con la misma llave que el resto de tus datos y van dentro de la **copia de seguridad cifrada** (la manual y la automática en Dropbox). Llega en la **1.7** y solo en la **web app** (la app nativa aún no tiene la bóveda cifrada, así que allí no se ofrece).
+En el formulario de un gasto o ingreso puedes guardar **hasta 3 fotos del ticket o la factura**. Se guardan **cifradas** en el dispositivo con la misma llave que el resto de tus datos, se copian cifradas a tus otros dispositivos (ver `../sincronizacion/fotos.ts`) y van dentro de la **copia de seguridad cifrada**. Llega en la **1.7** y solo en la **web app** (la app nativa aún no tiene la bóveda cifrada, así que allí no se ofrece).
 
 ## Cómo se usa
 
@@ -16,7 +16,7 @@ En el formulario de un gasto o ingreso puedes guardar **hasta 3 fotos del ticket
 - **Solo JPEG** de como mucho 1,5 MB y con un **id seguro** (letras, números y guiones): lo demás se rechaza, también al leer una copia.
 - Al **poner o quitar el código**, las fotos se vuelven a cifrar con la llave nueva **a la vez** que los datos (`recifrarTickets`, desde `rotarLlave`).
 - Para verlas se descifran **solo en memoria** y se enseñan con una dirección `blob:` que se **libera** al cerrar la miniatura o el visor.
-- **Fotos huérfanas** (`sincronizar.ts`): cuando una foto deja de estar en algún movimiento (lo borras, quitas la foto, cargas el ejemplo, recuperas una copia o borras todo), su archivo cifrado se borra. Al abrir la app se borran también las que se quedaron sin movimiento (salvo las recién guardadas en esa sesión).
+- **Fotos huérfanas** (`sincronizar.ts`): cuando una foto deja de estar en algún movimiento y en algún conflicto pendiente (lo borras, quitas la foto, cargas el ejemplo, recuperas una copia o borras todo), su archivo cifrado se borra. Al abrir la app se borran también las que se quedaron sin movimiento (salvo las recién guardadas en esa sesión).
 - En la **copia de seguridad** van como Base64 dentro del JSON que se cifra con la contraseña de la copia (formato 4). Al leer una copia, solo se aceptan fotos JPEG que use algún movimiento, sin repetir y de tamaño razonable.
 
 ## Archivos

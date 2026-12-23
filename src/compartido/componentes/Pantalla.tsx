@@ -34,6 +34,9 @@ import { anchoMaximo, crearEstilos, espacio } from '../tema';
 import { ALTO_CABECERA, ALTO_CABECERA_LOGO, CabeceraCristal, UMBRAL_LOGO, UMBRAL_TITULO } from '../cristal/CabeceraCristal';
 // Fondo con el aura (solo en el móvil).
 import { FondoAura } from '../cristal/FondoAura';
+// Indicador de sincronización y marca de versión de prueba (cabecera de las pestañas).
+import { IndicadorSync } from '@/features/sincronizacion/IndicadorSync';
+import { MarcaPrueba } from '@/features/sincronizacion/MarcaPrueba';
 // Animación de entrada.
 import { Aparecer } from '../efectos/Aparecer';
 // Hueco que ocupa la barra de pestañas flotante.
@@ -43,6 +46,8 @@ import { huecoBarraPestanas } from '../cristal/BarraPestanas';
 const PASO_CASCADA = 35;
 // Como mucho se retrasan los 6 primeros bloques (el resto entra a la vez, ya fuera de la vista).
 const MAXIMO_CASCADA = 6;
+// Desplazamiento entre el que el título grande pasa por debajo de la marca «Prueba» (entonces se esconde).
+const TITULO_BAJO_MARCA = { desde: 8, hasta: 90 };
 // Pasado este tiempo desde que se abre la pantalla, lo que aparezca nuevo entra sin retraso.
 const VENTANA_CASCADA = 900;
 
@@ -84,6 +89,8 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
   const conCabecera = Boolean(titulo || centro);
   // ¿El contenido ya ha bajado lo bastante? (para enseñar el cristal de la barra).
   const [bajado, setBajado] = useState(false);
+  // ¿El título grande está pasando justo por donde está la marca «Prueba»?
+  const [tapariaTitulo, setTapariaTitulo] = useState(false);
   // Referencia al scroll (para subir arriba al tocar otra vez la pestaña).
   const scroll = useRef<ScrollViewInstance>(null);
   // Última posición del scroll (para devolverla al volver a una pestaña congelada, que se saca de la página).
@@ -118,6 +125,12 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
     const ahora = evento.nativeEvent.contentOffset.y > (centro ? UMBRAL_LOGO : UMBRAL_TITULO);
     // Solo si cambia.
     if (ahora !== bajado) setBajado(ahora);
+    // Posición actual.
+    const y = evento.nativeEvent.contentOffset.y;
+    // ¿La marca quedaría encima del título grande? (solo en las pantallas que lo tienen).
+    const tapa = Boolean(titulo) && y > TITULO_BAJO_MARCA.desde && y < TITULO_BAJO_MARCA.hasta;
+    // Solo si cambia.
+    if (tapa !== tapariaTitulo) setTapariaTitulo(tapa);
   }
 
   // Hueco de arriba: la barra compacta (si hay); el título grande ya cuenta como contenido.
@@ -161,7 +174,36 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
         </View>
       </ScrollView>
       {/* Barra compacta de cristal (pestañas): transparente en reposo. */}
-      {conCabecera ? <CabeceraCristal titulo={titulo} centro={centro} derecha={accion} conFondo={bajado} /> : null}
+      {conCabecera ? (
+        <CabeceraCristal
+          titulo={titulo} // Título pequeño.
+          centro={centro} // Logo.
+          izquierda={
+            !enPestanas ? undefined : centro ? ( // Fuera de las pestañas no hay nada a la izquierda.
+              <View style={estilos.apilado}>
+                <MarcaPrueba />
+                <IndicadorSync />
+              </View> // Con logo en el centro (Inicio) van uno encima de otro, para no taparlo.
+            ) : (
+              // Mientras el título pasa por debajo, la marca se esconde (conserva su hueco: nada se mueve).
+              <View style={tapariaTitulo ? estilos.invisible : null} aria-hidden={tapariaTitulo}>
+                <MarcaPrueba />
+              </View>
+            )
+          } // «Prueba» (y en Inicio también el estado).
+          derecha={
+            enPestanas && !centro ? (
+              <View style={estilos.derecha}>
+                <IndicadorSync compacto={bajado || tapariaTitulo} />
+                {accion}
+              </View>
+            ) : (
+              accion
+            )
+          } // Estado de la sincronización y botón de la pantalla.
+          conFondo={bajado} // Cristal.
+        />
+      ) : null}
       {/* Elemento flotante, si lo hay. */}
       {flotante}
     </View>
@@ -172,6 +214,12 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
 const useEstilos = crearEstilos((c) => ({
   // Ocupa todo el alto disponible; transparente para que se vea el aura.
   contenedor: { flex: 1, backgroundColor: 'transparent' },
+  // «Prueba» y el indicador apilados a la izquierda del logo, los dos del mismo ancho.
+  apilado: { alignItems: 'stretch', gap: 4 },
+  // Oculta sin dejar de ocupar su sitio.
+  invisible: { opacity: 0 },
+  // Indicador y botón de la cabecera en fila.
+  derecha: { flexDirection: 'row', alignItems: 'center', gap: espacio.s },
   // Margen lateral del contenido (arriba y abajo se calculan según la cabecera y la barra).
   contenido: { paddingHorizontal: espacio.l },
   // Fila del título grande, con el mismo ancho máximo que la columna.

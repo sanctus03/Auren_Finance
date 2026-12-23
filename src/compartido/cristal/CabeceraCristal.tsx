@@ -37,11 +37,12 @@ interface Props {
   titulo?: string; // Título pequeño centrado (solo se ve cuando aparece el cristal).
   centro?: ReactNode; // Algo centrado en lugar del título (el logo de Inicio).
   derecha?: ReactNode; // Botón o elemento a la derecha.
+  izquierda?: ReactNode; // Elemento pequeño a la izquierda (la marca «Prueba»).
   conFondo: boolean; // ¿Se ve el cristal? (true cuando el título grande ya se ha ido).
 }
 
 // Componente de la cabecera.
-export function CabeceraCristal({ titulo, centro, derecha, conFondo }: Props) {
+export function CabeceraCristal({ titulo, centro, derecha, izquierda, conFondo }: Props) {
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Margen de arriba del móvil.
@@ -70,6 +71,8 @@ export function CabeceraCristal({ titulo, centro, derecha, conFondo }: Props) {
             </Text>
           </View>
         )}
+        {/* Elemento de la izquierda (si hay). */}
+        {izquierda}
         {/* Elemento de la derecha (si hay). */}
         {derecha ? <View style={estilos.derecha}>{derecha}</View> : null}
       </View>

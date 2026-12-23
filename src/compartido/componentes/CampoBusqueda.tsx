@@ -78,5 +78,12 @@ const useEstilos = crearEstilos((c) => ({
   // Con el foco: anillo del color de la marca.
   cajaEnfocada: { boxShadow: `0 0 0 2px ${c.primario}` },
   // Entrada que ocupa el espacio sobrante.
-  entrada: { flex: 1, paddingVertical: espacio.s + 3, fontSize: tipografia.campo, color: c.texto, outlineWidth: 0 }, // 16 px: sin zoom al escribir.
+  entrada: {
+    flex: 1, // Ocupa el sitio libre.
+    paddingVertical: espacio.s + 3, // Relleno vertical.
+    fontSize: tipografia.campo, // 16 px: sin zoom al escribir.
+    color: c.texto, // Color del texto.
+    outlineWidth: 0, // Sin contorno (móvil).
+    ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null), // Web: sin el recuadro negro del navegador (el anillo del foco lo dibuja la caja).
+  },
 }));

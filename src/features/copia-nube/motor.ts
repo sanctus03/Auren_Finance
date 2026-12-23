@@ -24,7 +24,7 @@ import { ErrorDropbox, type ArchivoNube, type TipoErrorDropbox } from './dropbox
 // Cuándo se sube.
 import { crearProgramador, type Temporizador } from './programador';
 
-// Segundos que se esperan desde el último cambio antes de subir.
+// Milisegundos que se esperan desde el último cambio antes de subir (5 segundos).
 export const ESPERA_SUBIDA_MS = 5000;
 
 // Problemas que puede tener la copia automática (para mostrar un aviso claro).

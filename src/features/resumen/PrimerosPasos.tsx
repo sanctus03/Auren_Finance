@@ -87,7 +87,7 @@ export function PrimerosPasos() {
         </Pulsable>
       ))}
       {/* Botón para probar la app con datos de ejemplo. */}
-      <Boton titulo={t('Probar con datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
+      <Boton titulo={t('Usar datos de ejemplo')} icono="flask-outline" variante="secundario" onPress={probarConEjemplo} />
     </Tarjeta>
   );
 }

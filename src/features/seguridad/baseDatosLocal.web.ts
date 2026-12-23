@@ -12,8 +12,10 @@
 // baseDatosLocal.ts.
 // =============================================================================
 
+// Nombres de almacenamiento (app real o prueba).
+import { NOMBRES } from '@/compartido/entorno';
 // Nombre de la base de datos en el navegador.
-const NOMBRE_BD = 'auric-boveda';
+const NOMBRE_BD = NOMBRES.boveda; // 'auric-boveda' en la app real.
 // Nombre del "almacén" (tabla) donde guardamos todo como clave → valor.
 const ALMACEN = 'boveda';
 

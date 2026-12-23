@@ -128,5 +128,6 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
     suscripcionesIgnoradas: [], // Ninguna suscripción descartada.
     inicio: DISENO_INICIAL, // Inicio como siempre (al cargar el ejemplo se mantiene el del usuario).
     privadoAlAbrir: false, // Sin modo privado (al cargar el ejemplo se mantiene el del usuario).
+    conflictos: [], // El ejemplo no trae conflictos.
   };
 }

@@ -1,0 +1,51 @@
+// =============================================================================
+// NOVEDADES DE CADA ACTUALIZACIÓN
+// -----------------------------------------------------------------------------
+// La lista de lo que trae cada actualización publicada, de la más antigua a la
+// más nueva. Al abrir la app salen las que aún no se hayan visto en este
+// dispositivo.
+//
+// REGLA (ver AGENTS.md): toda actualización publicada, en el móvil o en el
+// ordenador, añade AL FINAL su entrada, con el número siguiente, 3-6 cambios
+// cortos en lenguaje llano y su traducción en compartido/idioma/en.ts.
+// Si la versión de app.json no tiene entrada, novedades.test.ts falla.
+// =============================================================================
+
+// Traducción de los textos de la pantalla al idioma elegido.
+import { t } from '@/compartido/idioma/traducir';
+
+// Una actualización publicada.
+export interface Novedad {
+  numero: number; // Creciente: 1, 2, 3... (es lo que se recuerda como «visto»).
+  version: string; // La de app.json.
+  fecha: string; // Día de publicación ('AAAA-MM-DD').
+  titulo: () => string; // Título (función: así sale en el idioma elegido en cada momento).
+  cambios: () => string[]; // De 3 a 6 cambios cortos.
+}
+
+// Todas, de la más antigua a la más nueva.
+export const NOVEDADES: readonly Novedad[] = [
+  {
+    numero: 1, // Primera entrada.
+    version: '2.0.0', // Versión.
+    fecha: '2026-12-23', // Día.
+    titulo: () => t('Tus datos, en todos tus dispositivos'),
+    cambios: () => [
+      t('Lo que apuntas en el móvil aparece en el ordenador, y al revés.'),
+      t('Entras con tu cuenta y contraseña. Todo viaja cifrado: nadie más puede leerlo.'),
+      t('Sin internet puedes seguir trabajando: se sube al volver la conexión.'),
+      t('Las cuentas nuevas solo se crean con invitación.'),
+      t('Las fotos de los tickets también se sincronizan.'),
+      t('Desde ahora, cada actualización te cuenta aquí lo que cambia.'),
+    ],
+  },
+];
+
+// El número de la más nueva.
+export const ULTIMA_NOVEDAD: number = NOVEDADES[NOVEDADES.length - 1].numero;
+
+// Las que faltan por ver (vista = null: nunca se ha visto ninguna). La más nueva, primero.
+export function novedadesPendientes(vista: number | null, lista: readonly Novedad[] = NOVEDADES): Novedad[] {
+  // Las de número mayor que la última vista.
+  return lista.filter((n) => n.numero > (vista ?? 0)).reverse();
+}

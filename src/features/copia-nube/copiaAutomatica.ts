@@ -11,6 +11,7 @@
 //
 // Las pantallas leen cómo va todo con el hook useCopiaNube.
 // Solo funciona en la web app (con cifrado): en la app nativa no se muestra.
+// En la copia de prueba está apagada (ver src/compartido/entorno.ts).
 // =============================================================================
 
 // Configuración de la app (para saber la carpeta de la web).
@@ -19,6 +20,9 @@ import Constants from 'expo-constants';
 import { Platform } from 'react-native';
 // Almacén de estado sencillo.
 import { create } from 'zustand';
+
+// Nombres de almacenamiento y si se ofrece Dropbox (app real o prueba).
+import { DROPBOX_PERMITIDO, NOMBRES } from '@/compartido/entorno';
 
 // Datos de la app y su forma.
 import { DATOS_INICIALES, useAlmacen, type DatosGuardados } from '@/datos/almacen';
@@ -34,8 +38,8 @@ import { copiasOrdenadas } from './copiasDiarias';
 import { canjearCodigo, ClienteDropbox, direccionAutorizacion, ErrorDropbox, type ArchivoNube, type SesionDropbox } from './dropbox';
 // Motor de la copia automática.
 import { crearMotor, datosVacios, ErrorNube, type EstadoMotor, type MotorCopiaNube } from './motor';
-// Fotos de los tickets para meterlas en la copia (1.7).
-import { idsDeMovimientos, leerTicketsParaCopia } from '@/features/tickets/almacenTickets';
+// Fotos de los tickets para meterlas en la copia (1.7), las mismas que en la copia de Ajustes.
+import { adjuntosDeCopia } from '@/features/copia-seguridad/copiaCompleta';
 // Inicio de sesión seguro (PKCE).
 import { crearSolicitudPkce } from './pkce';
 
@@ -43,14 +47,14 @@ import { crearSolicitudPkce } from './pkce';
 // sesión que ve cualquiera): con PKCE no hace falta ningún secreto. El "App secret" NUNCA va aquí.
 export const CLAVE_APP_DROPBOX = 'kij59yue2poy5ew';
 // Nombre en el almacenamiento del navegador del verificador PKCE mientras estás en Dropbox.
-const CLAVE_PKCE = 'auric-nube-pkce';
+const CLAVE_PKCE = NOMBRES.nubePkce; // 'auric-nube-pkce' en la app real.
 // Nombre en el almacenamiento del navegador del estado de la copia (solo fechas, nada sensible).
-const CLAVE_ESTADO = 'auric-nube-estado';
+const CLAVE_ESTADO = NOMBRES.nubeEstado; // 'auric-nube-estado' en la app real.
 // Minutos que vale un inicio de sesión empezado (después, el verificador se tira).
 const CADUCIDAD_PKCE_MS = 15 * 60_000;
 
-// ¿Hay copia en la nube en este dispositivo? (solo en la web app y con cifrado).
-export const NUBE_DISPONIBLE = Platform.OS === 'web' && typeof window !== 'undefined' && cifradoDisponible();
+// ¿Hay copia en la nube en este dispositivo? (solo en la web app y con cifrado; nunca en la copia de prueba).
+export const NUBE_DISPONIBLE = DROPBOX_PERMITIDO && Platform.OS === 'web' && typeof window !== 'undefined' && cifradoDisponible();
 
 // Lo que las pantallas ven de la copia en la nube.
 export interface EstadoNube extends EstadoMotor {
@@ -198,7 +202,7 @@ async function arrancar(sesion: SesionDropbox): Promise<void> {
       return leerContrasenaCopia(llave);
     },
     leerDatos: () => useAlmacen.getState(), // Datos actuales.
-    leerAdjuntos: (datos) => leerTicketsParaCopia(idsDeMovimientos(datos.movimientos)), // Fotos de sus tickets (1.7).
+    leerAdjuntos: adjuntosDeCopia, // Fotos de sus tickets (1.7).
     estadoInicial: { ultimaCopia: guardado.ultimaCopia ?? null, pendiente: guardado.pendiente === true }, // Estado guardado.
     // Cada cambio de estado se enseña en pantalla y se guarda (solo la fecha y si hay algo pendiente).
     alCambiarEstado: (estado) => {

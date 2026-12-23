@@ -228,7 +228,7 @@ export default function FormularioCuenta() {
         <Icono nombre="lock-closed-outline" tamano={16} color={colores.textoSecundario} />
         {/* Texto de la nota. */}
         <Text style={[texto.secundario, estilos.flexible]}>
-          {t('Tus datos se guardan solo en este dispositivo. La app nunca te pedirá las claves de tu banco.')}</Text>
+          {t('Tus datos se guardan cifrados. La app nunca te pedirá las claves de tu banco.')}</Text>
       </View>
     </Pantalla>
   );

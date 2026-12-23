@@ -8,8 +8,8 @@
 // Usamos la librería "zustand" para el estado y su complemento "persist" para
 // que los datos se guarden automáticamente en el propio móvil. En la web app se
 // guardan CIFRADOS (ver src/features/seguridad); en la app nativa, en
-// AsyncStorage. Los datos NO salen del dispositivo: no hay servidor ni
-// conexión con bancos.
+// AsyncStorage. No hay conexión con bancos. Además, en la web se sincronizan
+// CIFRADOS entre tus dispositivos (ver features/sincronizacion).
 // =============================================================================
 
 // useSyncExternalStore permite a un componente "escuchar" un valor que vive fuera de React.
@@ -19,6 +19,8 @@ import { create } from 'zustand';
 // persist guarda el almacén en el dispositivo; createJSONStorage lo convierte en texto.
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+// Nombres de almacenamiento (app real o prueba).
+import { NOMBRES } from '@/compartido/entorno';
 // Utilidades de fechas.
 import { mesActual } from '@/compartido/fechas';
 // Redondeo a céntimos.
@@ -52,6 +54,8 @@ import { cambiarLimite } from '@/features/presupuestos/calculos';
 import type { Presupuesto } from '@/features/presupuestos/tipos';
 // Tipos y valor inicial del reparto.
 import { REPARTO_INICIAL, type BaseReparto, type Reparto } from '@/features/reparto/tipos';
+// Conflictos de la sincronización y la parte de los datos que se sincroniza (solo tipos).
+import type { Conflicto, DatosSincronizables } from '@/features/sincronizacion/tipos';
 // Tipo de la apariencia (modo claro, oscuro o automático). Solo el tipo, para no crear dependencias circulares.
 import type { Apariencia } from '@/compartido/tema';
 // Idiomas de la app y lectura del idioma guardado.
@@ -88,6 +92,8 @@ export interface DatosGuardados {
   suscripcionesIgnoradas: string[]; // Suscripciones detectadas (y avisos de subida) que el usuario ha descartado.
   inicio: DisenoInicio; // Qué bloques de Inicio se ven y en qué orden.
   privadoAlAbrir: boolean; // Si es true, la app se abre con las cifras ocultas (modo privado).
+  // ----- Sincronización -----
+  conflictos: Conflicto[]; // Cambios dobles pendientes de que el usuario elija (no van en las copias de seguridad).
 }
 
 // -----------------------------------------------------------------------------
@@ -136,6 +142,7 @@ interface Acciones {
   cargarDatosEjemplo: () => void; // Rellena la app con datos de prueba.
   restaurarDatos: (datos: DatosGuardados) => void; // Sustituye todo por los datos de una copia de seguridad.
   borrarTodo: () => void; // Elimina todos los datos.
+  aplicarSincronizados: (datos: DatosSincronizables) => void; // Sustituye la parte sincronizada con lo que dice el motor.
 }
 
 // El estado completo: datos guardados + periodo que se está viendo + modo privado + acciones.
@@ -160,6 +167,7 @@ export const DATOS_INICIALES: DatosGuardados = {
   suscripcionesIgnoradas: [], // Ninguna suscripción descartada.
   inicio: DISENO_INICIAL, // Inicio con todos sus bloques en el orden de siempre.
   privadoAlAbrir: false, // La app se abre con las cifras a la vista.
+  conflictos: [], // Sin conflictos por revisar.
 };
 
 // Copia de la apariencia y el idioma guardada aparte (para la pantalla de bloqueo, antes de descifrar).
@@ -171,6 +179,24 @@ function reemplazarOAnadir<T extends { id: string }>(lista: T[], elemento: T): T
   const existe = lista.some((actual) => actual.id === elemento.id);
   // Si existe, lo sustituimos; si no, lo añadimos al final.
   return existe ? lista.map((actual) => (actual.id === elemento.id ? elemento : actual)) : [...lista, elemento];
+}
+
+// -----------------------------------------------------------------------------
+// Identificadores de lo que la app crea sola
+// -----------------------------------------------------------------------------
+// Dos dispositivos que apunten lo mismo (intereses de un mes, cobro de un fijo) deben usar el mismo id,
+// para que al sincronizar sea UN movimiento y no dos (ver docs/sincronizacion.md).
+
+// Id del movimiento de intereses de una cuenta en un mes ('AAAA-MM').
+export const idIntereses = (cuentaId: string, mes: string) => `intereses-${cuentaId}-${mes}`;
+// Id del cobro o pago de un ingreso mensual o gasto fijo en un mes.
+export const idFijo = (recurrenteId: string, mes: string) => `fijo-${recurrenteId}-${mes}`;
+
+// Devuelve el id fijo si está libre; si ya lo usa otro movimiento (por ejemplo, le cambiaron la fecha
+// a mano), uno nuevo, para no sustituir nunca un movimiento existente.
+function idLibre(movimientos: Movimiento[], id: string): string {
+  // ¿Lo tiene ya algún movimiento?
+  return movimientos.some((m) => m.id === id) ? crearId() : id;
 }
 
 // -----------------------------------------------------------------------------
@@ -229,7 +255,7 @@ export const useAlmacen = create<EstadoApp>()(
             get().guardarMovimiento(
               existente
                 ? { ...existente, importe: redondear(existente.importe + pago.importe), fecha: pago.ultimaFecha } // Actualizado.
-                : crearMovimientoIntereses(cuenta, pago, crearId()), // Nuevo.
+                : crearMovimientoIntereses(cuenta, pago, idLibre(get().movimientos, idIntereses(cuenta.id, pago.mes))), // Nuevo (con id fijo).
             );
           }
           // Guardamos hasta qué día está calculado y la fracción de céntimo pendiente.
@@ -331,7 +357,7 @@ export const useAlmacen = create<EstadoApp>()(
           // Buscamos el recurrente.
           const recurrente = estado.recurrentes.find((r) => r.id === recurrenteId);
           // Si existe, creamos su movimiento real (que también ajusta el saldo de la cuenta).
-          if (recurrente) estado.guardarMovimiento(crearMovimientoDeRecurrente(recurrente, mes, crearId()));
+          if (recurrente) estado.guardarMovimiento(crearMovimientoDeRecurrente(recurrente, mes, idLibre(estado.movimientos, idFijo(recurrente.id, mes))));
         }
         // Si hay que desmarcarlo, borramos sus movimientos de ese mes (y se corrige el saldo).
         if (!marcado) existentes.forEach((m) => estado.eliminarMovimiento(m.id));
@@ -441,14 +467,16 @@ export const useAlmacen = create<EstadoApp>()(
           rango: null, // Sin rango.
         })),
       // Sustituye todos los datos por los de una copia de seguridad y vuelve al mes actual.
-      restaurarDatos: (datos) => set({ ...datos, mesSeleccionado: mesActual(), rango: null }),
+      restaurarDatos: (datos) => set({ ...datos, conflictos: [], mesSeleccionado: mesActual(), rango: null }),
+      // Aplica lo que ha juntado el motor de sincronización (solo los datos que viajan entre dispositivos).
+      aplicarSincronizados: (datos) => set({ ...datos }),
       // Vuelve a dejar la app vacía, como recién instalada (se mantienen la apariencia y el idioma elegidos).
       borrarTodo: () =>
         set((estado) => ({ ...DATOS_INICIALES, apariencia: estado.apariencia, idioma: estado.idioma, mesSeleccionado: mesActual(), rango: null })),
     }),
     {
       // Nombre con el que se guardan los datos en el dispositivo.
-      name: 'cuentas-claras-datos',
+      name: NOMBRES.datos, // 'cuentas-claras-datos' en la app real (src/compartido/entorno.ts).
       // Guardamos en formato JSON en el almacenamiento del dispositivo (cifrado en la web).
       storage: createJSONStorage(() => crearAlmacenamientoDatos()),
       // Si los datos guardados no se pueden leer (por ejemplo, cifrado dañado), mostramos la pantalla de error
@@ -482,6 +510,7 @@ export const useAlmacen = create<EstadoApp>()(
         // El ojo es un ajuste de este dispositivo: se guarda, pero no está en DatosGuardados ni en DATOS_INICIALES
         // para que no vaya en la copia de seguridad y tocarlo no provoque una subida a Dropbox.
         modoPrivado: estado.modoPrivado, // ¿Cifras ocultas ahora?
+        conflictos: estado.conflictos, // Conflictos por revisar.
       }),
     },
   ),

@@ -13,16 +13,23 @@
 // Almacén de datos de la app.
 import { useAlmacen } from '@/datos/almacen';
 // Fotos de los tickets: leerlas para la copia y guardarlas al recuperar.
-import { guardarTicketsDeCopia, idsDeMovimientos, leerTicketsParaCopia } from '@/features/tickets/almacenTickets';
+import { guardarTicketsDeCopia, idsDeMovimientos, leerTicketsParaCopia, type AdjuntoCopia } from '@/features/tickets/almacenTickets';
 // Crear el texto de la copia (cifrada o no) y el tipo de una copia leída.
 import { crearTextoCopia, crearTextoCopiaCifrada, type CopiaLeida } from './copia';
+
+// Las fotos de los tickets que van en una copia de esos datos (descifradas solo en memoria; ninguna si aquí
+// no hay fotos). La única forma de elegirlas: la usan la copia de Ajustes, la de Dropbox y la copia previa.
+export function adjuntosDeCopia(datos: { movimientos: { tickets?: string[] }[] }): Promise<AdjuntoCopia[]> {
+  // Las de sus movimientos.
+  return leerTicketsParaCopia(idsDeMovimientos(datos.movimientos));
+}
 
 // Crea el texto de la copia CIFRADA con todos los datos actuales y las fotos de sus tickets.
 export async function crearCopiaCifradaCompleta(ahora: Date, contrasena: string): Promise<string> {
   // Datos actuales de la app.
   const datos = useAlmacen.getState();
   // Fotos de los tickets que usan sus movimientos.
-  const adjuntos = await leerTicketsParaCopia(idsDeMovimientos(datos.movimientos));
+  const adjuntos = await adjuntosDeCopia(datos);
   // Copia cifrada con todo.
   return crearTextoCopiaCifrada(datos, ahora, contrasena, adjuntos);
 }

@@ -1,6 +1,6 @@
 # Web app (instalar en el iPhone sin App Store)
 
-Esta carpeta contiene todo lo necesario para publicar **Auren Finance** como una **web app**: una página web que, al añadirla a la pantalla de inicio del iPhone, se abre como una app normal (con su icono, a pantalla completa y sin las barras de Safari), funciona **sin conexión** y guarda los datos **solo en el iPhone**.
+Esta carpeta contiene todo lo necesario para publicar **Auren Finance** como una **web app**: una página web que, al añadirla a la pantalla de inicio del iPhone, se abre como una app normal (con su icono, a pantalla completa y sin las barras de Safari), funciona **sin conexión** y guarda los datos **cifrados en el dispositivo** (y, con tu cuenta, sincronizados cifrados entre tus dispositivos).
 
 La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `main` (lo hace el flujo [`.github/workflows/publicar-web.yml`](../.github/workflows/publicar-web.yml)).
 
@@ -11,13 +11,14 @@ La app se publica gratis en **GitHub Pages** cada vez que se actualiza la rama `
 3. Elige **Añadir a pantalla de inicio** y pulsa **Añadir**.
 4. Abre la app siempre desde el nuevo icono **Auren Finance**.
 
-> Importante: los datos de la app abierta desde el icono son **distintos** de los de Safari. Usa siempre el icono. Para pasar datos de un sitio a otro (o a otro móvil), usa **Ajustes → Copia de seguridad**.
+> Importante: los datos de la app abierta desde el icono son **distintos** de los de Safari. Usa siempre el icono. Para tener tus datos en otro sitio (o en otro móvil), entra allí con tu cuenta; los que aún no estén en ella se pasan con **Ajustes → Copia de seguridad**.
 
 ## Archivos
 
 | Archivo | Qué hace |
 | --- | --- |
 | `preparar-web-app.mjs` | Se ejecuta después de `expo export -p web`. Añade los iconos, el manifiesto, las etiquetas para el iPhone, el service worker, `404.html` y `.nojekyll` a la carpeta `dist/`. |
+| `entorno.js` | Lo que cambia en la app de prueba (`EXPO_PUBLIC_ENTORNO=prueba`): nombre, identificadores y prefijo de la caché. Lo usan `app.config.js` y `preparar-web-app.mjs`, que además escribe en la CSP las direcciones permitidas (Dropbox y Supabase). |
 | `sw-plantilla.js` | Plantilla del **service worker**: el programa que guarda una copia de la app en el móvil para que abra al instante y funcione sin conexión. |
 | `iniciar-web-app.js` | Programa de arranque de la web. Al publicar se guarda como `iniciar-web-app-<huella>.js` (la huella cambia con su contenido), para que ningún service worker antiguo lo encuentre en su copia vieja. |
 | `iconos/` | Iconos de la app para la pantalla de inicio (iPhone y Android). |
@@ -59,4 +60,4 @@ La primera vez que se abre la app, el **service worker** descarga y guarda todos
 - **El resto de archivos** (código, iconos, fuentes) salen siempre de la copia guardada, así la app abre al instante. Se busca primero en la copia de la versión actual y solo después en la anterior, para no mezclar archivos de dos versiones.
 - **Cuando se publica una versión nueva**, el service worker la descarga solo y la usa la siguiente vez que se abre la app. Si no ves un cambio, cierra la app del todo y vuelve a abrirla.
 
-Tus datos (cuentas, movimientos...) no forman parte de esta copia: se guardan aparte, en el almacenamiento del navegador, y nunca salen del dispositivo.
+Tus datos (cuentas, movimientos...) no forman parte de esta copia: se guardan aparte, en el almacenamiento del navegador, y solo salen del dispositivo cifrados (sincronización y copia en Dropbox).

@@ -8,7 +8,7 @@ import { leerApariencia, migrarDatos, VERSION_DATOS } from './migraciones';
 import { DISENO_INICIAL } from '@/features/inicio/diseno';
 
 // Lo que las migraciones a las versiones 5 (app 1.7) y 6 (ojo recordado) añaden a cualquier dato anterior.
-const NOVEDADES_17 = { objetivos: [], presupuestos: [], suscripcionesIgnoradas: [], inicio: DISENO_INICIAL, privadoAlAbrir: false, modoPrivado: false };
+const NOVEDADES_17 = { objetivos: [], presupuestos: [], suscripcionesIgnoradas: [], inicio: DISENO_INICIAL, privadoAlAbrir: false, modoPrivado: false, conflictos: [] };
 
 // Pruebas de la migración de los datos guardados.
 describe('migrarDatos', () => {
@@ -63,12 +63,26 @@ describe('migrarDatos', () => {
   // De la versión 5 a la 6 el ojo pasa a guardarse, según lo que se hubiera elegido.
   it.each([true, false])('pasa de la versión 5 a la 6 con «al abrir» = %s', (alAbrir) => {
     // Las cifras empiezan como se abría la app y la opción queda apagada.
-    expect(migrarDatos({ privadoAlAbrir: alAbrir }, 5)).toEqual({ privadoAlAbrir: false, modoPrivado: alAbrir });
+    expect(migrarDatos({ privadoAlAbrir: alAbrir }, 5)).toEqual({ privadoAlAbrir: false, modoPrivado: alAbrir, conflictos: [] });
+  });
+  // De la 6 a la 7 (la 2.0) solo se añade la lista de conflictos: nada más cambia.
+  it('pasa de la versión 6 a la 7 sin tocar los datos', () => {
+    // Datos como los guarda la 1.7.6.
+    const datos = { cuentas: [{ id: 'c1', saldo: 100 }], movimientos: [{ id: 'm1', importe: 5 }], privadoAlAbrir: true, modoPrivado: false };
+    // Todo igual, más la lista vacía.
+    expect(migrarDatos(datos, 6)).toEqual({ ...datos, conflictos: [] });
+  });
+  // De la 5 a la 7 se hacen las dos adaptaciones.
+  it('pasa de la versión 5 a la 7 sin perder nada', () => {
+    // Datos de la versión 5.
+    const datos = { cuentas: [{ id: 'c1', saldo: 100 }], movimientos: [{ id: 'm1', importe: 5 }], privadoAlAbrir: true };
+    // El ojo se recuerda y llega la lista.
+    expect(migrarDatos(datos, 5)).toEqual({ ...datos, privadoAlAbrir: false, modoPrivado: true, conflictos: [] });
   });
   // Quien vuelve a activar la opción en la versión 6 la conserva.
   it('respeta «al abrir» en los datos de la versión 6', () => {
     // Datos ya en la versión 6.
-    expect(migrarDatos({ privadoAlAbrir: true, modoPrivado: false }, 6)).toEqual({ privadoAlAbrir: true, modoPrivado: false });
+    expect(migrarDatos({ privadoAlAbrir: true, modoPrivado: false }, 6)).toEqual({ privadoAlAbrir: true, modoPrivado: false, conflictos: [] });
   });
   // Los datos que ya están en la versión actual no se tocan.
   it('no cambia los datos de la versión actual', () => {

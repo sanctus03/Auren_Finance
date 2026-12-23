@@ -15,6 +15,28 @@ Aquí queda apuntado qué se revisó, qué se aplicó y qué se descartó (y por
 | **Localidad** | Que una regla esté en un solo sitio: un cambio o un error se arregla ahí y en ningún otro. |
 | **Apalancamiento** | Cuántos sitios se benefician de un módulo (pantallas, asistente, tests). |
 
+## 2.0 · 23 de diciembre de 2026
+
+Revisión al cambiar de versión. La 2.0 trae la cuenta y la sincronización cifrada, así que se miró sobre todo lo nuevo: listas y reglas que estaban escritas varias veces y que, al separarse, pierden datos sin avisar. No cambia nada de lo que se ve ni de lo que se guarda.
+
+### Aplicado
+
+| Módulo | Antes | Ahora |
+| --- | --- | --- |
+| `sincronizacion/campos.ts` | Los campos que se sincronizan estaban escritos a mano en varios sitios. Uno añadido al tipo pero no a la lista de cambios no se habría subido nunca. | Una tabla tipada sobre `DatosSincronizables` (si falta un campo, no compila) de la que salen la detección de cambios y la parte que viaja. `hayDatosLocales` vive aquí, fuera de `sesion.ts`. Una prueba recorre cada campo. |
+| `copia-seguridad/copiaCompleta.ts` → `adjuntosDeCopia` | La copia de Ajustes, la de Dropbox y la previa a la primera sincronización elegían las fotos cada una por su cuenta. | Una función para las tres. Antes de unirlas se escribió una prueba que comprueba que dan las mismas fotos y el mismo contenido. |
+| `sincronizacion/registros.ts` → `cambiosSinSubir` | El número de cambios pendientes se calculaba en varios sitios y con dos relojes. | La cabecera, las fotos y «Cerrar sesión» usan la misma cuenta. Prueba directa del guardián de «Cerrar sesión». |
+| `sincronizacion/contextos.test.ts` | Nada vigilaba los textos a los que va atado cada bloque cifrado. | Una prueba los fija: cambiar un byte dejaría ilegibles los datos guardados. |
+
+### Descartado o pendiente
+
+| Candidato | Por qué no |
+| --- | --- |
+| Una sola definición de «fotos en uso» para `tickets/sincronizar.ts` y `sincronizacion/fotos.ts` | Decide qué archivos cifrados se borran, y los dos difieren a propósito en el filtro y en las retenidas. Queda para una ronda sin cambios de datos. |
+| Las fases del arranque de `app/_layout.tsx` en una función pura | Merecerá la pena cuando se añada otra fase. |
+| Pasar la insignia de sincronización a `Pantalla` como propiedad | Cada pestaña tendría que repetirlo. |
+| Un adaptador de temporizador común para `planificador.ts` y `programador.ts` | Son unas 10 líneas: sería un módulo superficial. |
+
 ## 1.7.6 · 7 de diciembre de 2026
 
 Revisión automática al cambiar de versión. La versión es de diseño (material, cristal solo donde flota, profundidad real), así que se miró sobre todo **lo que el rediseño repetía**: el efecto de pulsar, escrito a mano en unos 22 archivos, y la «tarjeta de pago» de color, dibujada dos veces. Salvo el efecto de pulsar (que ahora es igual en toda la app, como pedía la versión), lo que se ve es lo mismo: se compararon capturas de antes y después.

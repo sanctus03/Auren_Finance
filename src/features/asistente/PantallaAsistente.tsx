@@ -66,7 +66,7 @@ interface Mensaje {
 // Mensaje de bienvenida del asistente.
 function bienvenida(): Mensaje {
   // Saludo con lo que sabe hacer (no lleva cifras).
-  const saludo = '¡Hola! Soy el **asistente** de la app. Pregúntame lo que quieras sobre **tus números** (cuánto puedes gastar, en qué gastas más), **cómo usar la app** o dudas de **ahorro, inversión, impuestos y seguridad**.\nTodo se responde en tu móvil, sin internet: tus datos no salen de aquí.';
+  const saludo = '¡Hola! Soy el **asistente** de la app. Pregúntame lo que quieras sobre **tus números** (cuánto puedes gastar, en qué gastas más), **cómo usar la app** o dudas de **ahorro, inversión, impuestos y seguridad**.\nTodo se responde en este dispositivo, sin internet: lo que preguntas no sale de él.';
   // Saludo y las primeras sugerencias.
   return {
     id: 0, // Primero.
