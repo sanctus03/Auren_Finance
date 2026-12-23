@@ -11,14 +11,20 @@ import { redondear } from '@/compartido/formato';
 // Importamos los tipos de datos de los movimientos.
 import type { Movimiento, TipoMovimiento } from './tipos';
 
+// Copia ordenada del más reciente al más antiguo (la lista original no se toca).
+export function ordenarPorFecha(movimientos: Movimiento[]): Movimiento[] {
+  // Copiamos y damos la vuelta para que, dentro del mismo día, el último apuntado salga primero.
+  const copia = [...movimientos].reverse();
+  // Ordenamos por fecha descendente; localeCompare compara textos ('2026-12-05' > '2026-12-01').
+  return copia.sort((a, b) => b.fecha.localeCompare(a.fecha));
+}
+
 // Devuelve los movimientos de un mes, ordenados del más reciente al más antiguo.
 export function movimientosDelMes(movimientos: Movimiento[], mes: string): Movimiento[] {
   // Nos quedamos con los movimientos cuya fecha pertenece al mes pedido.
   const delMes = movimientos.filter((movimiento) => mesDeFecha(movimiento.fecha) === mes);
-  // Les damos la vuelta para que, dentro del mismo día, el último apuntado salga primero.
-  delMes.reverse();
-  // Ordenamos por fecha descendente; localeCompare compara textos ('2026-12-05' > '2026-12-01').
-  return delMes.sort((a, b) => b.fecha.localeCompare(a.fecha));
+  // Del más reciente al más antiguo.
+  return ordenarPorFecha(delMes);
 }
 
 // Suma el importe de una lista de movimientos.

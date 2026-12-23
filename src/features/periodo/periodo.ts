@@ -12,6 +12,8 @@
 
 // Funciones de fechas.
 import { capitalizar, mesActual, mesDeFecha, nombreMes, partesMes, sumarMeses, mesEnFrase } from '@/compartido/fechas';
+// Orden de los movimientos: del más reciente al más antiguo.
+import { ordenarPorFecha } from '@/features/movimientos/calculos';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -66,10 +68,10 @@ export function fechaEnPeriodo(fecha: string, periodo: RangoMeses): boolean {
   return mes >= periodo.desde && mes <= periodo.hasta;
 }
 
-// Movimientos del periodo.
+// Movimientos del periodo, del más reciente al más antiguo (recibe la lista tal como se guardó).
 export function movimientosDelPeriodo(movimientos: Movimiento[], periodo: RangoMeses): Movimiento[] {
-  // Nos quedamos con los que caen dentro.
-  return movimientos.filter((m) => fechaEnPeriodo(m.fecha, periodo));
+  // Nos quedamos con los que caen dentro y los ordenamos.
+  return ordenarPorFecha(movimientos.filter((m) => fechaEnPeriodo(m.fecha, periodo)));
 }
 
 // Nombre corto de un mes: '2026-10' → 'Oct'.

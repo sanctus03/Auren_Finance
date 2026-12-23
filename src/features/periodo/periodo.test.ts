@@ -2,6 +2,11 @@
 // PRUEBAS DEL PERIODO (UN MES O VARIOS MESES)
 // =============================================================================
 
+// Agrupado por día y movimientos de un mes.
+import { agruparPorDia, movimientosDelMes } from '@/features/movimientos/calculos';
+// Tipo de los movimientos.
+import type { Movimiento } from '@/features/movimientos/tipos';
+
 // Funciones a probar.
 import {
   atajosDeRango,
@@ -9,6 +14,7 @@ import {
   fechaEnPeriodo,
   mesesDelPeriodo,
   mesesEntre,
+  movimientosDelPeriodo,
   nombrePeriodo,
   ordenarRango,
   periodoActual,
@@ -84,5 +90,41 @@ describe('periodo', () => {
     expect(mesesEntre('2026-11', '2027-02')).toBe(3);
     // El mismo mes: 0.
     expect(mesesEntre('2026-11', '2026-11')).toBe(0);
+  });
+});
+
+// Orden de los movimientos del periodo.
+describe('movimientosDelPeriodo', () => {
+  // Gasto mínimo con su id y su fecha.
+  const gasto = (id: string, fecha: string): Movimiento => ({ id, tipo: 'gasto', importe: 1, fecha, categoriaId: 'ocio', cuentaId: null, nota: '', recurrenteId: null });
+  // Desordenados, como se fueron apuntando.
+  const guardados = [gasto('a', '2026-12-05'), gasto('b', '2026-12-20'), gasto('c', '2026-11-30'), gasto('d', '2026-12-05'), gasto('e', '2026-12-20')];
+  // De noviembre a diciembre.
+  const periodo = { desde: '2026-11', hasta: '2026-12' };
+
+  // Un grupo por día, del más reciente al más antiguo.
+  test('un grupo por día y, en el mismo día, el último apuntado primero', () => {
+    // Copia para comprobar que no se toca.
+    const antes = [...guardados];
+    // Grupos de la lista.
+    const grupos = agruparPorDia(movimientosDelPeriodo(guardados, periodo));
+    // Fecha y movimientos de cada grupo.
+    expect(grupos.map((g) => [g.fecha, g.movimientos.map((m) => m.id)])).toEqual([
+      ['2026-12-20', ['e', 'b']],
+      ['2026-12-05', ['d', 'a']],
+      ['2026-11-30', ['c']],
+    ]);
+    // La lista guardada sigue igual.
+    expect(guardados).toEqual(antes);
+  });
+
+  // El calendario parte de la lista guardada y ordena igual que la lista.
+  test('el calendario y la lista coinciden en el orden', () => {
+    // Diciembre según el calendario.
+    const calendario = movimientosDelMes(guardados, '2026-12');
+    // Diciembre según la lista.
+    const lista = movimientosDelPeriodo(guardados, { desde: '2026-12', hasta: '2026-12' });
+    // Mismo orden.
+    expect(calendario).toEqual(lista);
   });
 });

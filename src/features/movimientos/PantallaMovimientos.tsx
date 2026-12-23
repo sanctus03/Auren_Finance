@@ -104,7 +104,7 @@ export default function PantallaMovimientos() {
   // Movimientos del periodo (solo se recalcula si cambian los movimientos o el periodo).
   const delPeriodo = useMemo(() => movimientosDelPeriodo(movimientos, periodo), [movimientos, periodo]);
   // Movimientos del mes que enseña el calendario.
-  const delMesCalendario = useMemo(() => movimientosDelMes(delPeriodo, mesVisible), [delPeriodo, mesVisible]);
+  const delMesCalendario = useMemo(() => movimientosDelMes(movimientos, mesVisible), [movimientos, mesVisible]); // De la lista guardada: ordenar dos veces daría la vuelta a cada día.
   // Día elegido (solo si es del mes que enseña el calendario).
   const diaElegido = dia !== null && dia.startsWith(mesVisible) ? dia : null;
   // Nombre de cada cuenta por su id (buscar en un mapa es instantáneo, aunque haya cientos de movimientos).

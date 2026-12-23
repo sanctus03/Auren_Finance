@@ -1203,6 +1203,9 @@ export const en: Record<string, string> = {
   'Novedades de la {0}': 'What’s new in {0}',
   'Entendido': 'Got it',
   'Ver novedades': 'See what’s new',
+  'Movimientos, en orden': 'Transactions, in order', // Novedad 2: título.
+  'La lista de Movimientos va del más reciente al más antiguo.': 'The Transactions list goes from newest to oldest.', // Novedad 2: orden.
+  'Cada día aparece una sola vez.': 'Each day appears only once.', // Novedad 2: sin días repetidos.
   'Tus datos siguen guardados en este dispositivo. Entra o crea tu cuenta para verlos y tenerlos en todos tus dispositivos.': 'Your data is still saved on this device. Sign in or create your account to see it and have it on all your devices.',
   'Guardar una copia de mis datos': 'Save a copy of my data',
   'También cambiará en tus otros dispositivos.': 'It will also change on your other devices.',

@@ -4,7 +4,7 @@ Al abrir la app (desbloqueada y con la sesión iniciada) sale una hoja «Novedad
 
 ## Cada actualización publicada
 
-1. Añade su entrada al final de `novedades.ts`: número siguiente, versión de `app.json`, fecha, título y de 3 a 6 cambios cortos en lenguaje llano.
+1. Añade su entrada al final de `novedades.ts`: número siguiente, versión de `app.json`, fecha, título y de 1 a 6 cambios cortos en lenguaje llano.
 2. Añade los textos en inglés a `src/compartido/idioma/en.ts`.
 3. `npm test` comprueba que la versión de `app.json` tiene entrada.
 
