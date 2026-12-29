@@ -40,6 +40,14 @@ Puedes **pasar dinero de una cuenta tuya a otra**: se resta de la que envía y s
 - Nada cambia en tus cuentas hasta que hagas una transferencia.
 - **Actualiza todos tus dispositivos** (cierra y vuelve a abrir la app en cada uno). Uno que siga en la 2.1 no ve las transferencias y enseña los saldos sin ellas; se corrige al actualizarlo. Una versión anterior tampoco puede recuperar una copia de formato 6.
 
+### Ajuste posterior: seguridad
+
+- Revisión de seguridad completa: ningún ataque consiguió leer ni cambiar datos ajenos. [Informe](docs/seguridad/pentest-2.2.md).
+- Cada cuenta tiene un **tope de espacio** en la nube, para que ninguna pueda dejar sin sitio a las demás.
+- Un PDF de más de 300 páginas se rechaza con un mensaje, en vez de dejar la app congelada.
+- La consulta de precios admite 30 peticiones por minuto y usuario, y olvida antes las sesiones cerradas.
+- En los últimos movimientos de una cuenta, el texto de las transferencias ya no sale cortado.
+
 ### Lo que todavía no
 
 - No hay transferencias **programadas** que se repitan cada mes.

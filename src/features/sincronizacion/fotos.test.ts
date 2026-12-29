@@ -21,7 +21,7 @@ import { limpiarTicketsHuerfanos, vigilarTickets } from '@/features/tickets/sinc
 // Lo que se prueba.
 import { contarFotosSinSubir, crearSyncFotos, type NubeFotos } from './fotos';
 // Tipos.
-import { ErrorSinConexion, type Conflicto, type DatosSincronizables } from './tipos';
+import { ErrorSinConexion, ErrorSync, type Conflicto, type DatosSincronizables } from './tipos';
 
 // Una foto inventada.
 const FOTO = jpegDePrueba(800, 600, 'TICKET-INVENTADO');
@@ -176,6 +176,18 @@ describe('fotos de tickets', () => {
     await ciclo(sync);
     await expect(contarFotosSinSubir('u1', datos())).resolves.toBe(0);
     expect(nube.archivos.size).toBe(1);
+  });
+
+  it('si el servidor la rechaza (sin sitio), queda pendiente con un intento por revisión', async () => { // Rechazo de la regla.
+    // La regla del almacén dice que no.
+    const subir = jest.spyOn(cubo, 'subir').mockRejectedValue(new ErrorSync('servidor', 'row-level security')); // Subida que siempre falla.
+    await conFoto(); // Una foto pendiente.
+    const sync = abrir(); // Sincronización de fotos.
+    await ciclo(sync); // Una revisión.
+    expect(subir).toHaveBeenCalledTimes(1); // Sin reintentos seguidos.
+    await expect(contarFotosSinSubir('u1', datos())).resolves.toBe(1); // Sigue pendiente.
+    await expect(leerTicket('foto-1')).resolves.toEqual(FOTO); // Y sigue aquí.
+    subir.mockRestore(); // Cubo como estaba.
   });
 
   it('rechaza una foto manipulada o cambiada de sitio', async () => {

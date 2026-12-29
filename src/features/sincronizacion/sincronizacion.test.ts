@@ -26,7 +26,7 @@ import { aDatos, aRegistros, calcularPendientes, canonico, iguales, normalizar, 
 // Servidor en memoria.
 import { cifradorClaro, ServidorEnMemoria } from './servidorEnMemoria';
 // Tipos.
-import { ErrorSinConexion, type Datos, type DatosSincronizables, type EstadoMotor, type EstadoVisible, type FaseSync, type RegistroBase, type TipoRegistro } from './tipos';
+import { ErrorSinConexion, ErrorSync, type Datos, type DatosSincronizables, type EstadoMotor, type EstadoVisible, type FaseSync, type RegistroBase, type TipoRegistro } from './tipos';
 
 // PBKDF2 tarda: más margen.
 jest.setTimeout(60_000);
@@ -166,7 +166,7 @@ describe('fusión', () => {
 });
 
 // Dispositivo mínimo en memoria con su motor.
-function aparato(servidor: ServidorEnMemoria, nombre: string, usuarioId = 'u') {
+function aparato(servidor: ServidorEnMemoria, nombre: string, usuarioId = 'u', pagina?: number) { // Un dispositivo de prueba.
   // Lo que se observa del aparato.
   const a = { datos: vacios(), estado: null as EstadoMotor | null, escrituras: 0, sinRed: false, visto: [] as EstadoVisible[] };
   // Contador de ids.
@@ -180,6 +180,8 @@ function aparato(servidor: ServidorEnMemoria, nombre: string, usuarioId = 'u') {
   const motor = crearMotor({
     // Usuario.
     usuarioId,
+    // Filas por página (la de la app si no se dice).
+    pagina, // Tamaño de página.
     // Cifrador sin cifrar.
     cifrador: cifradorClaro(),
     // Servidor con red que puede fallar.
@@ -260,6 +262,40 @@ describe('motor', () => {
     await uno.motor.sincronizar();
     // Queda dicho.
     expect(uno.motor.estado()).toMatchObject({ fase: 'sin-conexion', pendientes: 1 });
+  });
+
+  // Tope de espacio del usuario.
+  test('sin espacio: queda el error, no se pierde nada y entra cuando hay sitio', async () => { // Tope de espacio.
+    // Dos aparatos al día.
+    const { s, uno } = await pareja(); // Dos aparatos al día.
+    // El servidor rechaza la subida.
+    const subida = jest.spyOn(s, 'subir').mockRejectedValue(new ErrorSync('sin-espacio')); // El servidor rechaza.
+    // Un cambio.
+    uno.datos.movimientos.push(gasto('n', 1, { cuentaId: null })); // Un cambio.
+    // Ciclo.
+    await uno.motor.sincronizar(); // Ciclo.
+    // Un solo intento, y queda dicho.
+    expect(subida).toHaveBeenCalledTimes(1); // Un solo intento.
+    expect(uno.motor.estado()).toMatchObject({ fase: 'error', motivo: 'sin-espacio', pendientes: 1 }); // Queda dicho.
+    expect(uno.datos.movimientos.some((m) => m.id === 'n')).toBe(true); // El cambio sigue aquí.
+    // Vuelve a haber sitio.
+    subida.mockRestore(); // Vuelve a haber sitio.
+    await uno.motor.sincronizar(); // Ciclo.
+    expect(uno.motor.estado()).toMatchObject({ fase: 'sincronizado', pendientes: 0 }); // Todo subido.
+  });
+
+  // Servidor que repite la misma página.
+  test('una página llena que no avanza corta la bajada con un error', async () => { // Servidor que no avanza.
+    // Un aparato con datos ya subidos.
+    const { s } = await pareja(); // Datos ya subidos.
+    // Otro que baja de dos en dos de un servidor que siempre da las mismas filas.
+    const filas = await s.bajar(0, 2); // Siempre las mismas filas.
+    const bajar = jest.spyOn(s, 'bajar').mockResolvedValue(filas); // Servidor atascado.
+    const dos = aparato(s, 'tres', 'u', 2); // Baja de dos en dos.
+    await dos.motor.sincronizar(); // Tiene que terminar.
+    // Para a la segunda.
+    expect(bajar).toHaveBeenCalledTimes(2); // Para a la segunda.
+    expect(dos.motor.estado()).toMatchObject({ fase: 'error', motivo: 'servidor' }); // Con error.
   });
 
   // Freno confirmado.

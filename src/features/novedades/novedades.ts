@@ -75,6 +75,17 @@ export const NOVEDADES: readonly Novedad[] = [
       t('Para verlas en tus otros dispositivos, recarga o actualiza la app en ellos.'), // Sincronización.
     ],
   },
+  {
+    numero: 5, // Arreglos de la revisión de seguridad, sin cambio de versión.
+    version: '2.2.0', // Versión.
+    fecha: '2026-12-29', // Día.
+    titulo: () => t('Más seguridad'), // Título.
+    cambios: () => [
+      t('Hemos revisado a fondo la seguridad de la app: tus datos siguen siendo solo tuyos.'), // Resultado.
+      t('Cada cuenta tiene un tope de espacio en la nube, para que ninguna deje sin sitio a las demás.'), // Tope.
+      t('Un PDF demasiado largo ya no deja la app congelada.'), // PDF.
+    ],
+  },
 ];
 
 // El número de la más nueva.

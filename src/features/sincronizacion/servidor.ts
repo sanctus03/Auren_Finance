@@ -11,6 +11,7 @@
 // Los fallos se traducen a los errores que entiende el motor:
 //   - Sin red: ErrorSinConexion (no es un fallo, se reintenta).
 //   - Sesión caducada: ErrorSync('sesion').
+//   - Sin espacio (413 o PT413): ErrorSync('sin-espacio').
 //   - Cualquier otro: ErrorSync('servidor').
 // =============================================================================
 
@@ -52,6 +53,8 @@ export function traducirError(error: unknown, estado?: number): ErrorSinConexion
   if (codigo === 0 || SIN_RED.test(mensaje) || (fallo.originalError !== undefined && !Number.isFinite(codigo))) return new ErrorSinConexion(mensaje);
   // Sin permiso para entrar o token caducado: hay que volver a iniciar sesión.
   if (codigo === 401 || fallo.code === 'PGRST301' || fallo.code === 'PGRST303' || /jwt|"exp" claim/i.test(mensaje)) return new ErrorSync('sesion', mensaje);
+  // Tope de espacio del usuario (PT413 en la base de datos, 413 en la respuesta).
+  if (codigo === 413 || fallo.code === 'PT413') return new ErrorSync('sin-espacio', mensaje); // Sin espacio.
   // Cualquier otra cosa es un error del servidor.
   return new ErrorSync('servidor', mensaje);
 }

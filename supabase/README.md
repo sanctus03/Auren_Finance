@@ -6,9 +6,19 @@
 | --- | --- |
 | `migrations/20261222170000_sincronizacion.sql` | Tablas `llaves`, `registros` y `avisos` con seguridad por filas, la función `subir_cambios`, los avisos en tiempo real y el cubo privado `tickets`. Se ejecuta una vez (con la CLI o pegándolo en el *SQL Editor*). |
 | `migrations/20261222190000_invitaciones.sql` | Tablas `invitadores` e `invitaciones` y el disparador que impide crear una cuenta sin invitación. Se ejecuta una vez, después de la anterior. |
-| `pruebas/rls.mjs` | Pruebas de seguridad (dos usuarios y las invitaciones), con peticiones de verdad. |
+| `migrations/20261229100000_limites.sql` | Tope de espacio por usuario: tabla `interno.uso`, el disparador que lleva la cuenta de los registros y la regla de subida de fotos. Se ejecuta una vez, después de las dos anteriores. |
+| `pruebas/rls.mjs` | Pruebas de seguridad (dos usuarios, los topes de espacio y las invitaciones), con peticiones de verdad. |
 
 El diseño completo está en `docs/sincronizacion.md`.
+
+## Límites de espacio
+
+| Qué | Tope por usuario | Al pasarse |
+| --- | --- | --- |
+| Registros cifrados | 60 000 000 de caracteres | Lo que haga crecer el uso se rechaza (413, `PT413`). Lo que no, entra. La app dice que la nube está llena y conserva los datos en el dispositivo. |
+| Fotos de tickets | 250 000 000 bytes y 3000 fotos | No se admiten más (403). Quedan pendientes en el dispositivo. |
+
+El tope de registros se comprueba fila a fila: un lote que mezcle altas y borrados se rechaza entero si una alta se pasa. El de fotos mira lo ya subido, así que varias subidas a la vez pueden excederlo un poco.
 
 ## Invitaciones
 
@@ -47,7 +57,7 @@ Después hay que volver a la pestaña de Ajustes (o recargar la app) con conexi�
 
 ## Cómo se prueba
 
-Desde la carpeta de la app, con un Supabase local en marcha (`supabase start`), las dos migraciones aplicadas y `psql` instalado:
+Desde la carpeta de la app, con un Supabase local en marcha (`supabase start`), las tres migraciones aplicadas y `psql` instalado:
 
 ```bash
 SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_CLAVE_PUBLICA=<clave pública local> \
@@ -82,7 +92,7 @@ Da a la app el precio de mercado de los fondos, ETF, acciones y criptomonedas de
 - `{"accion":"buscar","texto":"…"}` (de 2 a 80 caracteres): hasta 10 valores que coinciden.
 - `{"accion":"estado"}`: prueba las fuentes con valores fijos.
 
-`precios` y `buscar` exigen la sesión de un usuario. `estado` no, y se recalcula como mucho cada 10 minutos.
+`precios` y `buscar` exigen la sesión de un usuario y, entre las dos, admiten 30 peticiones por minuto de cada uno (después, 429 `{"error":"demasiadas"}`; la cuenta va en la memoria de cada instancia de la función). `estado` no, y se recalcula como mucho cada 10 minutos.
 
 ### De dónde salen los precios
 

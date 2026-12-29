@@ -2,7 +2,7 @@
 // PRECIOS · QUÉ SE HACE CON CADA PETICIÓN
 // -----------------------------------------------------------------------------
 // Recibe la petición, la comprueba de arriba abajo y la reparte:
-//   - 'precios' y 'buscar': solo con la sesión de un usuario.
+//   - 'precios' y 'buscar': solo con la sesión de un usuario, y con un tope por minuto.
 //   - 'estado': sin sesión; prueba las fuentes con valores fijos.
 // No depende de Deno, para poder probarlo.
 // =============================================================================
@@ -14,9 +14,12 @@ import { crearFuentes, FalloFuente, type Fuentes, type OpcionesFuentes, type Val
 
 // Límites.
 const CUERPO_MAXIMO = 20 * 1024; // 20 KB de petición.
-const VIDA_SESION = 5 * 60 * 1000; // Un token bueno se recuerda 5 minutos.
+const VIDA_SESION = 60 * 1000; // Un token bueno se recuerda 1 minuto.
 const VIDA_ESTADO = 10 * 60 * 1000; // El estado se recuerda 10 minutos.
 const SESIONES_MAXIMAS = 500; // Tokens recordados como mucho.
+const PETICIONES_POR_MINUTO = 30; // Peticiones de 'precios' y 'buscar' por usuario.
+const UN_MINUTO = 60 * 1000; // La ventana en la que se cuentan.
+const USUARIOS_MAXIMOS = 1000; // Usuarios con la cuenta en memoria como mucho.
 
 // Cabeceras para que la web app pueda llamar (la sesión va en Authorization, no en cookies).
 const CORS = {
@@ -42,14 +45,15 @@ export interface OpcionesEntorno extends OpcionesFuentes {
 // Lo que vive mientras vive la función (cachés incluidas).
 export interface Entorno extends OpcionesEntorno {
   fuentes: Fuentes; // Fuentes de precios.
-  sesiones: Map<string, number>; // Huella del token -> hasta cuándo vale.
+  sesiones: Map<string, { id: string; hasta: number }>; // Huella del token -> de quién es y hasta cuándo vale.
+  peticiones: Map<string, number[]>; // Id de usuario -> momentos de sus peticiones del último minuto.
   estado: { hasta: number; valor: Promise<EstadoFuente[]> } | null; // Última comprobación.
   ahora: () => number; // Reloj.
 }
 
 // Prepara el entorno.
 export function crearEntorno(opciones: OpcionesEntorno): Entorno {
-  return { ...opciones, ahora: opciones.ahora ?? Date.now, fuentes: crearFuentes(opciones), sesiones: new Map(), estado: null }; // Con sus cachés vacías.
+  return { ...opciones, ahora: opciones.ahora ?? Date.now, fuentes: crearFuentes(opciones), sesiones: new Map(), peticiones: new Map(), estado: null }; // Con sus cachés vacías.
 }
 
 // Respuesta JSON con las cabeceras de CORS.
@@ -90,12 +94,30 @@ async function huella(texto: string): Promise<string> {
   return [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join(''); // En hexadecimal.
 }
 
-// ¿La petición trae la sesión de un usuario? 'no' = 401; 'sin-comprobar' = el servidor de cuentas no responde.
-async function comprobarSesion(peticion: Request, entorno: Entorno): Promise<'si' | 'no' | 'sin-comprobar'> {
+// Guarda al final del mapa y, si está lleno, olvida solo la entrada más antigua.
+function recordar<V>(mapa: Map<string, V>, llave: string, valor: V, maximo: number): void { // Mapa, clave, valor y tope.
+  mapa.delete(llave); // Si ya estaba, pasa al final.
+  if (mapa.size >= maximo) mapa.delete(mapa.keys().next().value as string); // La primera es la más antigua.
+  mapa.set(llave, valor); // Guardada.
+}
+
+// ¿Puede este usuario pedir otra vez? Si puede, se apunta.
+function dentroDelTope(id: string, entorno: Entorno): boolean { // Por id de usuario, no por token.
+  const ahora = entorno.ahora(); // Momento actual.
+  const recientes = (entorno.peticiones.get(id) ?? []).filter((momento) => momento > ahora - UN_MINUTO); // Las del último minuto.
+  const cabe = recientes.length < PETICIONES_POR_MINUTO; // ¿Queda hueco?
+  if (cabe) recientes.push(ahora); // Las rechazadas no cuentan.
+  recordar(entorno.peticiones, id, recientes, USUARIOS_MAXIMOS); // Con tope de memoria.
+  return cabe; // Resultado.
+}
+
+// ¿La petición trae la sesión de un usuario? Devuelve su id; 'no' = 401; 'sin-comprobar' = el servidor de cuentas no responde.
+async function comprobarSesion(peticion: Request, entorno: Entorno): Promise<{ id: string } | 'no' | 'sin-comprobar'> { // Quién llama.
   const token = /^Bearer ([A-Za-z0-9._\-]{1,4096})$/.exec(peticion.headers.get('authorization') ?? '')?.[1]; // Formato de la cabecera.
   if (!token) return 'no'; // Sin token.
   const marca = await huella(token); // La huella, nunca el token.
-  if ((entorno.sesiones.get(marca) ?? 0) > entorno.ahora()) return 'si'; // Comprobado hace poco.
+  const previa = entorno.sesiones.get(marca); // Lo que se sabe de este token.
+  if (previa && previa.hasta > entorno.ahora()) return previa; // Comprobado hace poco.
   let respuesta: Response; // Lo que responda Supabase.
   try {
     // Se le pregunta a Supabase de quién es.
@@ -110,9 +132,9 @@ async function comprobarSesion(peticion: Request, entorno: Entorno): Promise<'si
   if (!respuesta.ok) return 'no'; // Token rechazado.
   const usuario = (await respuesta.json().catch(() => null)) as { id?: unknown } | null; // Quién es.
   if (typeof usuario?.id !== 'string') return 'no'; // Sin usuario no vale.
-  if (entorno.sesiones.size >= SESIONES_MAXIMAS) entorno.sesiones.clear(); // Tope de memoria.
-  entorno.sesiones.set(marca, entorno.ahora() + VIDA_SESION); // Se recuerda.
-  return 'si'; // Vale.
+  const sesion = { id: usuario.id, hasta: entorno.ahora() + VIDA_SESION }; // Quién y hasta cuándo.
+  recordar(entorno.sesiones, marca, sesion, SESIONES_MAXIMAS); // Se recuerda, con tope de memoria.
+  return sesion; // Vale.
 }
 
 // Valida la lista de valores (null si algo no está como debe).
@@ -216,6 +238,7 @@ export async function atender(peticion: Request, entorno: Entorno): Promise<Resp
     const sesion = await comprobarSesion(peticion, entorno);
     if (sesion === 'no') return responder({ error: 'sesion' }, 401); // No hay sesión.
     if (sesion === 'sin-comprobar') return responder({ error: 'servidor' }, 502); // No se ha podido saber.
+    if (!dentroDelTope(sesion.id, entorno)) return responder({ error: 'demasiadas' }, 429); // Demasiadas en un minuto.
 
     if (accion === 'precios') { // Precios.
       if (!conCampos(cuerpo, ['accion', 'moneda', 'valores']) || !(MONEDAS_ADMITIDAS as readonly string[]).includes(cuerpo.moneda as string)) return responder({ error: 'peticion-no-valida' }, 400); // Campos exactos y moneda conocida.

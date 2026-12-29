@@ -14,9 +14,9 @@ export const PUEDE_LEER_PDF = false;
 // Error con un código (igual que en la versión web).
 export class ErrorPdf extends Error {
   // Código del problema.
-  codigo: 'protegido' | 'sin-texto' | 'no-valido';
+  codigo: 'protegido' | 'sin-texto' | 'no-valido' | 'demasiado-largo'; // Qué ha pasado.
   // Creamos el error con su código.
-  constructor(codigo: 'protegido' | 'sin-texto' | 'no-valido') {
+  constructor(codigo: 'protegido' | 'sin-texto' | 'no-valido' | 'demasiado-largo') { // Se crea con su código.
     // Mensaje interno.
     super(codigo);
     // Guardamos el código.

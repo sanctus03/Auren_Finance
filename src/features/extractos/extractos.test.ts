@@ -12,6 +12,8 @@ import { analizarExtracto, leerFecha, leerImportes } from './analizar';
 import { adivinarCategoria } from './categorizar';
 import { buscarCoincidencias, crearMovimientosImportados, limpiarConcepto, traspasoPorIban } from './comparar';
 import { numeroDeCuenta, reconocerCuenta, saldoTrasImportar } from './cuenta';
+// Topes del lector de PDF (la versión web).
+import { demasiadoLargo } from './leerPdf.web';
 import type { Cuenta } from '@/features/cuentas/tipos';
 // Tipos.
 import type { Movimiento } from '@/features/movimientos/tipos';
@@ -420,5 +422,15 @@ describe('traspasos por IBAN', () => {
   // Sin IBAN en el concepto: se decide por las palabras.
   test('sin IBAN en el concepto no se puede saber', () => {
     expect(traspasoPorIban('TRASPASO A HUCHA', cuentas, 'nomina')).toBeNull();
+  });
+});
+
+// Topes del lector de PDF.
+describe('PDF demasiado largo', () => { // Topes.
+  it('corta por páginas, líneas o trozos de una página, solo al pasarse', () => { // Los tres topes.
+    expect(demasiadoLargo({ paginas: 300, lineas: 50_000, trozos: 50_000 })).toBe(false); // Justo en el tope.
+    expect(demasiadoLargo({ paginas: 301 })).toBe(true); // Páginas.
+    expect(demasiadoLargo({ lineas: 50_001 })).toBe(true); // Líneas.
+    expect(demasiadoLargo({ trozos: 50_001 })).toBe(true); // Trozos.
   });
 });

@@ -1120,6 +1120,8 @@ export const en: Record<string, string> = {
   'Hay un dato en la nube que no se puede descifrar o ha sido modificado. No se ha aplicado.': 'Something in the cloud cannot be decrypted or has been altered. It was not applied.',
   'Otro dispositivo usa una versión más nueva de la app. Actualiza esta recargando la página.': 'Another device uses a newer version of the app. Update this one by reloading the page.',
   'No se ha podido guardar en este dispositivo. Comprueba que queda espacio libre.': 'It could not be saved on this device. Check that there is free space.',
+  'El PDF es demasiado largo. Elige uno de menos de 300 páginas.': 'The PDF is too long. Choose one with fewer than 300 pages.',
+  'La nube está llena. Tus datos siguen guardados en este dispositivo.': 'The cloud is full. Your data is still saved on this device.',
   '1 cambio pendiente': '1 pending change',
   '{0} cambios pendientes': '{0} pending changes',
   'Error': 'Error',
@@ -1385,4 +1387,8 @@ export const en: Record<string, string> = {
   'No cuenta como gasto ni como ingreso, así que tus resúmenes no cambian.': 'It doesn’t count as an expense or as income, so your summaries don’t change.',
   'Las verás en Movimientos y en cada cuenta, y puedes editarlas o eliminarlas.': 'You’ll see them in Transactions and in each account, and you can edit or delete them.',
   'Para verlas en tus otros dispositivos, recarga o actualiza la app en ellos.': 'To see them on your other devices, reload or update the app on them.',
+  'Más seguridad': 'More security',
+  'Hemos revisado a fondo la seguridad de la app: tus datos siguen siendo solo tuyos.': 'We’ve thoroughly reviewed the app’s security: your data is still yours alone.',
+  'Cada cuenta tiene un tope de espacio en la nube, para que ninguna deje sin sitio a las demás.': 'Each account has a cloud storage limit, so none can leave the others without space.',
+  'Un PDF demasiado largo ya no deja la app congelada.': 'A PDF that is too long no longer freezes the app.',
 };

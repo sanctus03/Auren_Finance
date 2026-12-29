@@ -339,7 +339,7 @@ describe('entrada y sesión', () => { // Seguridad.
     expect((await atender(peticion({ accion: 'buscar', texto: 'abc' }), entorno(f))).status).toBe(502); // No se cierra la sesión por eso.
   });
 
-  it('recuerda 5 minutos un token bueno, sin guardarlo tal cual', async () => { // Caché de sesiones.
+  it('recuerda 1 minuto un token bueno, sin guardarlo tal cual', async () => { // Caché de sesiones.
     let reloj = 0; // Reloj controlado.
     const f = red(conUsuario, conGrafico()); // Red.
     const e = entorno(f, { ahora: () => reloj }); // Un solo entorno.
@@ -349,10 +349,54 @@ describe('entrada y sesión', () => { // Seguridad.
     await pedir(); // Segunda.
     expect(comprobaciones()).toBe(1); // Una sola comprobación.
     expect([...e.sesiones.keys()]).toEqual([expect.stringMatching(/^[0-9a-f]{64}$/)]); // Solo la huella.
-    reloj = 6 * 60 * 1000; // 6 minutos después...
+    reloj = 61 * 1000; // Pasado un minuto...
     await pedir(); // ...se pide...
     expect(comprobaciones()).toBe(2); // ...y se vuelve a comprobar.
     expect(f.mock.calls[0][1]?.headers).toEqual({ Authorization: 'Bearer token-bueno', apikey: 'clave' }); // Con el token y la clave pública.
+  });
+});
+
+describe('tope de peticiones y de memoria', () => { // Límites.
+  it('más de 30 peticiones por minuto de un usuario dan 429, aunque cambie de token', async () => { // Tope.
+    let reloj = 0; // Reloj controlado.
+    const f = red(['/auth/v1/user', (url) => respuesta(url, { id: 'u1' })], conGrafico()); // Siempre el mismo usuario.
+    const e = entorno(f, { ahora: () => reloj }); // Un solo entorno.
+    const pedir = (token = 'token-bueno') => atender(peticion({ accion: 'precios', moneda: 'EUR', valores: [{ clave: 'ABC', tipo: 'accion' }] }, { token }), e); // Con el token que se diga.
+    for (let i = 0; i < 29; i++) expect((await pedir()).status).toBe(200); // 29 de precios...
+    expect((await atender(peticion({ accion: 'buscar', texto: 'abc' }), e)).status).not.toBe(429); // ...y una búsqueda: 30.
+    const demasiada = await pedir('otro-token'); // La 31, con otra sesión del mismo usuario.
+    expect(demasiada.status).toBe(429); // Rechazada.
+    expect(await demasiada.json()).toEqual({ error: 'demasiadas' }); // Con su motivo.
+    reloj = 61 * 1000; // Pasado un minuto...
+    expect((await pedir()).status).toBe(200); // ...vuelve a poder.
+  });
+
+  it('el tope de un usuario no afecta a otro', async () => { // Aislados.
+    let id = 'u1'; // Quién responde Supabase.
+    const e = entorno(red(['/auth/v1/user', (url) => respuesta(url, { id })], conGrafico())); // Red.
+    const pedir = (token: string) => atender(peticion({ accion: 'precios', moneda: 'EUR', valores: [{ clave: 'ABC', tipo: 'accion' }] }, { token }), e); // Petición.
+    for (let i = 0; i < 31; i++) await pedir('uno'); // El primero se pasa.
+    id = 'u2'; // Otro usuario.
+    expect((await pedir('dos')).status).toBe(200); // Entra.
+  });
+
+  it('con la memoria de sesiones llena solo olvida la más antigua', async () => { // Sesiones.
+    const e = entorno(red(conUsuario, conGrafico())); // Red.
+    for (let i = 0; i < 500; i++) e.sesiones.set(`s${i}`, { id: 'x', hasta: 0 }); // Llena.
+    await atender(pedirPrecios([{ clave: 'ABC', tipo: 'accion' }]), e); // Entra una nueva.
+    expect(e.sesiones.size).toBe(500); // Sigue en el tope.
+    expect([e.sesiones.has('s0'), e.sesiones.has('s1')]).toEqual([false, true]); // Solo se ha ido la primera.
+  });
+
+  it('con la caché de precios llena solo olvida el más antiguo', async () => { // Precios.
+    const f = red(conGrafico()); // Red.
+    const fuentes = crearFuentes({ fetch: f as unknown as typeof fetch, registrar: registro }); // Fuentes solas.
+    for (let i = 0; i <= 2000; i++) await fuentes.cotizar({ clave: `V${i}`, tipo: 'accion' }); // Uno más de los que caben.
+    const antes = f.mock.calls.length; // Peticiones hechas.
+    await fuentes.cotizar({ clave: 'V1', tipo: 'accion' }); // El segundo sigue guardado...
+    expect(f.mock.calls.length).toBe(antes); // ...sin pedirlo.
+    await fuentes.cotizar({ clave: 'V0', tipo: 'accion' }); // El primero se había ido.
+    expect(f.mock.calls.length).toBe(antes + 1); // Se vuelve a pedir.
   });
 });
 

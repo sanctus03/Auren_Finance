@@ -96,6 +96,8 @@ function mensajeError(error: unknown): string {
   // PDF sin texto (escaneado).
   if (codigo === 'sin-texto')
     return t('Este PDF no tiene texto: parece una foto o un escaneo. Descarga el extracto desde la web o la app de tu banco.');
+  // PDF enorme.
+  if (codigo === 'demasiado-largo') return t('El PDF es demasiado largo. Elige uno de menos de 300 páginas.'); // Cómo resolverlo.
   // Cualquier otro problema.
   return t('No se ha podido abrir el archivo. Comprueba que es un PDF y vuelve a probar.');
 }

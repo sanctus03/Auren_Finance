@@ -299,6 +299,8 @@ export function crearMotor({ servidor, cifrador, dispositivo, usuarioId, alCambi
       const filas = await servidor.bajar(cursor, pagina);
       // Tras la espera.
       comprobar();
+      // Por dónde iba antes de esta página.
+      const anterior = cursor; // Para comparar al final.
       // Descifrado de cada fila.
       for (const fila of filas) {
         // Registro en claro.
@@ -312,6 +314,8 @@ export function crearMotor({ servidor, cifrador, dispositivo, usuarioId, alCambi
       }
       // Página incompleta: no hay más.
       if (filas.length < pagina) break;
+      // Página llena que no avanza: pediríamos lo mismo para siempre.
+      if (cursor === anterior) throw new ErrorSync('servidor', 'la bajada no avanza'); // Se corta con error.
     }
     // Aplicar. Si hay que apuntar el diario y los datos cambian mientras, se recalcula.
     let paso = juntar(est, dispositivo.leerDatos(), bajados);

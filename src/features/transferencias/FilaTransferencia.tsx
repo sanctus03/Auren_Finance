@@ -61,6 +61,7 @@ export function FilaTransferencia({ transferencia, cuentaId }: Props) {
       colorIcono={colores.primario} // Color de la marca.
       titulo={transferencia.nota || t('Transferencia')} // La nota o, si no hay, «Transferencia».
       subtitulo={subtitulo} // Las cuentas.
+      lineasSubtitulo={cuentaId === undefined ? 1 : 2} // En una cuenta lleva también la fecha: que quepa entero.
       valor={`${signo}${dinero(transferencia.importe)}`} // Importe (sin color de gasto ni ingreso).
       onPress={() => router.push({ pathname: '/transferencia/[id]', params: { id: transferencia.id } })} // Editar.
     />

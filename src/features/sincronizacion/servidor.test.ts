@@ -63,6 +63,13 @@ describe('traducción de errores de Supabase', () => {
     // Texto del almacén.
     expect(traducirError({ statusCode: '403', message: 'jwt expired' })).toMatchObject({ motivo: 'sesion' });
   });
+  // Tope de espacio.
+  it('un 413 o PT413 es falta de espacio', () => { // Tope.
+    expect(traducirError({ code: 'PT413', message: 'Sin espacio' })).toMatchObject({ motivo: 'sin-espacio' }); // Código de la base de datos.
+    expect(traducirError({ message: 'x' }, 413)).toMatchObject({ motivo: 'sin-espacio' }); // Código de la respuesta.
+    // El almacén rechaza una foto por sus reglas: un fallo normal del servidor.
+    expect(traducirError({ statusCode: '403', message: 'new row violates row-level security policy' })).toMatchObject({ motivo: 'servidor' }); // Foto rechazada: fallo normal.
+  });
   // Resto.
   it('cualquier otro fallo es un error del servidor', async () => {
     // Error 500.

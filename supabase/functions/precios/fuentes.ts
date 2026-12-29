@@ -422,7 +422,8 @@ export function crearFuentes({ fetch: red, ahora = Date.now, registrar = (m) => 
     const llave = `${valor.tipo === 'fondo' ? 'f' : 'm'}:${valor.clave}`; // Los fondos siguen otro camino.
     const previo = guardados.get(llave); // Lo que ya se sabe.
     if (previo && previo.hasta > ahora()) return previo.valor; // Aún vale.
-    if (guardados.size >= ENTRADAS_MAXIMAS) guardados.clear(); // Tope de memoria.
+    guardados.delete(llave); // Uno caducado pasa al final al renovarse.
+    if (guardados.size >= ENTRADAS_MAXIMAS) guardados.delete(guardados.keys().next().value as string); // Tope de memoria: fuera el más antiguo.
     const nuevo = resolver(valor); // Se busca.
     guardados.set(llave, { hasta: ahora() + VIDA_PRECIO, valor: nuevo }); // Se guarda la promesa (así no se pide dos veces).
     // Una fuente caída no se guarda: se volverá a intentar.
