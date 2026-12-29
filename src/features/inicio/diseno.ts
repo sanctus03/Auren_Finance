@@ -134,6 +134,17 @@ export function moverBloqueA(diseno: DisenoInicio, id: IdBloqueInicio, hasta: nu
   return { ...diseno, orden };
 }
 
+// Lleva un bloque visible al puesto «destino» contando SOLO los visibles (arrastrando en Inicio):
+// bajando queda justo detrás del que ocupaba ese puesto y subiendo, justo delante. Los ocultos no estorban.
+export function moverEntreVisibles(diseno: DisenoInicio, id: IdBloqueInicio, destino: number): DisenoInicio {
+  // Bloques que se ven.
+  const visibles = bloquesVisibles(diseno);
+  // Sin el bloque a la vista o puesto fuera de la lista: sin cambios.
+  if (!visibles.includes(id) || !visibles[destino]) return diseno;
+  // Su puesto pasa a ser el que tiene, en la lista completa, el bloque que estaba allí.
+  return moverBloqueA(diseno, id, diseno.orden.indexOf(visibles[destino]));
+}
+
 // Muestra u oculta un bloque (los fijos siempre se ven).
 export function cambiarVisible(diseno: DisenoInicio, id: IdBloqueInicio, visible: boolean): DisenoInicio {
   // Un bloque fijo no se puede ocultar.

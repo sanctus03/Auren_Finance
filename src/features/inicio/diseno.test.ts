@@ -7,7 +7,7 @@
 // =============================================================================
 
 // Funciones a probar.
-import { bloquesVisibles, cambiarVisible, DISENO_INICIAL, leerDiseno, moverBloque } from './diseno';
+import { bloquesVisibles, cambiarVisible, DISENO_INICIAL, leerDiseno, moverBloque, moverEntreVisibles } from './diseno';
 
 // Lectura del diseño guardado.
 describe('leerDiseno', () => {
@@ -48,6 +48,21 @@ describe('mover y ocultar', () => {
     expect(moverBloque(DISENO_INICIAL, 'total', -1)).toBe(DISENO_INICIAL);
     // El último no puede bajar más.
     expect(moverBloque(DISENO_INICIAL, 'nota', 1)).toBe(DISENO_INICIAL);
+  });
+
+  // Arrastrar en Inicio, con bloques ocultos por medio.
+  test('mueve entre los visibles respetando los ocultos', () => {
+    // Con "accesos" y "cuentas" ocultos se ven: total, mes, objetivos, baldosas y nota.
+    const diseno = { ...DISENO_INICIAL, ocultos: ['accesos' as const, 'cuentas' as const] };
+    // Bajando: "total" queda justo detrás de "objetivos" (puesto 2 entre los visibles).
+    expect(moverEntreVisibles(diseno, 'total', 2).orden).toEqual(['accesos', 'mes', 'cuentas', 'objetivos', 'total', 'baldosas', 'nota']);
+    // Subiendo: "objetivos" queda justo delante de "mes".
+    expect(moverEntreVisibles(diseno, 'objetivos', 1).orden).toEqual(['total', 'accesos', 'objetivos', 'mes', 'cuentas', 'baldosas', 'nota']);
+    // Mismo puesto, puesto fuera de la lista o bloque oculto: sin cambios.
+    expect(moverEntreVisibles(diseno, 'mes', 1)).toBe(diseno);
+    expect(moverEntreVisibles(diseno, 'total', -1)).toBe(diseno);
+    expect(moverEntreVisibles(diseno, 'nota', 5)).toBe(diseno);
+    expect(moverEntreVisibles(diseno, 'accesos', 0)).toBe(diseno);
   });
 
   // Ocultar y mostrar.

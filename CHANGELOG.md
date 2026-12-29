@@ -48,6 +48,15 @@ Puedes **pasar dinero de una cuenta tuya a otra**: se resta de la que envía y s
 - La consulta de precios admite 30 peticiones por minuto y usuario, y olvida antes las sesiones cerradas.
 - En los últimos movimientos de una cuenta, el texto de las transferencias ya no sale cortado.
 
+### Ajuste posterior: ordenar Inicio y modo automático
+
+*29 de diciembre de 2026*
+
+- **Ordena Inicio sin salir de Inicio**: arrastra las tres rayas (≡) de la esquina de cada bloque. La página se desplaza sola al acercarte a un borde (en la web).
+- Ordenar va **mucho más suave**, también en «Personalizar Inicio»: en la web no se redibuja React mientras se arrastra y las animaciones las hace el compositor del navegador.
+- En modo automático, **todas las pestañas cambian a la vez** entre claro y oscuro: las pestañas ocultas vuelven a leer el modo del móvil al mostrarse.
+- La tarjeta de invitaciones de Ajustes también relee si hay conexión al volver a una pestaña oculta.
+
 ### Lo que todavía no
 
 - No hay transferencias **programadas** que se repitan cada mes.

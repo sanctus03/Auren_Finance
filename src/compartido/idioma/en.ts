@@ -1391,4 +1391,8 @@ export const en: Record<string, string> = {
   'Hemos revisado a fondo la seguridad de la app: tus datos siguen siendo solo tuyos.': 'We’ve thoroughly reviewed the app’s security: your data is still yours alone.',
   'Cada cuenta tiene un tope de espacio en la nube, para que ninguna deje sin sitio a las demás.': 'Each account has a cloud storage limit, so none can leave the others without space.',
   'Un PDF demasiado largo ya no deja la app congelada.': 'A PDF that is too long no longer freezes the app.',
+  'Ordenar Inicio, más fácil': 'Sorting Home, made easier', // Título de la novedad 6.
+  'Ordena Inicio sin salir de Inicio: arrastra las tres rayas (≡) de la esquina de cada bloque.': 'Sort Home without leaving it: drag the three lines (≡) in the corner of each block.', // En la página.
+  'Ordenar va mucho más suave, también en «Personalizar Inicio».': 'Sorting is much smoother, also in “Customize Home”.', // Fluidez.
+  'En modo automático, todas las pestañas cambian a la vez entre claro y oscuro.': 'In automatic mode, all tabs switch between light and dark at once.', // Tema.
 };

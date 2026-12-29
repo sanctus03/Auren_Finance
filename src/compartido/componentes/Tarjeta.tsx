@@ -12,13 +12,15 @@
 //     al soltar vuelve con un muelle suave.
 // =============================================================================
 
-// Tipos de React.
-import type { ReactNode } from 'react';
+// Tipos de React y lectura de contextos.
+import { useContext, type ReactNode } from 'react';
 // Componentes y tipos de React Native.
 import { Text, View, type StyleProp, type ViewStyle } from 'react-native';
 
 // Valores del tema visual.
 import { crearEstilos, espacio, material, radio, useTema } from '../tema';
+// Sitio que hay que dejar libre en la esquina (las tres rayas de Inicio).
+import { HuecoEsquina } from './HuecoEsquina';
 // Cosa que se toca (efecto de pulsar e inclinación 3D).
 import { Pulsable } from './Pulsable';
 // Icono y su tipo.
@@ -42,13 +44,15 @@ export function Tarjeta({ children, titulo, icono, acento, derecha, estilo, onPr
   const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // Hueco a la derecha de la cabecera (0 casi siempre).
+  const hueco = useContext(HuecoEsquina);
   // Contenido: cabecera (si hay) y lo de dentro.
   const contenido = (
     <>
       {/* Si hay título o elemento derecho, dibujamos la cabecera. */}
       {titulo || derecha ? (
         // Fila con el título a la izquierda y el elemento a la derecha.
-        <View style={estilos.cabecera}>
+        <View style={[estilos.cabecera, { paddingRight: hueco }]}>
           {/* Símbolo y título juntos. */}
           <View style={estilos.titulo}>
             {/* Símbolo sencillo del color de la sección (si lo hay). */}

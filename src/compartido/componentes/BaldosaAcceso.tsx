@@ -7,6 +7,8 @@
 // dos, una al lado de la otra (en Inicio: Inversión y Asistente).
 // =============================================================================
 
+// Lectura de contextos.
+import { useContext } from 'react';
 // Componentes básicos de React Native.
 import { Text, View } from 'react-native';
 
@@ -14,6 +16,8 @@ import { Text, View } from 'react-native';
 import { crearEstilos, espacio, fuenteCifras, tipografia, useTema } from '../tema';
 // Icono y su tipo.
 import { Icono, type NombreIcono } from './Icono';
+// Sitio que hay que dejar libre en la esquina (las tres rayas de Inicio).
+import { HuecoEsquina } from './HuecoEsquina';
 // Tarjeta de material y azulejo de icono.
 import { Tarjeta } from './Tarjeta';
 import { GemaIcono } from './GemaIcono';
@@ -34,11 +38,13 @@ export function BaldosaAcceso({ icono, color, titulo, detalle, cifra, onPress }:
   const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // Hueco a la derecha de la fila de arriba (0 si no hay rayas).
+  const hueco = useContext(HuecoEsquina);
   // Tarjeta pulsable.
   return (
     <Tarjeta onPress={onPress} etiquetaAccesible={`${titulo}. ${detalle}`} estilo={estilos.baldosa}>
       {/* Fila de arriba: azulejo y flecha. */}
-      <View style={estilos.arriba}>
+      <View style={[estilos.arriba, { paddingRight: hueco }]}>
         <GemaIcono icono={icono} color={color} tamano={36} />
         <Icono nombre="chevron-forward" tamano={18} color={colores.textoSecundario} />
       </View>

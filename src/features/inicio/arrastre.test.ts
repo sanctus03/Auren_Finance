@@ -2,12 +2,13 @@
 // PRUEBAS AUTOMÁTICAS · ORDENAR INICIO ARRASTRANDO
 // -----------------------------------------------------------------------------
 // Comprueban las cuentas del arrastre de la hoja «Personalizar Inicio»: a qué
-// puesto va un bloque, cuánto se apartan los demás, dónde cae al soltarlo y
-// que no se sale de la lista.
+// puesto va un bloque, cuánto se apartan los demás, dónde cae al soltarlo, que
+// no se sale de la lista, la goma de los extremos, la velocidad, el muelle y el
+// desplazamiento automático de la página.
 // =============================================================================
 
 // Funciones a probar.
-import { desplazamientoFila, desplazamientoFinal, destinoArrastre, limitarArrastre } from './arrastre';
+import { conGoma, desplazamientoFila, desplazamientoFinal, destinoArrastre, limitarArrastre, muelle, velocidadAlSoltar, velocidadDesplazamiento } from './arrastre';
 // Mover un bloque a un puesto concreto.
 import { DISENO_INICIAL, moverBloqueA } from './diseno';
 
@@ -93,6 +94,64 @@ describe('limitarArrastre', () => {
   });
 });
 
+// La goma de los extremos.
+describe('conGoma', () => {
+  // Dentro, igual que el dedo; fuera, cada vez cuesta más.
+  test('sigue 1:1 dentro y resiste fuera', () => {
+    // Dentro de los límites no cambia.
+    expect(conGoma(30, -58, 136)).toBe(30);
+    // 100 px por debajo del máximo: (100·0,55·40)/(40+55).
+    expect(conGoma(236, -58, 136)).toBeCloseTo(136 + 2200 / 95);
+    // Lo mismo por arriba.
+    expect(conGoma(-158, -58, 136)).toBeCloseTo(-58 - 2200 / 95);
+    // Por mucho que se tire, nunca pasa de 40 px.
+    expect(conGoma(100000, -58, 136)).toBeLessThan(176);
+  });
+});
+
+// Velocidad del dedo al soltar.
+describe('velocidadAlSoltar', () => {
+  // Recorrido entre tiempo de las últimas muestras.
+  test('usa las muestras recientes y limita la velocidad', () => {
+    // La primera es vieja: solo cuentan las otras (32 px en 32 ms).
+    expect(velocidadAlSoltar([{ t: 0, y: 500 }, { t: 168, y: 10 }, { t: 200, y: 42 }], 205)).toBe(1);
+    // Muy rápido: como mucho ±3.
+    expect(velocidadAlSoltar([{ t: 0, y: 0 }, { t: 10, y: -100 }], 10)).toBe(-3);
+  });
+
+  // Dedo parado o sin datos.
+  test('es 0 con el dedo parado o con menos de dos muestras', () => {
+    // La última muestra es de hace 70 ms.
+    expect(velocidadAlSoltar([{ t: 0, y: 0 }, { t: 10, y: 20 }], 80)).toBe(0);
+    // Una sola muestra, o ninguna.
+    expect(velocidadAlSoltar([{ t: 0, y: 0 }], 5)).toBe(0);
+    expect(velocidadAlSoltar([], 5)).toBe(0);
+  });
+});
+
+// Muelle al soltar.
+describe('muelle', () => {
+  // Empieza donde estaba y acaba justo en su sitio.
+  test('va desde donde se soltó hasta 0 en menos de 700 ms', () => {
+    // 100 px por debajo, sin velocidad.
+    const { posiciones, duracion } = muelle(100, 0);
+    // Principio y final exactos.
+    expect(posiciones[0]).toBe(100);
+    expect(posiciones[posiciones.length - 1]).toBe(0);
+    // Dura algo, pero no más del máximo.
+    expect(duracion).toBeGreaterThan(200);
+    expect(duracion).toBeLessThanOrEqual(700);
+  });
+
+  // La velocidad del dedo cuenta.
+  test('hereda la velocidad del dedo', () => {
+    // Lanzado alejándose del destino: primero sigue alejándose.
+    expect(muelle(50, 2).posiciones[1]).toBeGreaterThan(50);
+    // Ya en su sitio y quieto: no hay nada que animar.
+    expect(muelle(0, 0)).toEqual({ posiciones: [0], duracion: 0 });
+  });
+});
+
 // Cambiar el orden al soltar.
 describe('moverBloqueA', () => {
   // Saca el bloque de su sitio y lo pone en el puesto nuevo.
@@ -110,5 +169,41 @@ describe('moverBloqueA', () => {
     // Fuera de la lista.
     expect(moverBloqueA(DISENO_INICIAL, 'mes', 9)).toBe(DISENO_INICIAL);
     expect(moverBloqueA(DISENO_INICIAL, 'mes', -1)).toBe(DISENO_INICIAL);
+  });
+});
+
+// Página que se desplaza sola al acercar el dedo a un borde.
+describe('velocidadDesplazamiento', () => {
+  // Caja de 0 a 800 px de alto.
+  const velocidad = (y: number, y0: number) => velocidadDesplazamiento(y, y0, 0, 800);
+
+  // En el centro no se mueve.
+  test('no se desplaza lejos de los bordes', () => {
+    // Ni subiendo ni bajando.
+    expect(velocidad(400, 300)).toBe(0);
+    expect(velocidad(400, 500)).toBe(0);
+  });
+
+  // Más rápido cuanto más cerca del borde, con un tope.
+  test('acelera al acercarse al borde sin pasar del máximo', () => {
+    // Hacia abajo.
+    expect(velocidad(700, 400)).toBeGreaterThan(0);
+    expect(velocidad(780, 400)).toBeGreaterThan(velocidad(700, 400));
+    expect(velocidad(900, 400)).toBeCloseTo(0.84);
+    // Hacia arriba.
+    expect(velocidad(60, 400)).toBeCloseTo(-0.42);
+    expect(velocidad(-50, 400)).toBeCloseTo(-0.84);
+  });
+
+  // Coger un bloque que ya está junto al borde no dispara nada.
+  test('solo se desplaza si el dedo se ha movido 8 px hacia ese lado', () => {
+    // Recién cogido o casi quieto.
+    expect(velocidad(750, 750)).toBe(0);
+    expect(velocidad(757, 750)).toBe(0);
+    expect(velocidad(758, 750)).toBeGreaterThan(0);
+    expect(velocidad(60, 60)).toBe(0);
+    expect(velocidad(52, 60)).toBeLessThan(0);
+    // Alejándose del borde de abajo no baja.
+    expect(velocidad(740, 750)).toBe(0);
   });
 });

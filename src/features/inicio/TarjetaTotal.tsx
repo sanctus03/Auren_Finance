@@ -17,9 +17,13 @@
 // con la previsión de las cuentas remuneradas y de inversión.
 // =============================================================================
 
+// Lectura de contextos.
+import { useContext } from 'react';
 // Componentes básicos de React Native.
 import { Text, View } from 'react-native';
 
+// Sitio que hay que dejar libre en la esquina (las tres rayas de Inicio).
+import { HuecoEsquina } from '@/compartido/componentes/HuecoEsquina';
 // Componente de icono.
 import { Icono } from '@/compartido/componentes/Icono';
 // Tema visual.
@@ -49,6 +53,8 @@ interface Props {
 export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props) {
   // Estilos del modo actual.
   const estilos = useEstilos();
+  // Hueco a la derecha de la cabecera (0 si no hay rayas).
+  const hueco = useContext(HuecoEsquina);
   // Colores del modo actual (para la sombra de la tarjeta).
   const { colores } = useTema();
   // Función para mostrar importes.
@@ -85,7 +91,7 @@ export function TarjetaTotal({ cuentas, interesesMes, abierta, onPress }: Props)
     >
 
       {/* Fila superior: icono de cartera y etiqueta. */}
-      <View style={estilos.cabecera}>
+      <View style={[estilos.cabecera, { paddingRight: hueco }]}>
         {/* Círculo con el icono. */}
         <View style={estilos.circuloIcono}>
           {/* Icono de cartera en blanco. */}
