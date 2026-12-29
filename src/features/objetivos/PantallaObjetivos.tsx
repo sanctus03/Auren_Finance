@@ -37,6 +37,8 @@ import { t } from '@/compartido/idioma/traducir';
 import { crearEstilos, espacio, radio, tinte, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Cuentas con el valor de su cartera de inversión.
+import { useCuentasValoradas } from '@/datos/useCuentasValoradas';
 // Formato de dinero (oculto en modo privado).
 import { useMoneda } from '@/datos/useMoneda';
 // Capacidad del mes (lo que el reparto dedica a ahorrar).
@@ -79,7 +81,7 @@ export default function PantallaObjetivos() {
   const dinero = useMoneda();
   // Datos del almacén.
   const objetivos = useAlmacen((estado) => estado.objetivos); // Objetivos.
-  const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
+  const cuentas = useCuentasValoradas(); // Cuentas (con el valor de su cartera).
   const movimientos = useAlmacen((estado) => estado.movimientos); // Movimientos.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
   const reparto = useAlmacen((estado) => estado.reparto); // Reparto.

@@ -8,6 +8,8 @@
 
 // Traducción.
 import { t } from '@/compartido/idioma/traducir';
+// Reglas de «la misma inversión», compartidas con la importación.
+import { codigoDe, mismoCodigo, mismoNombreInforme } from '@/features/cartera/mismaInversion';
 // Fusión sin base.
 import { fusionar } from './fusion';
 // Conversiones.
@@ -51,17 +53,26 @@ function mismaCuenta(a: Datos, b: Datos): boolean {
   return a.tipo === b.tipo && plano(a.nombre) === plano(b.nombre) && plano(a.banco) === plano(b.banco);
 }
 
-// Reglas de parecido por tipo (los que no salen aquí solo se emparejan por id).
-const PARECIDOS: Partial<Record<TipoRegistro, (a: Datos, b: Datos) => boolean>> = {
+// ¿Son la misma inversión? Siempre de la misma cuenta y, de la regla más segura a la menos:
+// mismo ISIN o símbolo, mismo nombre en el informe y, si ninguna tiene código, mismo nombre.
+const MISMA_POSICION: ((a: Datos, b: Datos) => boolean)[] = [
+  (a, b) => a.cuentaId === b.cuentaId && mismoCodigo(a, b), // Código.
+  (a, b) => a.cuentaId === b.cuentaId && mismoNombreInforme(a, b), // Nombre del informe.
+  (a, b) => a.cuentaId === b.cuentaId && !codigoDe(a) && !codigoDe(b) && plano(a.nombre) === plano(b.nombre), // Nombre.
+];
+
+// Reglas de parecido por tipo, en pasadas (los que no salen aquí solo se emparejan por id).
+const PARECIDOS: Partial<Record<TipoRegistro, ((a: Datos, b: Datos) => boolean) | ((a: Datos, b: Datos) => boolean)[]>> = {
   cuenta: mismaCuenta, // Cuentas.
   categoria: (a, b) => plano(a.nombre) === plano(b.nombre) && a.tipo === b.tipo, // Categorías.
   recurrente: (a, b) => plano(a.nombre) === plano(b.nombre) && a.tipo === b.tipo && centimos(a.importe as number) === centimos(b.importe as number) && a.diaDelMes === b.diaDelMes, // Fijos.
+  posicion: MISMA_POSICION, // Inversiones.
   objetivo: (a, b) => plano(a.nombre) === plano(b.nombre) && centimos(a.meta as number) === centimos(b.meta as number), // Objetivos.
   movimiento: (a, b) => a.tipo === b.tipo && a.fecha === b.fecha && centimos(a.importe as number) === centimos(b.importe as number) && a.cuentaId === b.cuentaId && plano(a.nota) === plano(b.nota), // Movimientos.
 };
 
 // Orden en el que se emparejan (primero lo que otros usan).
-const TIPOS: TipoRegistro[] = ['cuenta', 'categoria', 'recurrente', 'movimiento', 'objetivo', 'presupuesto', 'ignorada', 'ajuste', 'conflicto'];
+const TIPOS: TipoRegistro[] = ['cuenta', 'categoria', 'recurrente', 'movimiento', 'objetivo', 'posicion', 'presupuesto', 'ignorada', 'ajuste', 'conflicto'];
 
 // Compara los datos de aquí con los de la nube y los une.
 export function compararConNube(locales: DatosSincronizables, nube: DatosSincronizables, opciones: OpcionesComparar = {}): Comparacion {
@@ -141,20 +152,21 @@ export function compararConNube(locales: DatosSincronizables, nube: DatosSincron
       // Y deja de estar libre.
       if (otro) libres.delete(claveDe(mio));
     }
-    // Después por contenido, de uno en uno.
-    const parecido = PARECIDOS[tipo];
-    // Los que quedan.
-    for (const mio of mios) {
-      // Ya emparejado o sin regla.
-      if (parejas.has(mio) || !parecido) continue;
-      // Primer parecido libre.
-      const hallado = [...libres].find(([, r]) => parecido(mio.datos as Datos, r.datos as Datos));
-      // Ninguno.
-      if (!hallado) continue;
-      // Pareja.
-      parejas.set(mio, hallado[1]);
-      // Ocupado.
-      libres.delete(hallado[0]);
+    // Después por contenido, una pasada por regla y de uno en uno.
+    for (const parecido of [PARECIDOS[tipo] ?? []].flat()) {
+      // Los que quedan.
+      for (const mio of mios) {
+        // Ya emparejado.
+        if (parejas.has(mio)) continue;
+        // Primer parecido libre.
+        const hallado = [...libres].find(([, r]) => parecido(mio.datos as Datos, r.datos as Datos));
+        // Ninguno.
+        if (!hallado) continue;
+        // Pareja.
+        parejas.set(mio, hallado[1]);
+        // Ocupado.
+        libres.delete(hallado[0]);
+      }
     }
     // Recuento.
     const cuenta = porTipo[tipo];

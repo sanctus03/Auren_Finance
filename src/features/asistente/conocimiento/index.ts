@@ -9,6 +9,8 @@
 import type { Entrada } from '../tipos';
 // Uso general de la app.
 import { APP } from './app';
+// Cartera de inversión con precios de mercado.
+import { CARTERA } from './cartera';
 // Saludos y charla.
 import { CHARLA } from './charla';
 // Cuentas, intereses y previsión.
@@ -41,6 +43,7 @@ export const BASE_CONOCIMIENTO: Entrada[] = [
   ...CHARLA, // Saludos y charla.
   ...APP, // Uso general.
   ...CUENTAS, // Cuentas.
+  ...CARTERA, // Cartera de inversión.
   ...MOVIMIENTOS, // Movimientos.
   ...PLAN, // Plan y reparto.
   ...SEGURIDAD, // Seguridad.

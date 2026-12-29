@@ -20,7 +20,7 @@ import { crearPlanificador } from './planificador';
 // Primera vez.
 import { compararConNube } from './primeraVez';
 // Registros.
-import { aDatos, aRegistros, calcularPendientes, canonico, iguales, normalizar } from './registros';
+import { aDatos, aRegistros, calcularPendientes, canonico, iguales, normalizar, ponerAlDia, TIPOS_CONOCIDOS } from './registros';
 // Servidor en memoria.
 import { cifradorClaro, ServidorEnMemoria } from './servidorEnMemoria';
 // Tipos.
@@ -30,7 +30,7 @@ import { ErrorSinConexion, type Datos, type DatosSincronizables, type EstadoMoto
 jest.setTimeout(60_000);
 
 // Datos vacíos.
-const vacios = (): DatosSincronizables => ({ cuentas: [], movimientos: [], recurrentes: [], objetivos: [], categoriasPropias: [], presupuestos: [], suscripcionesIgnoradas: [], reparto: seccionesBasicas(70, 20, 10), baseReparto: 'ingresos', moneda: 'EUR', conflictos: [] });
+const vacios = (): DatosSincronizables => ({ cuentas: [], movimientos: [], recurrentes: [], objetivos: [], posiciones: [], categoriasPropias: [], presupuestos: [], suscripcionesIgnoradas: [], reparto: seccionesBasicas(70, 20, 10), baseReparto: 'ingresos', moneda: 'EUR', conflictos: [] });
 // Cuenta de prueba.
 const cuenta = (id: string, saldo: number, extra: object = {}) => ({ id, nombre: 'Nómina', banco: 'BBVA', tipo: 'corriente' as const, saldo, color: '#000', ...extra });
 // Movimiento de prueba.
@@ -198,7 +198,7 @@ function aparato(servidor: ServidorEnMemoria, nombre: string, usuarioId = 'u') {
       // Nada que esperar.
       guardarDatosYa: async () => {},
       // Estado guardado.
-      leerEstado: async () => a.estado,
+      leerEstado: async () => a.estado && ponerAlDia(a.estado), // Como el controlador real.
       // Guardar estado.
       guardarEstado: async (e) => {
         // Se cuenta.
@@ -677,5 +677,217 @@ describe('primera vez', () => {
     await uno.motor.sincronizar();
     // Iguales.
     expect(canonico(uno.datos)).toBe(canonico(dos.datos));
+  });
+});
+
+// Inversiones de las carteras.
+describe('inversiones', () => {
+  // Inversión inventada.
+  const inversion = (id: string, extra: object = {}) => ({ id, cuentaId: 'c', nombre: 'Fondo', tipo: 'fondo' as const, participaciones: null as number | null, valorReferencia: 100, fechaReferencia: '2027-01-01', ...extra });
+
+  // Ida y vuelta, y sin su cuenta.
+  test('viajan como registros y sin cuenta se quitan', () => {
+    // Datos con una inversión.
+    const d = { ...vacios(), cuentas: [cuenta('c', 0)], posiciones: [inversion('p')] };
+    // A registros y vuelta.
+    expect(aDatos(aRegistros(d, {}), vacios()).posiciones).toEqual(d.posiciones);
+    // Sin la cuenta, fuera.
+    expect(normalizar({ ...d, cuentas: [] }).posiciones).toEqual([]);
+  });
+
+  // El nombre del informe.
+  test('el nombre del informe viaja y no choca con un cambio de nombre en otro dispositivo', () => {
+    // Una importada.
+    const d = { ...vacios(), cuentas: [cuenta('c', 0)], posiciones: [inversion('p', { nombreInforme: 'Fondo del informe' })] };
+    // Ida y vuelta por los registros.
+    expect(aDatos(aRegistros(d, {}), vacios()).posiciones).toEqual(d.posiciones);
+    // Aquí se renombra y en el otro dispositivo se vuelve a importar (apunta el campo).
+    const base = { ...inversion('p') };
+    const r = unir('posicion', base, { ...base, nombre: 'Mi fondo' }, { ...base, nombreInforme: 'Fondo del informe' });
+    // Quedan las dos cosas y sin conflicto.
+    expect(r).toMatchObject({ datos: { nombre: 'Mi fondo', nombreInforme: 'Fondo del informe' } });
+    expect(r.choque).toBeFalsy();
+  });
+
+  // El valor viaja con su fecha.
+  test('valor y fecha van juntos: gana la fecha mayor', () => {
+    // Base.
+    const base = inversion('p');
+    // Aquí, más nuevo; allí, otro valor más viejo.
+    const r = unir('posicion', base, { ...base, valorReferencia: 120, fechaReferencia: '2027-01-05' }, { ...base, valorReferencia: 110, fechaReferencia: '2027-01-03' });
+    // Gana el de aquí, sin aviso.
+    expect([r.datos!.valorReferencia, r.datos!.fechaReferencia, r.choque]).toEqual([120, '2027-01-05', null]);
+  });
+
+  // Participaciones calculadas en los dos.
+  test('participaciones que los dos calcularon: quedan las del servidor sin conflicto', () => {
+    // Base sin ellas.
+    const base = inversion('p');
+    // Cada uno las suyas.
+    const r = unir('posicion', base, { ...base, participaciones: 10, estimadas: true }, { ...base, participaciones: 11 });
+    // Las del servidor, con su marca (ninguna).
+    expect([r.datos!.participaciones, r.datos!.estimadas, r.choque]).toEqual([11, undefined, null]);
+    // Si ya se sabían, es un conflicto de verdad.
+    const sabida = { ...base, participaciones: 5 };
+    // Los dos las cambian.
+    expect(unir('posicion', sabida, { ...sabida, participaciones: 6 }, { ...sabida, participaciones: 7 }).choque?.campos).toEqual(['participaciones']);
+  });
+
+  // Primera vez.
+  test('la primera vez empareja por cuenta e ISIN (o nombre) y traduce la cuenta', () => {
+    // Nube.
+    const nube = { ...vacios(), cuentas: [cuenta('N', 0, { iban: 'ES11 2222' })], posiciones: [inversion('PN', { cuentaId: 'N', isin: 'US0378331005' }), inversion('QN', { cuentaId: 'N', nombre: 'Fijo' })] };
+    // Aquí: los mismos con otros ids, y uno más.
+    const aqui = { ...vacios(), cuentas: [cuenta('L', 0, { iban: 'es112222' })], posiciones: [inversion('PL', { cuentaId: 'L', isin: 'US0378331005', nombre: 'Otro nombre' }), inversion('QL', { cuentaId: 'L', nombre: ' fijo ' }), inversion('RL', { cuentaId: 'L', nombre: 'Nuevo' })] };
+    // Compara.
+    const { unidos, resumen } = compararConNube(aqui, nube);
+    // Ids de la nube más el nuevo.
+    expect(unidos.posiciones.map((p) => [p.id, p.cuentaId])).toEqual([['PN', 'N'], ['QN', 'N'], ['RL', 'N']]);
+    // Recuento.
+    expect(resumen.porTipo.posicion).toMatchObject({ nuevosAqui: 1, yaEstaban: 2, soloNube: 0 });
+  });
+
+  // Renombrada solo en un dispositivo.
+  test('la primera vez no duplica la renombrada en un solo dispositivo: la reconoce por el nombre del informe', () => {
+    // Nube: tal como se importó.
+    const nube = { ...vacios(), cuentas: [cuenta('c', 0)], posiciones: [inversion('PN', { nombre: 'Miscellaneous', nombreInforme: 'Miscellaneous' })] };
+    // Aquí: renombrada a mano.
+    const aqui = { ...vacios(), cuentas: [cuenta('c', 0)], posiciones: [inversion('PL', { nombre: 'Lo demás', nombreInforme: 'Miscellaneous' })] };
+    // Compara.
+    const { unidos, resumen } = compararConNube(aqui, nube);
+    // Una sola, con el id de la nube.
+    expect(unidos.posiciones.map((p) => p.id)).toEqual(['PN']);
+    // Nada nuevo.
+    expect(resumen.porTipo.posicion).toMatchObject({ nuevosAqui: 0, yaEstaban: 1, soloNube: 0 });
+  });
+});
+
+// Actualizar la app cuando otra versión más nueva ya había subido tipos que no conocía.
+describe('tipos nuevos tras actualizar', () => {
+  // Inversión inventada.
+  const inversion = (id: string, cuentaId = 'c') => ({ id, cuentaId, nombre: `Fondo ${id}`, tipo: 'fondo' as const, participaciones: null, valorReferencia: 100, fechaReferencia: '2026-12-01' });
+
+  // Un dispositivo nuevo (uno) sube; otro (viejo) queda como lo dejaría la 2.0: base completa, sin posiciones ni marca.
+  async function escenario() {
+    // Servidor común.
+    const s = new ServidorEnMemoria();
+    // El que ya está actualizado.
+    const uno = aparato(s, 'uno');
+    // Dos cuentas y tres inversiones.
+    uno.datos = { ...vacios(), cuentas: [cuenta('c', 100), cuenta('d', 5)], posiciones: [inversion('p1'), inversion('p2'), inversion('p3', 'd')] };
+    // Sube.
+    await uno.motor.sincronizar();
+    // El otro lo baja todo.
+    const previo = aparato(s, 'dos');
+    // Lo baja.
+    await previo.motor.sincronizar();
+    // Vuelve a arrancar con el estado y los datos como los deja la 2.0.
+    const dos = aparato(s, 'dos');
+    // El estado guardado.
+    const estado = structuredClone(previo.estado as EstadoMotor);
+    // La 2.0 no apuntaba los tipos.
+    delete estado.tipos;
+    // Se le pone.
+    dos.estado = estado;
+    // Y los datos sin inversiones.
+    dos.datos = { ...structuredClone(previo.datos), posiciones: [] };
+    // Los tres.
+    return { s, uno, dos };
+  }
+
+  // Varias inversiones.
+  test('baja lo que no aplicó, sin subir ni borrar nada ni crear avisos', async () => {
+    // Los tres.
+    const { s, uno, dos } = await escenario();
+    // Último cambio de la nube.
+    const antes = await s.ultimo();
+    // Sincroniza el que venía de la 2.0.
+    await dos.motor.sincronizar();
+    // Están las tres.
+    expect(dos.datos.posiciones.map((p) => p.id)).toEqual(['p1', 'p2', 'p3']);
+    // Sin avisos.
+    expect(dos.datos.conflictos).toEqual([]);
+    // No se ha subido nada.
+    expect(await s.ultimo()).toBe(antes);
+    // Iguales en los dos.
+    expect(canonico(dos.datos)).toBe(canonico(uno.datos));
+    // Al día.
+    expect(dos.motor.estado()).toMatchObject({ fase: 'sincronizado', pendientes: 0 });
+    // La revisión queda hecha.
+    expect(dos.estado).not.toHaveProperty('recienEntendidos');
+  });
+
+  // Cuenta borrada en medio.
+  test('si aquí se borró una cuenta sin subirlo, sus inversiones se borran y las demás vuelven', async () => {
+    // Los dos aparatos.
+    const { uno, dos } = await escenario();
+    // Se borra la segunda cuenta.
+    dos.datos.cuentas = dos.datos.cuentas.filter((c) => c.id !== 'd');
+    // Sincroniza el que venía de la 2.0.
+    await dos.motor.sincronizar();
+    // Sincroniza el actualizado.
+    await uno.motor.sincronizar();
+    // Lo mismo en los dos.
+    for (const a of [uno, dos]) expect([a.datos.cuentas.map((c) => c.id), a.datos.posiciones.map((p) => p.id), a.datos.conflictos]).toEqual([['c'], ['p1', 'p2'], []]);
+  });
+
+  // El diario de la 2.0 (se cerró a medias) tampoco puede dar nada por escrito.
+  test('el diario a medias de la 2.0 no convierte una inversión en borrada', async () => {
+    // Servidor y el que actualiza.
+    const { s, dos } = await escenario();
+    // Estado de la 2.0.
+    const estado = dos.estado as EstadoMotor;
+    // Una inversión.
+    const remoto = estado.base['posicion:p1'];
+    // Aún no estaba en la base...
+    delete estado.base['posicion:p1'];
+    // ...ni se había avanzado.
+    estado.cursor = 0;
+    // Pero sí en el diario.
+    estado.enCurso = { 'fusion:posicion:p1': remoto, 'antes:posicion:p1': { ...remoto, datos: null }, 'hecho:posicion:p1': { ...remoto, datos: null } };
+    // Último cambio de la nube.
+    const antes = await s.ultimo();
+    // Sincroniza el que venía de la 2.0.
+    await dos.motor.sincronizar();
+    // Aparece.
+    expect(dos.datos.posiciones.map((p) => p.id)).toContain('p1');
+    // No se ha subido nada.
+    expect(await s.ultimo()).toBe(antes);
+  });
+
+  // La 2.0 creaba un aviso de «borrado» al bajar una edición de algo que no aplicaba.
+  test('el aviso falso que creó la 2.0 desaparece de los dos', async () => {
+    // Los dos aparatos.
+    const { uno, dos } = await escenario();
+    // El aviso tal como lo crea la 2.0.
+    const falso = { id: 'f', clase: 'borrado' as const, tipo: 'posicion' as const, registroId: 'p1', campos: [], aplicada: { dispositivo: 'dos', datos: null }, descartada: { dispositivo: 'uno', datos: { ...inversion('p1') } }, fecha: '2026-12-22T10:00:00.000Z' };
+    // Está en sus datos.
+    dos.datos.conflictos = [falso];
+    // Sincroniza el que venía de la 2.0.
+    await dos.motor.sincronizar();
+    // Sincroniza el actualizado.
+    await uno.motor.sincronizar();
+    // Ni aviso ni pérdida.
+    expect([uno.datos.conflictos, dos.datos.conflictos, dos.datos.posiciones.length]).toEqual([[], [], 3]);
+  });
+
+  // Quien ya entendía los tipos no retrocede.
+  test('un estado al día, o sin registros nuevos, conserva el cursor', () => {
+    // Base con una inversión.
+    const base = baseDe({ ...vacios(), posiciones: [inversion('p1')] });
+    // Estado al día.
+    const estado: EstadoMotor = { usuarioId: 'u', cursor: 9, base, enCurso: {}, ultimaSync: null, tipos: [...TIPOS_CONOCIDOS] };
+    // No se toca.
+    expect(ponerAlDia(estado)).toBe(estado);
+    // De la 2.0 sin tipos nuevos en la base.
+    const sinNada = ponerAlDia({ ...estado, tipos: undefined, base: baseDe({ ...vacios(), cuentas: [cuenta('c', 1)] }) });
+    // Conserva el cursor.
+    expect([sinNada.cursor, Object.keys(sinNada.base).includes('cuenta:c'), sinNada.recienEntendidos]).toEqual([9, true, undefined]);
+    // De la 2.0 con una inversión.
+    const viejo = ponerAlDia({ ...estado, tipos: undefined });
+    // Retrocede.
+    expect([viejo.cursor, viejo.base['posicion:p1'], viejo.recienEntendidos]).toEqual([0, undefined, ['posicion']]);
+    // Aplicarlo otra vez no cambia nada.
+    expect(ponerAlDia(viejo)).toBe(viejo);
   });
 });

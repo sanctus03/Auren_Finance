@@ -6,7 +6,7 @@ Este documento es el contrato de la sincronización (desde la 2.0): qué hace ca
 
 `src/compartido/entorno.ts` reúne todo lo que cambia con `EXPO_PUBLIC_ENTORNO=prueba`: nombres de almacenamiento, cerrojo, caché del service worker y nombre de la app. Las dos comparten dominio y proyecto de Supabase, así que la de prueba no tiene Dropbox y envía a Supabase el correo con `+prueba` antes de la `@` (en pantalla se ve el normal): son cuentas distintas. Sin la variable, los nombres son los de siempre de la app real.
 
-En un dispositivo que ya tenía datos, al actualizar se pide entrar o crear una cuenta (con la opción de guardar antes una copia); la primera vez se hace una copia previa y se sube todo. La versión de datos es la 7 (añade `conflictos`).
+En un dispositivo que ya tenía datos, al actualizar se pide entrar o crear una cuenta (con la opción de guardar antes una copia); la primera vez se hace una copia previa y se sube todo. La versión de datos es la 8 (la 7 añadió `conflictos`; la 8, `posiciones` y los precios).
 
 ## La idea en una frase
 
@@ -29,13 +29,14 @@ Cada cosa que guardas (una cuenta, un movimiento, un objetivo…) es un **regist
 | `movimiento` | id del movimiento | el movimiento |
 | `recurrente` | id | el ingreso mensual o gasto fijo |
 | `objetivo` | id | el objetivo |
+| `posicion` | id | la inversión (fondo, acción…) de una cuenta, con `nombreInforme` (opcional: cómo venía en el PDF importado) |
 | `categoria` | id | la categoría propia |
 | `presupuesto` | `categoriaId` | el límite |
 | `ignorada` | la clave descartada | `{ clave }` |
 | `ajuste` | `reparto` / `moneda` | `{ secciones, base }` / `{ valor }` |
 | `conflicto` | uuid | el conflicto pendiente de resolver |
 
-No se sincronizan (son de cada dispositivo): apariencia, idioma, diseño de Inicio, modo privado, código de bloqueo.
+No se sincronizan (son de cada dispositivo): apariencia, idioma, diseño de Inicio, modo privado, código de bloqueo y los precios de mercado de las inversiones.
 
 `clave = tipo + ':' + id`.
 
@@ -74,12 +75,24 @@ Excepciones automáticas, sin preguntar:
 | `objetivo.hito` | el mayor |
 | `objetivo.ahorrado` | se suman las dos aportaciones: `max(0, remoto + (local − base))`; sin base, regla normal |
 | `movimiento.tickets` | unión de lo añadido menos lo quitado por cada lado |
+| `posicion.valorReferencia` + `fechaReferencia` | juntos, los del lado con `fechaReferencia` mayor (a igualdad, el remoto) |
+| `posicion.participaciones` (+ `estimadas`) que en la base no se sabían (`null`) y los dos han fijado | las del servidor |
 
-Después de aplicar **todas** las páginas de una bajada se normaliza: `cuentaId` o `recurrenteId` que ya no existen pasan a `null`, y una categoría propia borrada pasa a `otros-gastos` u `otros-ingresos`.
+Después de aplicar **todas** las páginas de una bajada se normaliza: `cuentaId` o `recurrenteId` que ya no existen pasan a `null`, una categoría propia borrada pasa a `otros-gastos` u `otros-ingresos` y una inversión cuya cuenta no existe se quita.
 
 ## Motor
 
-Estado persistente del motor (cifrado en la bóveda local, secreto `estadoSync`): `usuarioId`, `cursor`, `base`, `enCurso`, `ultimaSync`.
+Estado persistente del motor (cifrado en la bóveda local, secreto `estadoSync`): `usuarioId`, `cursor`, `base`, `enCurso`, `ultimaSync`, `tipos` y, mientras dura una actualización, `recienEntendidos`.
+
+### Tipos nuevos y versiones viejas
+
+Una versión que no conoce un tipo de registro lo baja, no lo aplica, pero **sí lo apunta en `base` y avanza el `cursor`**. Si al actualizar se leyera ese estado tal cual, «está en la base y no en los datos» parecería un borrado hecho aquí y se subirían lápidas a todos los dispositivos.
+
+- El estado apunta en `tipos` los que entendía la versión que lo guardó. Sin apuntar, los de la 2.0 (`TIPOS_DE_LA_20`, que no cambia nunca).
+- **Un tipo nuevo solo hay que añadirlo a `TIPOS_CONOCIDOS`** (`registros.ts`).
+- Al leer el estado, `ponerAlDia` quita de `base` y de `enCurso` (diario incluido) los tipos que antes no se entendían y, si había alguno en `base`, pone `cursor` a 0: se vuelve a bajar todo y se aplica por el camino normal (lo ya conocido con la misma versión se ignora).
+- El estado solo se lee con `leerEstadoMotor` y se guarda con `guardarEstadoMotor` (`controlador.ts`): motor, cabecera, fotos y «Cerrar sesión» ven lo mismo. No leer el secreto `estadoSync` por otro sitio.
+- La 2.0, además, al bajar la **edición** de un registro que no aplicaba, cree haberlo borrado y crea un conflicto. Tras volver a bajar, ese dispositivo quita sus propios conflictos de ese tipo cuyo registro sigue vivo.
 
 Los cambios pendientes **no se apuntan**: se calculan comparando los registros actuales con `base`. Así ninguna pantalla tiene que saber que existe la sincronización y no se puede olvidar ningún cambio.
 
@@ -175,7 +188,8 @@ Al entrar en un dispositivo que ya tiene datos sin sincronizar:
 2. Se baja lo que hay en la nube y se compara. Es lo mismo si coincide el id o, si no, el contenido:
    - cuentas: mismo IBAN; si alguna no tiene IBAN, mismo tipo, nombre y banco (sin mayúsculas, acentos ni espacios de más);
    - categorías, recurrentes y objetivos: mismo nombre y tipo (más importe y día en los recurrentes; más meta en los objetivos);
-   - movimientos: mismos tipo, fecha, importe, cuenta (ya emparejada) y nota; se emparejan **de uno en uno**, así dos cafés iguales el mismo día siguen siendo dos.
+   - movimientos: mismos tipo, fecha, importe, cuenta (ya emparejada) y nota; se emparejan **de uno en uno**, así dos cafés iguales el mismo día siguen siendo dos;
+   - inversiones: misma cuenta (ya emparejada) y mismo ISIN o símbolo; si no, mismo nombre en el informe importado; si ninguna tiene código, mismo nombre.
 3. Se enseña el resumen (nuevos aquí, ya estaban, solo en la nube) y se elige **Unir y subir** o **Usar solo lo de la nube**.
 4. Lo emparejado adopta el id de la nube; el resto se sube.
 
@@ -185,6 +199,7 @@ Al entrar en un dispositivo que ya tiene datos sin sincronizar:
 
 ## Límites conocidos
 
+- Al borrar una cuenta se borran sus inversiones. Si otro dispositivo, sin conexión, había añadido una inversión a esa cuenta, se quita sin aviso (un movimiento, en cambio, se queda sin cuenta).
 - Si se borra la cuenta en Supabase y se crea otra, los movimientos no se vuelven a enlazar solos con la nueva.
 - Si importas el mismo extracto en dos dispositivos a la vez y sin conexión, los movimientos salen duplicados.
 - Supabase no ve el contenido, pero sí cuándo sincronizas, cuántos registros y fotos hay y cuánto ocupan.

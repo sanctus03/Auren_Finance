@@ -49,6 +49,19 @@ export const NOVEDADES: readonly Novedad[] = [
       t('Cada día aparece una sola vez.'), // Sin días repetidos.
     ],
   },
+  {
+    numero: 3, // Cartera de inversión.
+    version: '2.1.0', // Versión.
+    fecha: '2026-12-29', // Día.
+    titulo: () => t('Tu cartera, a precio de mercado'), // Título.
+    cambios: () => [
+      t('En una cuenta de inversión puedes importar el PDF «X-Ray de Cartera» de MyInvestor.'), // Importar.
+      t('También puedes añadir a mano fondos, ETF, acciones o criptomonedas.'), // A mano.
+      t('Su valor se actualiza solo con los precios de mercado, en la web app con tu sesión.'), // Precios.
+      t('Ves lo que cambió el último día, el reparto y, si pones el precio de compra, la ganancia.'), // Qué se ve.
+      t('Para consultar precios solo se envían ISIN o símbolos y la moneda, nunca tus importes.'), // Privacidad.
+    ],
+  },
 ];
 
 // El número de la más nueva.

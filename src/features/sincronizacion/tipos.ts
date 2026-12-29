@@ -12,6 +12,7 @@ export type TipoRegistro =
   | 'movimiento' // Un gasto o ingreso apuntado.
   | 'recurrente' // Un ingreso mensual o gasto fijo.
   | 'objetivo' // Un objetivo de ahorro.
+  | 'posicion' // Una inversión de la cartera de una cuenta.
   | 'categoria' // Una categoría creada por el usuario.
   | 'presupuesto' // El límite al mes de una categoría.
   | 'ignorada' // Una suscripción detectada que se ha descartado.
@@ -50,6 +51,8 @@ export interface EstadoMotor {
   base: Record<Clave, RegistroBase>; // Lo último conocido del servidor (también lo borrado).
   enCurso: Record<Clave, RegistroEnCurso>; // Lo enviado sin confirmar.
   ultimaSync: string | null; // Cuándo se completó la última sincronización (fecha ISO).
+  tipos?: TipoRegistro[]; // Qué tipos entendía la versión que lo guardó (sin apuntar: los de la 2.0).
+  recienEntendidos?: TipoRegistro[]; // Tipos que se están volviendo a bajar tras actualizar.
 }
 
 // Un conflicto: dos dispositivos cambiaron lo mismo y una de las dos versiones se quedó fuera.
@@ -129,6 +132,7 @@ export type DatosSincronizables = Pick<
   | 'movimientos'
   | 'recurrentes'
   | 'objetivos'
+  | 'posiciones'
   | 'categoriasPropias'
   | 'presupuestos'
   | 'suscripcionesIgnoradas'

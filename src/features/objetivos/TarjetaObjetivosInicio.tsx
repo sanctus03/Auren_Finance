@@ -25,6 +25,8 @@ import { t } from '@/compartido/idioma/traducir';
 import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Cuentas con el valor de su cartera de inversión.
+import { useCuentasValoradas } from '@/datos/useCuentasValoradas';
 // Cálculos de los objetivos.
 import { hitoPorCelebrar, progresoDeObjetivos } from './calculos';
 // Fila de un objetivo.
@@ -47,7 +49,7 @@ export function TarjetaObjetivosInicio() {
   const estilos = useEstilos();
   // Datos del almacén.
   const objetivos = useAlmacen((estado) => estado.objetivos); // Objetivos.
-  const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
+  const cuentas = useCuentasValoradas(); // Cuentas (con el valor de su cartera).
   // Progreso de cada objetivo.
   const progresos = useMemo(() => progresoDeObjetivos(objetivos, cuentas, hoyTexto()), [objetivos, cuentas]);
   // Los que aún no se han conseguido, los primeros.

@@ -358,3 +358,53 @@ describe('nombreArchivoCopia', () => {
     expect(nombreArchivoCopia(new Date(2026, 0, 5, 12))).toBe('auren-finance-copia-2026-01-05.json');
   });
 });
+
+// Inversiones de las carteras (formato 5).
+describe('inversiones en la copia', () => {
+  // Inversión inventada.
+  const buena = { id: 'p1', cuentaId: DATOS.cuentas[0].id, nombre: 'Fondo inventado', tipo: 'fondo' as const, isin: 'US0378331005', participaciones: 2.5, estimadas: true, valorReferencia: 100, fechaReferencia: '2027-01-01', precioCompra: 30 };
+
+  it('van y vuelven tal cual', () => {
+    // Copia con una inversión.
+    const texto = crearTextoCopia({ ...DATOS, posiciones: [buena] }, new Date(2027, 0, 5));
+    // Vuelve igual.
+    expect(leerCopiaSinCifrar(texto).datos.posiciones).toEqual([buena]);
+  });
+
+  it('el nombre del informe va y vuelve, recortado si es enorme y fuera si no es un texto', () => {
+    // Con su nombre del informe, uno larguísimo y uno raro.
+    const copia = crearTextoCopia({ ...DATOS, posiciones: [{ ...buena, nombreInforme: 'Fondo del informe' }] }, new Date(2027, 0, 5));
+    // Ida y vuelta.
+    expect(leerCopiaSinCifrar(copia).datos.posiciones[0].nombreInforme).toBe('Fondo del informe');
+    // Manipulada.
+    const trucada = JSON.parse(copia);
+    // Un texto enorme y un número.
+    trucada.datos.posiciones = [{ ...buena, nombreInforme: 'x'.repeat(5000) }, { ...buena, id: 'p2', nombreInforme: 7 }];
+    // Recortado el primero, sin campo el segundo.
+    expect(leerCopiaSinCifrar(JSON.stringify(trucada)).datos.posiciones.map((p) => p.nombreInforme?.length)).toEqual([120, undefined]);
+  });
+
+  it('limpia las trucadas y descarta las de cuentas que no existen', () => {
+    // Copia manipulada.
+    const copia = JSON.parse(crearTextoCopia(DATOS, new Date(2027, 0, 5)));
+    // Una con campos raros, una huérfana y una sin valor.
+    copia.datos.posiciones = [
+      { ...buena, tipo: 'raro', isin: 'NO', simbolo: '<x>', participaciones: -3, estimadas: 'sí', precioCompra: 'x', otro: 1 }, // Trucada.
+      { ...buena, id: 'p2', cuentaId: 'no-existe' }, // Huérfana.
+      { ...buena, id: 'p3', valorReferencia: 'mucho' }, // Sin valor.
+    ];
+    // Solo queda la primera, limpia.
+    expect(leerCopiaSinCifrar(JSON.stringify(copia)).datos.posiciones).toEqual([{ id: 'p1', cuentaId: buena.cuentaId, nombre: 'Fondo inventado', tipo: 'otro', participaciones: null, valorReferencia: 100, fechaReferencia: '2027-01-01' }]);
+  });
+
+  it('las copias antiguas sin inversiones se siguen leyendo', () => {
+    // Copia como la de antes.
+    const copia = JSON.parse(crearTextoCopia(DATOS, new Date(2027, 0, 5)));
+    // Formato 4, sin el campo.
+    copia.version = 4;
+    // Fuera.
+    delete copia.datos.posiciones;
+    // Sin inversiones.
+    expect(leerCopiaSinCifrar(JSON.stringify(copia)).datos.posiciones).toEqual([]);
+  });
+});

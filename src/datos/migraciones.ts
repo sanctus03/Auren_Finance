@@ -33,6 +33,9 @@
 //   Versión 6 → 7 (app 2.0, sincronización):
 //     - Se añade la lista de conflictos pendientes (empieza vacía). No se toca
 //       ningún otro dato: la cuenta y la nube se configuran después, al entrar.
+//
+//   Versión 7 → 8 (app 2.1, carteras de inversión):
+//     - Se añaden las posiciones de inversión y los precios de mercado (vacíos).
 // =============================================================================
 
 // Tipo de la apariencia.
@@ -43,7 +46,7 @@ import { leerRepartoOInicial } from '@/features/reparto/calculos';
 import { leerDiseno } from '@/features/inicio/diseno';
 
 // Versión actual del formato de los datos guardados.
-export const VERSION_DATOS = 7;
+export const VERSION_DATOS = 8;
 
 // Comprueba que la apariencia guardada es una de las válidas (si no, "automático").
 export function leerApariencia(valor: unknown): Apariencia {
@@ -93,6 +96,13 @@ export function migrarDatos(guardados: unknown, version: number): Record<string,
   if (version < 7) {
     // La lista empieza vacía.
     if (!Array.isArray(datos.conflictos)) datos.conflictos = [];
+  }
+  // De la versión 7 a la 8: carteras de inversión.
+  if (version < 8) {
+    // Sin inversiones todavía.
+    if (!Array.isArray(datos.posiciones)) datos.posiciones = [];
+    // Ni precios consultados.
+    if (typeof datos.precios !== 'object' || datos.precios === null) datos.precios = {};
   }
   // Devolvemos los datos ya adaptados.
   return datos;

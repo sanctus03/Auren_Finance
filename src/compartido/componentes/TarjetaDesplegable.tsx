@@ -28,17 +28,27 @@ interface Props {
   resumen?: string; // Texto gris bajo el título (por ejemplo, "3 cuentas · Euro").
   icono: NombreIcono; // Icono de la cabecera.
   abiertaAlEmpezar?: boolean; // ¿Empieza abierta? (cerrada por defecto).
+  abrir?: boolean; // Se abre sola cuando pasa a true (por ejemplo, hay un error dentro).
   children: ReactNode; // Contenido que se ve al abrirla.
 }
 
 // Componente TarjetaDesplegable.
-export function TarjetaDesplegable({ titulo, resumen, icono, abiertaAlEmpezar = false, children }: Props) {
+export function TarjetaDesplegable({ titulo, resumen, icono, abiertaAlEmpezar = false, abrir = false, children }: Props) {
   // Colores y textos del modo actual.
   const { colores, texto } = useTema();
   // Estilos del modo actual.
   const estilos = useEstilos();
   // ¿Está abierta?
   const [abierta, setAbierta] = useState(abiertaAlEmpezar);
+  // Lo último que se pidió, para abrirla solo en el momento en que se pide (y que se pueda volver a cerrar).
+  const [pedida, setPedida] = useState(false);
+  // Ha cambiado lo que se pide.
+  if (abrir !== pedida) {
+    // Se apunta.
+    setPedida(abrir);
+    // Y si se pide abrir, se abre.
+    if (abrir) setAbierta(true);
+  }
   // Dibujamos la tarjeta.
   return (
     <Tarjeta>

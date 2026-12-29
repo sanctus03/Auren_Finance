@@ -30,7 +30,7 @@ export const CUENTAS = conTema('cuentas', [
     id: 'cuenta-tipos',
     preguntas: ['¿Qué tipos de cuenta hay?', '¿Qué tipo de cuenta elijo?', 'Diferencia entre cuenta corriente y de ahorro', '¿Qué es una cuenta corriente?', 'Tipo de cuenta'],
     claves: ['tipo', 'corriente', 'tipos'],
-    respuesta: 'Hay 5 tipos:\n• **Corriente**: la del día a día, donde cobras y pagas.\n• **Ahorro**: tu colchón; si da intereses, activa «Cuenta remunerada» y pon su TAE.\n• **Inversión**: bróker, fondos, acciones; puedes poner la rentabilidad que esperas.\n• **Efectivo**: el dinero de la cartera.\n• **Otra**: cualquier cosa que no encaje.\nEl tipo sirve para agrupar tu dinero en Inicio y para la previsión.',
+    respuesta: 'Hay 5 tipos:\n• **Corriente**: la del día a día, donde cobras y pagas.\n• **Ahorro**: tu colchón; si da intereses, activa «Cuenta remunerada» y pon su TAE.\n• **Inversión**: bróker, fondos, acciones; puedes detallar tu cartera para verla a precio de mercado.\n• **Efectivo**: el dinero de la cartera.\n• **Otra**: cualquier cosa que no encaje.\nEl tipo sirve para agrupar tu dinero en Inicio y para la previsión.', // Respuesta.
     relacionadas: ['cuenta-anadir', 'cuenta-remunerada', 'cuenta-inversion'],
   },
   // Editar el saldo.
@@ -38,7 +38,7 @@ export const CUENTAS = conTema('cuentas', [
     id: 'cuenta-editar-saldo',
     preguntas: ['¿Cómo cambio el saldo de una cuenta?', 'Corregir el saldo', 'El saldo no es el del banco', 'Actualizar el saldo', 'Ajustar el dinero de una cuenta', 'Poner el saldo real', 'Editar una cuenta'],
     claves: ['saldo', 'editar cuenta', 'corregir'],
-    respuesta: 'Toca la cuenta (en **Inicio**) y luego **Editar cuenta**. Cambia el **Saldo actual** por el que te marca el banco y guarda. Cambiar el saldo a mano **no crea ningún gasto ni ingreso**: es la forma de cuadrarlo cuando quieras.',
+    respuesta: 'Toca la cuenta (en **Inicio**) y luego **Editar cuenta**. Cambia el **Saldo actual** por el que te marca el banco y guarda. Cambiar el saldo a mano **no crea ningún gasto ni ingreso**: es la forma de cuadrarlo cuando quieras. En una cuenta de inversión con cartera, el saldo es solo el **efectivo**: las inversiones se suman aparte.', // Respuesta.
     ir: 'inicio',
     relacionadas: ['saldo-no-cuadra', 'conectar-banco'],
   },
@@ -87,9 +87,9 @@ export const CUENTAS = conTema('cuentas', [
     id: 'cuenta-inversion',
     preguntas: ['¿Cómo añado mi cuenta de inversión?', 'Poner mi bróker', 'Añadir mis fondos', 'Cuenta de inversión', 'Rentabilidad esperada', '¿Qué rentabilidad pongo?', 'Meter mi cartera de acciones'],
     claves: ['broker', 'rentabilidad esperada', 'inversion'],
-    respuesta: 'Crea una cuenta de tipo **Inversión** con el valor actual de tu cartera. En **Rentabilidad anual esperada** pon lo que crees que crecerá de media al año (por ejemplo, un 5–7 % para un fondo indexado mundial a largo plazo, aunque **no está garantizado**) y, si aportas cada mes, la **Aportación mensual**. Con eso verás la previsión a 3, 6 y 12 meses. El valor real lo actualizas tú desde **Editar cuenta** cuando quieras.',
+    respuesta: 'Crea una cuenta de tipo **Inversión**. Su **saldo** es el efectivo que tienes sin invertir. Dentro puedes **importar el PDF de MyInvestor** o **añadir a mano** tus fondos, ETF, acciones o cripto, y su valor se actualiza solo con los precios de mercado (en la web app). Si prefieres no detallarlos, pon el valor total como saldo y cámbialo tú desde **Editar cuenta**. La **Rentabilidad anual esperada** (por ejemplo, un 5–7 %, **no garantizada**) y la **Aportación mensual** sirven para la previsión a 3, 6 y 12 meses.', // Respuesta.
     ir: 'nuevaCuenta',
-    relacionadas: ['prevision-cuenta', 'fondo-indexado', 'mercados-pantalla'],
+    relacionadas: ['cartera-importar', 'cartera-anadir-mano', 'prevision-cuenta'], // Para seguir.
   },
   // Aportación mensual.
   {

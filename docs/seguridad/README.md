@@ -19,6 +19,17 @@ Diseño completo en [`../sincronizacion.md`](../sincronizacion.md). Solo en la w
 - **Cuentas solo con invitación** y seguridad por filas (RLS): cada usuario solo lee y escribe lo suyo. Pruebas en `supabase/pruebas/rls.mjs`.
 - **Contraseña olvidada**: hace falta el correo y el código de recuperación; sin contraseña ni código, los datos de la nube no se pueden leer.
 
+## Precios de las carteras (2.1)
+
+La web app pide los precios a una función propia en Supabase, `precios` ([cómo funciona](../../supabase/README.md)). Es la única consulta de la app cuyo contenido **lee el servidor**.
+
+- **Qué viaja**: los ISIN o símbolos, su tipo y la moneda; al buscar un valor, el texto escrito. Nunca importes, participaciones ni nombres de cuentas. El PDF de la cartera se lee en el dispositivo y no se envía.
+- **Qué puede saber el servidor**: qué valores consulta una sesión. Va por HTTPS, pero **no cifrado de extremo a extremo**. La función no apunta en sus registros qué pide nadie (solo «fuente X falló con código N»).
+- **Autenticación**: `precios` y `buscar` exigen la sesión de un usuario, que la función comprueba con Supabase (y recuerda 5 minutos como huella, no el token). `estado` se puede llamar sin sesión: no acepta ningún dato y prueba valores fijos, como mucho cada 10 minutos.
+- **A dónde se conecta la función**: solo a cinco hosts fijos (`www.quefondos.com`, `query1.finance.yahoo.com`, `query2.finance.yahoo.com`, `www.finect.com` y `www.ecb.europa.eu`), también tras una redirección. A ellos solo les llega el valor consultado, sin datos del usuario.
+- **Límites**: petición de 20 KB, 60 valores, búsqueda de 2 a 80 caracteres, 8 segundos y 3 MB por respuesta, 5 peticiones a la vez y precios en memoria 15 minutos. ISIN y símbolos se validan antes de usarse, y la app revisa la respuesta campo a campo. **No hay un tope de peticiones por usuario.**
+- **Fuentes no oficiales** (salvo el fichero del BCE): un precio puede faltar o ser erróneo. Es orientativo; si falla, se conserva el anterior.
+
 ## Qué protege la app (versión 1.7)
 
 ### Tus datos en el móvil
@@ -56,7 +67,7 @@ Solo si tú la activas en *Ajustes → Copia de seguridad → Conectar Dropbox*.
 
 ### La web app
 
-- **Política de seguridad de contenido (CSP)**: la página solo puede ejecutar su propio código y **solo puede conectarse a Dropbox y al proyecto de Supabase de la sincronización** (lo que se envía a ambos va cifrado). La CSP limita a dónde podría enviar datos un código colado. La otra excepción es el marco de TradingView de la pantalla de *Inversión*, que vive aislado y no recibe ningún dato tuyo.
+- **Política de seguridad de contenido (CSP)**: la página solo puede ejecutar su propio código y **solo puede conectarse a Dropbox y al proyecto de Supabase de la sincronización** (lo que se envía a ambos va cifrado, salvo la consulta de precios descrita arriba). La CSP limita a dónde podría enviar datos un código colado. La otra excepción es el marco de TradingView de la pantalla de *Inversión*, que vive aislado y no recibe ningún dato tuyo.
 - **Protección contra ventanas incrustadas** (clickjacking): si otra web mete la app en un marco para engañarte, la app no se muestra.
 - **Sin referencias**: al abrir enlaces externos no se envía la dirección de la app.
 - **Almacenamiento persistente**: se pide al navegador que no borre los datos por falta de espacio.

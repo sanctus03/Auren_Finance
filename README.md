@@ -4,6 +4,10 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 **Úsala ya:** <https://sanctus03.github.io/Auren_Finance/> (cómo instalarla en el iPhone, [más abajo](#instalarla-en-el-iphone)). La web app **necesita una cuenta**, que se crea con una [invitación](#en-todos-tus-dispositivos); si ya tenías datos en el dispositivo, se conservan y se suben al crearla.
 
+> **Versión actual: 2.1** · 29 de diciembre de 2026 · **Tu cartera, a precio de mercado**
+>
+> Las cuentas de inversión importan el PDF «X-Ray de Cartera» de MyInvestor o se rellenan a mano, y su valor se actualiza solo. [Todo lo que trae](https://github.com/sanctus03/Auren_Finance/releases/tag/v2.1) · [Todas las versiones](#versiones)
+
 <table>
   <tr>
     <td align="center"><img src="docs/capturas/inicio.png" width="180" alt="Inicio con el dinero total en una tarjeta 3D de la marca y los accesos rápidos" /><br /><sub>Inicio</sub></td>
@@ -30,13 +34,16 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
     <td align="center"><img src="docs/capturas/inicio-privado.png" width="180" alt="Inicio con el modo privado: todas las cifras se ven como •••• €" /><br /><sub>Modo privado</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/capturas/cartera.png" width="180" alt="Cartera de una cuenta de inversión: valor, cambio del último día, ganancia, reparto y cada inversión" /><br /><sub>Cartera y último día</sub></td>
+    <td align="center"><img src="docs/capturas/importar-cartera.png" width="180" alt="Importar el PDF de cartera: el valor total y las cuatro inversiones reconocidas con su importe" /><br /><sub>Importar el PDF de cartera</sub></td>
+    <td align="center"><img src="docs/capturas/anadir-inversion.png" width="180" alt="Añadir una inversión a mano, con el precio de mercado, el valor y la ganancia en la vista previa" /><br /><sub>Añadir una inversión</sub></td>
     <td align="center"><img src="docs/capturas/personalizar-inicio.png" width="180" alt="Personalizar Inicio: un bloque levantado mientras se arrastra por sus tres rayas para cambiar el orden" /><br /><sub>Ordenar Inicio arrastrando</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/entrar.png" width="180" alt="Pantalla para entrar con correo y contraseña o crear una cuenta" /><br /><sub>Entrar</sub></td>
     <td align="center"><img src="docs/capturas/sincronizacion.png" width="180" alt="Ajustes, apartado Sincronización: todo al día, la cuenta de ejemplo e «Invitar a alguien»" /><br /><sub>Sincronización e invitaciones</sub></td>
     <td align="center"><img src="docs/capturas/conflictos.png" width="180" alt="Cambios por revisar: el mismo gasto con un importe distinto en el ordenador y en el iPhone" /><br /><sub>Cambios por revisar</sub></td>
-    <td align="center"><img src="docs/capturas/novedades.png" width="180" alt="Hoja «Novedades de la 2.0» con lo que trae la actualización" /><br /><sub>Novedades</sub></td>
+    <td align="center"><img src="docs/capturas/novedades.png" width="180" alt="Hoja «Novedades de la 2.1» con lo que trae la actualización" /><br /><sub>Novedades</sub></td>
   </tr>
 </table>
 
@@ -93,6 +100,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 ### Inversión y mercados
 
+- **Tu cartera, a precio de mercado**: en una cuenta de inversión importa el PDF «X-Ray de Cartera» de MyInvestor o anota a mano fondos, ETF, acciones y criptomonedas. El valor de la cuenta (efectivo más cartera) se actualiza solo y cuenta en tu dinero total, la previsión y los objetivos, con la variación del último día, el reparto y la ganancia. Los precios se consultan en la web app con sesión; los de los fondos llevan 1 o 2 días de retraso ([detalles](src/features/cartera/README.md)).
 - Una pantalla con tus cuentas de inversión (total, ganancia esperada y rentabilidad media) y el estado de los **mercados españoles e internacionales**: IBEX 35 y sus grandes empresas, S&P 500, Nasdaq, Dow Jones, Euro Stoxx 50, DAX, FTSE, Nikkei, divisas, oro, petróleo y criptomonedas (datos de TradingView).
 
 ### Asistente
@@ -124,13 +132,14 @@ Las actualizaciones llegan solas al abrir la app con conexión. Más detalles en
 
 ## Versiones
 
-La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "2.0.0"`; las que acaban en `.0` se muestran sin él: `2.0.0` → **2.0**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión.
+La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "2.1.0"`; las que acaban en `.0` se muestran sin él: `2.1.0` → **2.1**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión.
 
 El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANGELOG.md), y cada versión tiene su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases) (con su etiqueta `vX.Y` y el enlace para comparar con la anterior).
 
 | Versión | Qué trajo |
 | --- | --- |
-| 2.0 | **Tus datos, en todos tus dispositivos**: sincronización entre móvil y ordenador en la web app, con cuenta y contraseña y cifrada de extremo a extremo; funciona sin internet, los cambios a la vez se revisan sin perder nada y las fotos de los tickets también viajan. Cuentas solo con invitación y hoja de novedades tras cada actualización. |
+| 2.1 | **Tu cartera, a precio de mercado**: las cuentas de inversión pueden importar el PDF «X-Ray de Cartera» de MyInvestor o anotar a mano fondos, ETF, acciones y cripto; su valor se actualiza solo (en la web app con sesión) y cuenta en el dinero total, la previsión y los objetivos, con la variación del último día, el reparto y la ganancia. Solo se envían ISIN, símbolos y moneda. |
+| 2.0 | **Tus datos, en todos tus dispositivos**: sincronización entre móvil y ordenador en la web app, con cuenta y contraseña y cifrada de extremo a extremo; funciona sin internet, los cambios a la vez se revisan sin perder nada y las fotos de los tickets también viajan. Cuentas solo con invitación y hoja de novedades tras cada actualización. Ajuste posterior: la lista de Movimientos va del más reciente al más antiguo y cada día sale una sola vez. |
 | 1.7.6 | **Nuevo diseño, más limpio y con profundidad real**: rediseño gráfico completo sin funciones nuevas. Fuera el destello que recorría cada tarjeta y todas las capas de brillo, halos, gemas y gel: tarjetas claras con sombras reales, cristal desenfocado solo en la barra de pestañas, la cabecera y las hojas, iconos en azulejos de color, cifras en letra redondeada y títulos grandes que se recogen al bajar. Gráfico circular 3D con luz y sombra realistas, gráfico de líneas como el de una app de bolsa, calendario más limpio, pantalla de bloqueo con teclado redondo y chat con burbujas. Todo lo que se toca responde igual (se hunde y vuelve con un muelle; las filas se iluminan). Cambiar de pestaña, un 23 % más rápido. Ajuste posterior: el ojo de las cifras, en todas las pantallas y con memoria. |
 | 1.7.5 | **Más clara, más accesible y más segura**: revisión de todas las pantallas sin funciones nuevas. Cifras con el punto de los miles siempre (8.000,00 €), «%» y «€» que no se separan de su número, filas del Plan con la cuenta entera, gráfico de Resumen más limpio, avisos en ámbar más legibles y Mercados con aviso sin conexión. Lectores de pantalla que saben qué está elegido, marcado o abierto; se puede ampliar con dos dedos. Tipos de confianza (Trusted Types) contra ataques XSS y publicación sin ejecutar programas de las librerías. Un 30 % menos de bloqueos al cambiar de pestaña. |
 | 1.7 | **Objetivos, presupuestos y privacidad**: **objetivos de ahorro** con cuánto apartar cada mes, comparación con el reparto y celebraciones al 25, 50, 75 y 100 %; **presupuestos por categoría** con barras en Resumen y avisos en Movimientos al 80 y al 100 %; **suscripciones detectadas** en tus movimientos, con un toque para pasarlas a gastos fijos y aviso de subidas de precio; **modo privado** (el ojo de Inicio oculta todas las cifras, también en el asistente); **Inicio a tu gusto** (ocultar y ordenar bloques); **fotos de tickets** cifradas en cada movimiento y dentro de la copia; **copia automática cifrada en Dropbox**. Prueba de intrusión de lo nuevo con sus arreglos (fotos "bomba" y archivos enormes rechazados). |
@@ -151,7 +160,7 @@ El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANG
 - En la web app, además, se guardan en **tu cuenta**, en Supabase (Unión Europea), **cifrados antes de salir del dispositivo**. La contraseña no se envía (solo una clave derivada de ella) y el servidor no puede leer nada: ve tu correo, cuándo sincronizas, cuántos registros y fotos hay y cuánto ocupan.
 - Solo se puede crear una cuenta con **invitación**, y cada usuario solo puede leer y escribir lo suyo.
 - Si tú la activas, la **copia automática en Dropbox** sube tus datos **ya cifrados** a la carpeta de la app en tu Dropbox: Dropbox no puede leerlos.
-- La pantalla de *Inversión* muestra los mercados de TradingView sin enviarle nada tuyo. El **asistente** funciona sin internet: tus preguntas no salen del dispositivo.
+- La pantalla de *Inversión* muestra los mercados de TradingView sin enviarle nada tuyo. Para valorar tu **cartera**, la web app envía a su propia función de servidor **solo ISIN o símbolos y la moneda** (nunca importes ni participaciones); esa consulta no va cifrada de extremo a extremo, porque el servidor tiene que saber qué buscar. El **asistente** funciona sin internet: tus preguntas no salen del dispositivo.
 - Las **fotos de los tickets** se guardan cifradas como el resto, sin la ubicación ni los datos de la cámara. El **modo privado** tapa todas las cifras para quien mire tu pantalla.
 - Este repositorio solo contiene el **código**: nunca datos de nadie.
 
@@ -246,7 +255,7 @@ Auren_Finance/
 │   ├── revisiones/       → Revisiones completas de la app (diseño, accesibilidad, seguridad y fluidez).
 │   ├── seguridad/        → Seguridad: resumen, pruebas de intrusión, diseño de las cuentas y regla de GitHub.
 │   └── sincronizacion.md → Diseño de la sincronización entre dispositivos.
-├── supabase/             → Base de datos de la sincronización: migraciones y pruebas de seguridad.
+├── supabase/             → Base de datos de la sincronización (migraciones y pruebas de seguridad) y la función de precios.
 ├── pruebas/              → Pruebas en el navegador (dos dispositivos y actualización).
 ├── .github/
 │   ├── workflows/        → Publicación automática en GitHub Pages, registro de versiones (etiquetas y Releases) y análisis de seguridad (CodeQL).
@@ -285,6 +294,7 @@ src/
 │   ├── prevision/        → Previsión a 3, 6 y 12 meses con gráfico interactivo.
 │   ├── impuestos/        → IRPF del ahorro: tramos y cálculo del impuesto sobre lo ganado.
 │   ├── inversion/        → Mercados en directo y resumen de tus cuentas de inversión.
+│   ├── cartera/          → Las inversiones de cada cuenta: importar el PDF, altas a mano y precios de mercado.
 │   ├── asistente/        → Chat de dudas sin internet: buscador, base de conocimiento, calculadoras y respuestas con tus datos.
 │   ├── movimientos/      → Gastos e ingresos del día a día, categorías, gráfico circular y calendario.
 │   ├── categorias/       → Categorías propias con su galería de iconos y colores.

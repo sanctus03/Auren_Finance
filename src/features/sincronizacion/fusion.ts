@@ -111,6 +111,16 @@ export function fusionar({ tipo, base, local, remoto, enviado }: EntradaFusion):
     // La nota la escribe la app en el idioma de cada dispositivo: sin base, no es un conflicto.
     if (!base) hechos.add('nota');
   }
+  // Inversiones.
+  if (tipo === 'posicion') {
+    // El valor y su fecha viajan juntos: gana el de fecha más nueva.
+    juntos('fechaReferencia', 'valorReferencia');
+    // Participaciones que no se sabían y que los dos han calculado: quedan las del servidor, sin preguntar.
+    if ((anterior.participaciones ?? null) === null && typeof local.participaciones === 'number' && typeof remoto.participaciones === 'number') {
+      // Ya decididas (el servidor es el punto de partida, con su marca «estimadas»).
+      hechos.add('participaciones').add('estimadas');
+    }
+  }
   // Recorremos todos los campos.
   for (const campo of new Set([...Object.keys(local), ...Object.keys(remoto), ...Object.keys(anterior)])) {
     // Decididos ya.

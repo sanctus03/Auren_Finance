@@ -313,7 +313,9 @@ function invitacion() {
 const filasEnBase = (correo) => Number(sql(`select count(*) from public.registros r join auth.users u on u.id = r.usuario_id where u.email = '${correo}'`));
 const fotosEnBase = (correo) => Number(sql(`select count(*) from storage.objects o join auth.users u on o.name like u.id::text || '/%' where o.bucket_id = 'tickets' and u.email = '${correo}'`));
 const sincronizado = (p) => ver(visible(p.getByRole('button', { name: /^Sincronización: Sincronizado\./ })), 30000);
-const hojaNovedades = (p) => p.getByText('Novedades de la 2.0').filter({ visible: true });
+// Versión nueva, como la escribe la app («2.1.0» se ve como «2.1»).
+const VERSION_NUEVA = JSON.parse(readFileSync(new URL('../app.json', import.meta.url), 'utf8')).expo.version.replace(/\.0$/, '');
+const hojaNovedades = (p) => p.getByText(`Novedades de la ${VERSION_NUEVA}`).filter({ visible: true });
 const EXPLICACION = 'Tus datos siguen guardados en este dispositivo. Entra o crea tu cuenta para verlos y tenerlos en todos tus dispositivos.';
 
 async function verFoto(p) {

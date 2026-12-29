@@ -9,6 +9,7 @@ Aquí se guarda **toda la información del usuario** y se definen las únicas ac
 | `migraciones.ts` | Adapta los datos guardados por versiones anteriores de la app al formato actual (por ejemplo, el reparto antiguo de tres porcentajes pasa a la lista de secciones, y en la versión 1.6 se añade el idioma: quien ya usaba la app sigue en español). Así nadie pierde datos al actualizar. |
 | `migraciones.test.ts` | Pruebas de esa adaptación. |
 | `datosEjemplo.ts` | Datos de prueba realistas para explorar la app. |
+| `useCuentasValoradas.ts` | Las cuentas tal como se enseñan (`useCuentasValoradas`, `useCuentaValorada`): en las que tienen cartera de inversión, el saldo es el efectivo más el valor de sus posiciones. Nunca se guarda una cuenta valorada (ver `src/features/cartera`). |
 | `useMoneda.ts` | Hooks para mostrar importes con la moneda elegida (`useMoneda`) y en corto para los ejes (`useMonedaCompacta`). Con el **modo privado** (1.7) devuelven «•••• €». |
 
 La versión de datos 7 (app 2.0) añade `conflictos` (cambios hechos a la vez en dos dispositivos, pendientes de revisar).

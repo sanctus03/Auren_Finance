@@ -11,7 +11,7 @@
 import { DATOS_INICIALES, useAlmacen } from '@/datos/almacen';
 // Base de datos en memoria y bóveda.
 import { baseDatos } from '@/features/seguridad/baseDatosLocal';
-import { CLAVES, fijarLlave, leerSecreto, olvidarLlave } from '@/features/seguridad/boveda';
+import { CLAVES, fijarLlave, leerSecreto, olvidarLlave, recordarSecreto } from '@/features/seguridad/boveda';
 import { generarLlaveDatos } from '@/features/seguridad/cifrado';
 
 // Fotos de los tickets.
@@ -397,5 +397,36 @@ describe('cerrar sesión con solo una foto por subir', () => {
     expect(sesion().estado).toBe('dentro');
     expect(useAlmacen.getState().movimientos).toHaveLength(1);
     await expect(idsTicketsGuardados()).resolves.toEqual(['foto-1']);
+  });
+});
+
+// Actualizar desde la 2.0, que bajaba las inversiones sin entenderlas.
+describe('estado guardado por la 2.0', () => {
+  // La base la tiene viva y aquí no está: no es un borrado.
+  it('al actualizar, la inversión bajada por la 2.0 aparece y no se borra de la nube', async () => {
+    // Cuenta de inversión con una inversión, ya subida.
+    await estrenar();
+    useAlmacen.getState().guardarCuenta({ ...CUENTA, tipo: 'inversion' });
+    useAlmacen.getState().guardarPosicion({ id: 'p1', cuentaId: 'c1', nombre: 'Fondo inventado', tipo: 'fondo', participaciones: null, valorReferencia: 100, fechaReferencia: '2026-12-01' });
+    await sesion().conectar();
+    await sincronizarAhora();
+    detenerSync();
+    expect(JSON.parse((await leerSecreto(CLAVES.estadoSync)) as string).tipos).toContain('posicion');
+    // Como lo deja la 2.0: la base la conoce, los datos no la tienen y el estado no apunta qué tipos entendía.
+    const estado = JSON.parse((await leerSecreto(CLAVES.estadoSync)) as string);
+    delete estado.tipos;
+    await recordarSecreto(CLAVES.estadoSync, JSON.stringify(estado));
+    useAlmacen.setState({ posiciones: [] });
+    // Último cambio de la nube.
+    const enLaNube = () => (mockNube.servidores.values().next().value as { ultimo(): Promise<number> }).ultimo();
+    const antes = await enLaNube();
+    // «Cerrar sesión» no cuenta nada pendiente.
+    await expect(contarPendientes()).resolves.toBe(0);
+    // Se sincroniza con la versión nueva.
+    await sesion().conectar();
+    await sincronizarAhora();
+    expect(useAlmacen.getState().posiciones.map((p) => p.id)).toEqual(['p1']);
+    // Nada subido: ni lápida ni nada.
+    await expect(enLaNube()).resolves.toBe(antes);
   });
 });

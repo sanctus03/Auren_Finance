@@ -53,6 +53,8 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
   const compacto = useMonedaCompacta();
   // Acción para guardar la cuenta (al activar o desactivar el IRPF).
   const guardarCuenta = useAlmacen((estado) => estado.guardarCuenta);
+  // La cuenta tal como está guardada: la que llega puede traer sumada la cartera y esa nunca se guarda.
+  const guardada = useAlmacen((estado) => estado.cuentas.find((c) => c.id === cuenta.id));
   // Rentabilidad anual que se usa (TAE o rentabilidad esperada).
   const rentabilidad = rentabilidadAnual(cuenta);
   // Aportación mensual (0 si no hay).
@@ -102,7 +104,7 @@ export function TarjetaPrevision({ cuenta }: { cuenta: Cuenta }) {
         titulo={t('Descontar IRPF')}
         descripcion={t('Resta el impuesto que pagarías por {0} (tramos del ahorro).', remunerada ? t('los intereses') : t('la ganancia'))}
         valor={conIrpf}
-        onCambiar={(valor) => guardarCuenta({ ...cuenta, irpf: valor })}
+        onCambiar={(valor) => guardada && guardarCuenta({ ...guardada, irpf: valor })} // Se guarda sobre la original.
       />
 
       {/* Filas de 3, 6 y 12 meses. */}

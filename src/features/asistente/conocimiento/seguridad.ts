@@ -12,7 +12,7 @@ export const SEGURIDAD = conTema('seguridad', [
     id: 'datos-donde',
     preguntas: ['¿Dónde se guardan mis datos?', '¿Mis datos están seguros?', '¿Es segura la app?', '¿Quién puede ver mis datos?', '¿Mandáis mis datos a algún servidor?', '¿Es privada la app?', '¿Vendéis mis datos?'],
     claves: ['seguro', 'privacidad', 'datos', 'servidor'],
-    respuesta: 'Se guardan **cifrados** (AES-256) en tu dispositivo y, desde la **2.0**, también en tu cuenta, para tenerlos en todos tus dispositivos. Se cifran **antes de salir** (cifrado de extremo a extremo): ni el servidor ni quien hizo la app pueden leerlos. El servidor solo sabe tu correo, cuándo sincronizas y cuánto ocupa. La app no se conecta a tu banco. Aparte, la pantalla de mercados trae precios públicos sin recibir datos tuyos, y la **copia en Dropbox**, si la activas, sube tus datos ya cifrados.',
+    respuesta: 'Se guardan **cifrados** (AES-256) en tu dispositivo y, desde la **2.0**, también en tu cuenta, para tenerlos en todos tus dispositivos. Se cifran **antes de salir** (cifrado de extremo a extremo): ni el servidor ni quien hizo la app pueden leerlos. El servidor solo sabe tu correo, cuándo sincronizas y cuánto ocupa. La app no se conecta a tu banco. Aparte, la pantalla de mercados trae precios públicos sin recibir datos tuyos; para valorar tu cartera solo se envían ISIN o símbolos y la moneda (nunca importes); y la **copia en Dropbox**, si la activas, sube tus datos ya cifrados.', // Respuesta.
     relacionadas: ['codigo-poner', 'cifrado', 'github-publico'],
   },
   // Cifrado.

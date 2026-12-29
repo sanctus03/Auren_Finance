@@ -55,6 +55,7 @@ export function PantallaPrimeraVez() {
     ['movimiento', t('Movimientos')],
     ['recurrente', t('Plan mensual')],
     ['objetivo', t('Objetivos')],
+    ['posicion', t('Inversiones')],
     ['categoria', t('Categorías')],
     ['presupuesto', t('Presupuestos')],
     ['ignorada', t('Suscripciones descartadas')],

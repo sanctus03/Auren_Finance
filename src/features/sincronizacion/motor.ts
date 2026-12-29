@@ -375,6 +375,27 @@ export function crearMotor({ servidor, cifrador, dispositivo, usuarioId, alCambi
     await guardar();
   }
 
+  // Tras volver a bajar lo recién entendido: la versión anterior, al ver editar en otro sitio un
+  // registro que no aplicaba, creía haberlo borrado y avisaba. Esos avisos de este dispositivo sobran.
+  async function quitarAvisosFalsos(est: EstadoMotor): Promise<void> {
+    // Solo justo después de actualizar.
+    const nuevos = est.recienEntendidos;
+    // Nada que revisar.
+    if (!nuevos) return;
+    // Datos actuales.
+    const datos = dispositivo.leerDatos();
+    // Fuera los «borrado» hechos «aquí» de algo que sigue vivo en el servidor.
+    const conflictos = datos.conflictos.filter((c) => !(c.clase === 'borrado' && nuevos.includes(c.tipo) && c.aplicada.datos === null && c.aplicada.dispositivo === dispositivo.nombre && est.base[claveDe({ tipo: c.tipo, id: c.registroId })]?.datos));
+    // Se escribe solo si hay alguno.
+    if (conflictos.length < datos.conflictos.length) dispositivo.escribirDatos({ ...datos, conflictos });
+    // A disco antes de darlo por hecho.
+    await almacenar(() => dispositivo.guardarDatosYa());
+    // Ya revisado.
+    delete est.recienEntendidos;
+    // A disco.
+    await guardar();
+  }
+
   // Deja las listas en el orden que fija el servidor.
   function ordenar(est: EstadoMotor): void {
     // Datos actuales.
@@ -397,6 +418,8 @@ export function crearMotor({ servidor, cifrador, dispositivo, usuarioId, alCambi
     for (let vuelta = 0; vuelta < MAXIMO_VUELTAS; vuelta++) {
       // Bajar y aplicar.
       await bajar(est);
+      // Recién actualizada: se limpian los avisos que sobren.
+      await quitarAvisosFalsos(est);
       // Foto de los datos...
       const foto = dispositivo.leerDatos();
       // ...que se asegura en disco antes de subir nada.

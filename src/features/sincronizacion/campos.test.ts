@@ -21,6 +21,7 @@ const CAMBIOS: { [C in keyof DatosSincronizables]: DatosSincronizables[C] } = {
   movimientos: [{ id: 'm1', tipo: 'gasto', importe: 3, fecha: '2026-12-01', categoriaId: 'ocio', cuentaId: null, nota: '', recurrenteId: null }],
   recurrentes: [{ id: 'r1', tipo: 'gasto', nombre: 'Luz', importe: 40, diaDelMes: 5, categoriaId: 'ocio', cuentaId: null }],
   objetivos: [{ id: 'o1', nombre: 'Viaje', icono: 'airplane', color: '#000', meta: 500, fecha: null, cuentaId: null, ahorrado: 0, hito: 0, creado: '2026-12-01' }],
+  posiciones: [{ id: 'p1', cuentaId: 'c1', nombre: 'Fondo', tipo: 'fondo', participaciones: null, valorReferencia: 100, fechaReferencia: '2026-12-01' }],
   categoriasPropias: [{ id: 'propia-1', nombre: 'Huerto', tipo: 'gasto', icono: 'leaf', color: '#000' }],
   presupuestos: [{ categoriaId: 'ocio', limite: 100 }],
   suscripcionesIgnoradas: ['netflix'],

@@ -13,6 +13,8 @@ import type { Cuenta } from '@/features/cuentas/tipos';
 import type { Movimiento } from '@/features/movimientos/tipos';
 // Tipo Recurrente.
 import type { Recurrente } from '@/features/plan-mensual/tipos';
+// Tipo de las inversiones.
+import type { Posicion } from '@/features/cartera/tipos';
 // Tipo Objetivo.
 import type { Objetivo } from '@/features/objetivos/tipos';
 // Tipo Categoria.
@@ -24,7 +26,7 @@ import { REPARTO_INICIAL, type BaseReparto, type Reparto } from '@/features/repa
 // Tipo de las monedas.
 import type { CodigoMoneda } from '@/compartido/formato';
 // Tipos de la sincronización.
-import type { Clave, Conflicto, Datos, DatosSincronizables, Registro, RegistroBase, TipoRegistro } from './tipos';
+import type { Clave, Conflicto, Datos, DatosSincronizables, EstadoMotor, Registro, RegistroBase, TipoRegistro } from './tipos';
 
 // Un registro tal como sale de los datos de la app (todavía sin nombre de dispositivo).
 export type RegistroLocal = Omit<Registro, 'dispositivo'>;
@@ -35,8 +37,30 @@ export interface Pendiente extends RegistroLocal {
   version: number; // Versión con la que hay que enviarlo (la conocida + 1).
 }
 
-// Tipos que esta versión de la app entiende (los demás ni se aplican ni se borran).
-const TIPOS_CONOCIDOS: readonly TipoRegistro[] = ['cuenta', 'movimiento', 'recurrente', 'objetivo', 'categoria', 'presupuesto', 'ignorada', 'ajuste', 'conflicto'];
+// Tipos que entendía la 2.0, que no los apuntaba en su estado. Esta lista no cambia nunca.
+const TIPOS_DE_LA_20: readonly TipoRegistro[] = ['cuenta', 'movimiento', 'recurrente', 'objetivo', 'categoria', 'presupuesto', 'ignorada', 'ajuste', 'conflicto'];
+// Tipos que esta versión de la app entiende (los demás ni se aplican ni se borran). Un tipo nuevo se añade aquí.
+export const TIPOS_CONOCIDOS: readonly TipoRegistro[] = [...TIPOS_DE_LA_20, 'posicion'];
+
+// Adapta un estado guardado por una versión que entendía menos tipos. Esa versión bajaba los
+// registros nuevos y los apuntaba en la base sin aplicarlos: aquí parecerían borrados. Se olvidan
+// (también del diario) y, si había alguno en la base, se vuelve a bajar todo desde el principio.
+export function ponerAlDia(estado: EstadoMotor): EstadoMotor {
+  // Lo que entendía quien lo guardó.
+  const antes = estado.tipos ?? TIPOS_DE_LA_20;
+  // Lo que se entiende ahora y antes no.
+  const nuevos = TIPOS_CONOCIDOS.filter((tipo) => !antes.includes(tipo));
+  // Nada nuevo: tal cual.
+  if (nuevos.length === 0) return estado;
+  // Quita los registros de esos tipos.
+  const sin = <T extends Registro>(registros: Record<Clave, T>): Record<Clave, T> => Object.fromEntries(Object.entries(registros).filter(([, r]) => !nuevos.includes(r.tipo)));
+  // La base sin ellos.
+  const base = sin(estado.base);
+  // ¿Había alguno?
+  const habia = Object.keys(base).length < Object.keys(estado.base).length;
+  // Estado al día; solo se retrocede el cursor si hace falta.
+  return { ...estado, tipos: [...TIPOS_CONOCIDOS], base, enCurso: sin(estado.enCurso), ...(habia && { cursor: 0, recienEntendidos: nuevos }) };
+}
 
 // Clave única de un registro.
 export function claveDe(registro: { tipo: TipoRegistro; id: string }): Clave {
@@ -139,6 +163,8 @@ export function aRegistros(datos: DatosSincronizables, base: Record<Clave, Regis
   for (const movimiento of datos.movimientos) anadir('movimiento', movimiento.id, movimiento);
   // Objetivos.
   for (const objetivo of datos.objetivos) anadir('objetivo', objetivo.id, objetivo);
+  // Inversiones.
+  for (const posicion of datos.posiciones) anadir('posicion', posicion.id, posicion);
   // Presupuestos (uno por categoría).
   for (const presupuesto of datos.presupuestos) anadir('presupuesto', presupuesto.categoriaId, presupuesto);
   // Suscripciones descartadas.
@@ -184,6 +210,7 @@ export function aDatos(registros: ReadonlyMap<Clave, RegistroLocal>, respaldo: D
     movimientos, // Movimientos.
     recurrentes: de<Recurrente>('recurrente'), // Fijos.
     objetivos: de<Objetivo>('objetivo'), // Objetivos.
+    posiciones: de<Posicion>('posicion'), // Inversiones.
     categoriasPropias: de<Categoria>('categoria'), // Categorías.
     presupuestos: de<Presupuesto>('presupuesto'), // Presupuestos.
     suscripcionesIgnoradas: de<{ clave: string }>('ignorada').map((i) => i.clave), // Descartadas.
@@ -230,6 +257,7 @@ export function normalizar(datos: DatosSincronizables): DatosSincronizables {
       return cuentaId === r.cuentaId && categoriaId === r.categoriaId ? r : { ...r, cuentaId, categoriaId };
     }),
     objetivos: datos.objetivos.map((o) => (cuenta(o.cuentaId) === o.cuentaId ? o : { ...o, cuentaId: null })), // Objetivos sin su cuenta.
+    posiciones: datos.posiciones.filter((p) => cuentas.has(p.cuentaId)), // Una inversión sin su cuenta desaparece.
     presupuestos: datos.presupuestos.filter((p) => !rota(p.categoriaId)), // El límite de una categoría borrada desaparece.
   };
 }

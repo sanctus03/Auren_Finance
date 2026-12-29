@@ -38,6 +38,8 @@ import { anchoMaximo, crearEstilos, espacio, esPaletaOscura, radio, tinte, tipog
 import { Pulsable } from '@/compartido/componentes/Pulsable';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Cuentas con el valor de su cartera de inversión.
+import { useCuentasValoradas } from '@/datos/useCuentasValoradas';
 // Formato de dinero (el de verdad: aquí se guarda cada mensaje con y sin cifras).
 import { formatearMoneda } from '@/compartido/formato';
 // Modo privado: el asistente no dice tus cifras.
@@ -90,7 +92,7 @@ export default function PantallaAsistente() {
   // Moneda elegida.
   const moneda = useAlmacen((estado) => estado.moneda);
   // Datos del almacén.
-  const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
+  const cuentas = useCuentasValoradas(); // Cuentas (con el valor de su cartera).
   const movimientos = useAlmacen((estado) => estado.movimientos); // Gastos e ingresos.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos mensuales y gastos fijos.
   const reparto = useAlmacen((estado) => estado.reparto); // Reparto.

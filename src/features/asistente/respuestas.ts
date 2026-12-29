@@ -342,7 +342,7 @@ function inversiones(datos: DatosAsistente): string {
   // Resumen de inversiones.
   const r = resumirInversiones(datos.cuentas);
   // Sin cuentas de inversión.
-  if (r.cuentas.length === 0) return 'No tienes cuentas de tipo **Inversión**. Crea una con el valor de tu cartera y su rentabilidad esperada para ver cuánto podría crecer.';
+  if (r.cuentas.length === 0) return 'No tienes cuentas de tipo **Inversión**. Crea una y añade tu cartera (o pon su valor como saldo); con la rentabilidad esperada verás además cuánto podría crecer.'; // Explica cómo empezar.
   // Líneas.
   const lineas = [`Tienes **${datos.dinero(r.total)}** invertidos en ${r.cuentas.length} ${r.cuentas.length === 1 ? 'cuenta' : 'cuentas'}.`];
   // Ganancia esperada.

@@ -36,6 +36,8 @@ import { importeATexto } from '@/compartido/formato';
 import { blancoTranslucido, capsulaTranslucida, circuloTranslucido, crearEstilos, espacio, hexAlfa, tarjetaDeColor, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// La cuenta con el valor de su cartera de inversión.
+import { useCuentaValorada } from '@/datos/useCuentasValoradas';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // IRPF del ahorro (para los intereses netos) y tarjeta de impuestos.
@@ -43,6 +45,8 @@ import { irpfAhorro } from '@/features/impuestos/irpf';
 import { TarjetaImpuestos } from '@/features/impuestos/TarjetaImpuestos';
 // Categorías (icono y color de cada movimiento).
 import { buscarCategoria } from '@/features/movimientos/categorias';
+// Cartera de inversión de la cuenta.
+import { TarjetaCartera } from '@/features/cartera/TarjetaCartera';
 // Previsión a 3, 6 y 12 meses.
 import { tienePrevision } from '@/features/prevision/calculos';
 import { TarjetaPrevision } from '@/features/prevision/TarjetaPrevision';
@@ -71,7 +75,7 @@ export default function PantallaDetalleCuenta() {
   // Id de la cuenta, que viene en la dirección (/cuenta/<id>).
   const { id } = useLocalSearchParams<{ id: string }>();
   // Datos del almacén.
-  const cuenta = useAlmacen((estado) => estado.cuentas.find((c) => c.id === id)); // La cuenta.
+  const cuenta = useCuentaValorada(id); // La cuenta (con el valor de su cartera).
   const movimientos = useAlmacen((estado) => estado.movimientos); // Todos los movimientos.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
   // Función para mostrar importes.
@@ -197,6 +201,9 @@ export default function PantallaDetalleCuenta() {
           </Text>
         ) : null}
       </View>
+
+      {/* Cartera (solo en cuentas de inversión; la tarjeta lo comprueba). */}
+      <TarjetaCartera cuentaId={cuenta.id} />
 
       {/* Previsión (solo en cuentas de inversión y remuneradas). */}
       {tienePrevision(cuenta) ? <TarjetaPrevision cuenta={cuenta} /> : null}

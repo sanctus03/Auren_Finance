@@ -62,3 +62,72 @@ Cada línea sale con ✓ o ✗ y, si algo falla, termina con código 1.
 
 - La clave **pública** puede estar en el repositorio; la `service_role` y las contraseñas, nunca.
 - Quien escuche el tiempo real sin sesión recibe un «401 Unauthorized» vacío cuando cambia algún aviso: sabe que ha habido actividad, pero no de quién ni qué.
+
+## Función «precios»
+
+Da a la app el precio de mercado de los fondos, ETF, acciones y criptomonedas de las carteras. Está en `functions/precios/`:
+
+| Archivo | Para qué |
+| --- | --- |
+| `index.ts` | Solo la entrada (`Deno.serve`). |
+| `contrato.ts` | Lo que comparte con la app: cómo son un ISIN y un símbolo, monedas, tipos y máximo de valores por petición. La app lo lee a través de `src/features/cartera/precios/contrato.ts`; al cambiarlo hay que volver a desplegar la función. |
+| `atender.ts` | CORS, comprobación de la sesión y de la petición, y reparto por acción. |
+| `fuentes.ts` | Lectura de las páginas, cambio de moneda, límites y caché. |
+
+### Qué hace
+
+`POST /functions/v1/precios` con uno de estos cuerpos:
+
+- `{"accion":"precios","moneda":"EUR","valores":[{"clave":"…","tipo":"fondo"}]}` (de 1 a 60 valores): precio de cada uno, ya convertido a la moneda pedida, y la lista de los que han fallado.
+- `{"accion":"buscar","texto":"…"}` (de 2 a 80 caracteres): hasta 10 valores que coinciden.
+- `{"accion":"estado"}`: prueba las fuentes con valores fijos.
+
+`precios` y `buscar` exigen la sesión de un usuario. `estado` no, y se recalcula como mucho cada 10 minutos.
+
+### De dónde salen los precios
+
+De páginas públicas y gratuitas: **quefondos** (valor liquidativo de los fondos con ISIN), **Yahoo Finance** (el resto, la búsqueda y el respaldo de los fondos), **Finect** (último respaldo de los fondos) y el **Banco Central Europeo** (cambio de moneda).
+
+Un fondo con ISIN se busca en este orden: quefondos → Yahoo → Finect. Se para en la primera que dé un precio de 10 días o menos; si todos son más viejos, vale el más reciente. La ficha de Finect (`https://www.finect.com/fondos-inversion/<ISIN>`, que redirige a la dirección con el nombre) enseña 2 decimales; el valor completo se lee de sus datos incrustados (JSON-LD) solo si al redondear coincide con el que se ve. No da la variación del día.
+
+ **No son APIs oficiales** (salvo el fichero del BCE): pueden cambiar o fallar sin avisar. Entonces la app conserva el último valor que tenía.
+
+El BCE no publica el peso colombiano (COP), el argentino (ARS), el chileno (CLP) ni el sol (PEN): con una de esas monedas solo hay precio para lo que ya cotice en ella.
+
+### Qué se envía
+
+Solo los ISIN o símbolos, su tipo y la moneda (o el texto que se busca). Nunca importes, participaciones ni nombres de cuentas. A las páginas de origen solo les llega el valor consultado, desde el servidor y sin datos del usuario. La función no apunta en sus registros qué pide nadie: solo «fuente X falló con código N».
+
+### Cómo se despliega
+
+Con la CLI de Supabase, desde la raíz del repositorio:
+
+```bash
+supabase functions deploy precios --project-ref <referencia del proyecto>
+```
+
+Se despliega con la verificación de JWT activada (lo normal), y además la función comprueba ella misma la sesión en `precios` y `buscar`. `SUPABASE_URL` y `SUPABASE_ANON_KEY` las pone Supabase: no hay que configurar secretos.
+
+Sin la CLI (con el conector de Supabase o el editor del panel) se sube un solo archivo, `index.js`, agrupado y sin comentarios. Se genera así, desde la raíz del repositorio:
+
+```bash
+# Junta los archivos en uno.
+npx esbuild supabase/functions/precios/index.ts --bundle --format=esm --target=esnext --charset=utf8 --legal-comments=none --minify-syntax --outfile=/tmp/precios/agrupado.js
+# Quita los comentarios que quedan.
+npx tsc /tmp/precios/agrupado.js --allowJs --removeComments --target esnext --module esnext --skipLibCheck --ignoreConfig --outDir /tmp/precios/listo
+```
+
+El archivo a subir es `/tmp/precios/listo/agrupado.js`, con el nombre `index.js` (es también el punto de entrada).
+
+### Cómo se comprueba
+
+```bash
+curl -s -X POST https://<referencia del proyecto>.supabase.co/functions/v1/precios \
+  -H 'apikey: <clave pública>' -H 'Content-Type: application/json' -d '{"accion":"estado"}'
+```
+
+Las pruebas `fondo <ISIN>` recorren la cadena entera con dos clases que no están en quefondos y dicen qué fuente ha respondido; `finect <ISIN>` vigila el último respaldo, que casi nunca se usa.
+
+Cada fuente sale con `bien`, el tiempo que ha tardado y un `detalle`: el precio y su fecha, o el motivo del fallo (por ejemplo `HTTP 429`, demasiadas peticiones, o `no se reconoce la página`, ha cambiado su formato).
+
+Las pruebas automáticas, con respuestas de ejemplo y sin salir a internet: `npx jest src/features/cartera/precios`.

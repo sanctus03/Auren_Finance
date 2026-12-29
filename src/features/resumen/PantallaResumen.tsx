@@ -27,6 +27,8 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 import { hoyTexto, mesActual } from '@/compartido/fechas';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Cuentas con el valor de su cartera de inversión.
+import { useCuentasValoradas } from '@/datos/useCuentasValoradas';
 // Lo que enseña Resumen del periodo (un mes o varios), ganancias y saldo de ahorro e inversión.
 import { calcularVistaPeriodo, gananciasDelPeriodo, saldoAhorroEInversion } from '@/features/analisis/calculos';
 // Tarjetas del análisis del periodo.
@@ -61,7 +63,7 @@ export default function PantallaResumen() {
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y fijos.
   const reparto = useAlmacen((estado) => estado.reparto); // Porcentajes.
   const baseReparto = useAlmacen((estado) => estado.baseReparto); // Base del reparto.
-  const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
+  const cuentas = useCuentasValoradas(); // Cuentas (con el valor de su cartera).
   const cambiarMes = useAlmacen((estado) => estado.cambiarMes); // Cambia el mes elegido.
   // Quesito (categoría) elegido en el gráfico de gastos.
   const [categoria, setCategoria] = useState<string | null>(null);

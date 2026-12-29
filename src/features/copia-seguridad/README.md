@@ -58,6 +58,8 @@ Dentro de `datos`, una vez descifrado, está lo mismo que en las copias antiguas
 
 Desde la **1.7 (formato 4)** dentro de `datos` van también los **objetivos de ahorro**, los **presupuestos**, las suscripciones ignoradas, el **diseño de Inicio** y si la app se abre en **modo privado**, y junto a `datos` una lista `adjuntos` con las **fotos de los tickets** (`{ "id": "…", "jpeg": "<Base64>" }`). Todo va dentro del bloque cifrado. Para que las copias con fotos no ocupen el doble, el JSON va sin sangrías cuando hay fotos. Una copia puede pesar como mucho 80 MB y llevar como mucho 2.000 fotos. `copiaCompleta.ts` junta los datos y las fotos al guardar y, al recuperar, guarda primero las fotos (cifradas) y después sustituye los datos.
 
+Desde la **2.1 (formato 5)** `datos` lleva también las **posiciones** de las carteras de inversión (los precios de mercado no). Al leerlas, una inversión sin valor o sin fecha, o de una cuenta que no está en la copia, se descarta; un ISIN o un símbolo mal formado se quita. Una versión anterior de la app pide actualizar antes de recuperar una copia de formato 5.
+
 Las copias de los formatos 1 y 2 (sin cifrar) se siguen pudiendo recuperar.
 
 La marca `"app": "cuentas-claras"` viene del primer nombre de la app y no se cambia: así la app reconoce todas las copias, también las antiguas.

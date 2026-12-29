@@ -57,3 +57,13 @@ DIST_VIEJA=/tmp/auren-vieja/dist DIST_NUEVA=/tmp/dist-nueva BD_LOCAL=postgresql:
 Con `PERFILES=pin,libre,contrasena` (por defecto, los tres) se recorren solo algunos: así pueden ir a la vez en procesos separados, cada uno con su puerto libre.
 
 `preparar-web-app.mjs` lee `app.json` de su propia carpeta, así que cada versión se prepara con su script.
+
+# Inversiones entre la 2.0 y la nueva
+
+`cartera.mjs` comprueba que un dispositivo que aún va en la 2.0 (sin inversiones) no hace perder la cartera al actualizarse. A y B están en la 2.0 con una cuenta de inversión; A se actualiza y añade dos inversiones; B las sincroniza aún en la 2.0 y se actualiza después. Comprueba que se ven, se editan y se borran en los dos y que la cuenta vale lo mismo. Tarda alrededor de un minuto. Los precios son falsos (la función `precios` no hace falta).
+
+Usa las mismas dos exportaciones que `actualizacion.mjs` (la 2.0, exportada también contra el Supabase local):
+
+```bash
+DIST_VIEJA=/tmp/auren-vieja/dist DIST_NUEVA=/tmp/dist-nueva BD_LOCAL=postgresql://postgres:postgres@127.0.0.1:54322/postgres node pruebas/cartera.mjs
+```
