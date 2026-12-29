@@ -46,14 +46,17 @@ interface PropsFila {
   titulo: string; // Texto principal.
   subtitulo?: string; // Texto secundario debajo del título.
   lineasSubtitulo?: number; // Líneas que puede ocupar el subtítulo antes de cortarse con "..." (1 si no se dice).
+  lineasTitulo?: number; // Líneas que puede ocupar el título (1 si no se dice).
   valor?: string; // Texto a la derecha (normalmente un importe).
   colorValor?: string; // Color del valor (verde, rojo...).
+  detalleValor?: string; // Segunda línea, más pequeña, bajo el valor (por ejemplo, el % del día).
+  colorDetalle?: string; // Color de esa segunda línea.
   extra?: ReactNode; // Elemento adicional a la derecha (por ejemplo, un botón).
   onPress?: () => void; // Acción al tocar la fila (opcional).
 }
 
 // Fila de lista con icono, textos y valor.
-export function FilaLista({ icono, colorIcono, titulo, subtitulo, lineasSubtitulo = 1, valor, colorValor, extra, onPress }: PropsFila) {
+export function FilaLista({ icono, colorIcono, titulo, subtitulo, lineasSubtitulo = 1, lineasTitulo = 1, valor, colorValor, detalleValor, colorDetalle, extra, onPress }: PropsFila) {
   // Textos del modo actual.
   const { texto } = useTema();
   // Estilos del modo actual.
@@ -65,8 +68,8 @@ export function FilaLista({ icono, colorIcono, titulo, subtitulo, lineasSubtitul
       <GemaIcono icono={icono} color={colorIcono} tamano={LADO_AZULEJO} tamanoIcono={20} />
       {/* Textos en columna que ocupan el espacio central. */}
       <View style={estilos.textos}>
-        {/* Título; numberOfLines={1} corta con "..." si es muy largo. */}
-        <Text style={[texto.normal, estilos.titulo]} numberOfLines={1}>
+        {/* Título; numberOfLines corta con "..." si es muy largo. */}
+        <Text style={[texto.normal, estilos.titulo]} numberOfLines={lineasTitulo}>
           {titulo}
         </Text>
         {/* Subtítulo opcional (en una línea, o en las que se pidan). */}
@@ -77,7 +80,15 @@ export function FilaLista({ icono, colorIcono, titulo, subtitulo, lineasSubtitul
         ) : null}
       </View>
       {/* Valor de la derecha, si lo hay. */}
-      {valor ? <Text style={[estilos.valor, colorValor ? { color: colorValor } : null]}>{valor}</Text> : null}
+      {valor ? (
+        // Columna alineada a la derecha: el valor y, si lo hay, su detalle.
+        <View style={estilos.derecha}>
+          {/* Valor. */}
+          <Text style={[estilos.valor, colorValor ? { color: colorValor } : null]}>{valor}</Text>
+          {/* Detalle bajo el valor. */}
+          {detalleValor ? <Text style={[texto.secundario, colorDetalle ? { color: colorDetalle } : null]}>{detalleValor}</Text> : null}
+        </View>
+      ) : null}
     </>
   );
   // Sin elemento extra: toda la fila es un botón (o una fila quieta si no hay acción).
@@ -244,6 +255,8 @@ const useEstilos = crearEstilos((c) => ({
   textos: { flex: 1, gap: 2 },
   // Título de la fila en seminegrita.
   titulo: { fontWeight: '600' },
+  // Columna del valor y su detalle, pegada a la derecha.
+  derecha: { alignItems: 'flex-end', gap: 2 },
   // Valor de la derecha en negrita.
   valor: { fontSize: tipografia.normal, fontWeight: '600', color: c.texto, fontFamily: fuenteCifras, fontVariant: ['tabular-nums'] }, // Cifras redondeadas de ancho fijo.
   // Fila de dato con extremos separados.

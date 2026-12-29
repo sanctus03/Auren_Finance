@@ -11,10 +11,14 @@
 import type { NombreIcono } from '@/compartido/componentes/Icono';
 // Fechas cortas ('1 dic 2026').
 import { fechaCorta } from '@/compartido/fechas';
-// Importes con su moneda.
-import { formatearMoneda, type CodigoMoneda } from '@/compartido/formato';
+// Importes con su moneda y números.
+import { formatearMoneda, numeroATexto, type CodigoMoneda } from '@/compartido/formato';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
+// Nombre de una inversión en pantalla.
+import { nombreVisible } from '@/features/cartera/importacion';
+// Tipo de inversión (su nombre en pantalla).
+import { infoTipoPosicion, type TipoPosicion } from '@/features/cartera/tipos';
 // Tipo de cuenta (su nombre en pantalla).
 import { infoTipoCuenta, type Cuenta, type TipoCuenta } from '@/features/cuentas/tipos';
 // Categorías (de la app y propias).
@@ -85,6 +89,7 @@ const NOMBRES_TIPO: [TipoRegistro, () => string, () => string][] = [
   ['movimiento', () => t('1 movimiento'), () => t('{0} movimientos')], // Movimientos.
   ['recurrente', () => t('1 fijo'), () => t('{0} fijos')], // Ingresos mensuales y gastos fijos.
   ['objetivo', () => t('1 objetivo'), () => t('{0} objetivos')], // Objetivos.
+  ['posicion', () => t('1 inversión'), () => t('{0} inversiones')], // Inversiones de las carteras.
   ['categoria', () => t('1 categoría'), () => t('{0} categorías')], // Categorías propias.
   ['presupuesto', () => t('1 presupuesto'), () => t('{0} presupuestos')], // Presupuestos.
   ['ignorada', () => t('1 suscripción descartada'), () => t('{0} suscripciones descartadas')], // Descartadas.
@@ -219,28 +224,36 @@ function etiquetaCampo(campo: string): string {
     fecha: t('Fecha'), categoriaId: t('Categoría'), cuentaId: t('Cuenta'), nota: t('Nota'), recurrenteId: t('Plan mensual'),
     tickets: t('Fotos del ticket'), diaDelMes: t('Día del mes'), meta: t('Meta'), ahorrado: t('Apartado'), limite: t('Límite al mes'),
     secciones: t('Reparto'), base: t('Base del reparto'), valor: t('Moneda'),
+    isin: t('ISIN'), simbolo: t('Símbolo'), participaciones: t('Participaciones'), estimadas: t('Participaciones estimadas'),
+    valorReferencia: t('Valor'), fechaReferencia: t('Fecha del valor'), precioCompra: t('Precio de compra'),
   };
   // El conocido o uno genérico.
   return etiquetas[campo] ?? t('Otro ajuste');
 }
 
 // Valor de un campo en palabras.
-function valorCampo(campo: string, datos: Datos, id: string, contexto: ContextoConflicto): string {
+function valorCampo(campo: string, datos: Datos, id: string, contexto: ContextoConflicto, tipo: TipoRegistro): string {
   // Valor guardado.
   const valor = datos[campo];
   // El saldo se calcula a partir del inicial.
   if (campo === 'saldoInicial') return dinero(saldoVisible(id, valor, contexto), contexto);
+  // La marca de «estimadas» solo está cuando es que sí.
+  if (campo === 'estimadas') return valor ? t('Sí') : t('No');
   // Sin valor.
   if (valor === null || valor === undefined || valor === '') return campo === 'cuentaId' ? t('Sin cuenta') : t('Vacío');
   // Importes.
-  if (['importe', 'meta', 'ahorrado', 'limite', 'aportacionMensual'].includes(campo)) return dinero(numero(valor), contexto);
+  if (['importe', 'meta', 'ahorrado', 'limite', 'aportacionMensual', 'valorReferencia', 'precioCompra'].includes(campo)) return dinero(numero(valor), contexto);
   // Porcentajes.
   if (campo === 'tae' || campo === 'rentabilidadEsperada') return `${numero(valor)} %`;
+  // Las participaciones dicen cuánto tienes: tapadas en modo privado.
+  if (campo === 'participaciones') return contexto.privado ? CIFRA_OCULTA : numeroATexto(numero(valor), 8);
   // Fechas.
-  if (campo === 'fecha') return fechaCorta(texto(valor));
+  if (campo === 'fecha' || campo === 'fechaReferencia') return fechaCorta(texto(valor));
   // Cuenta y categoría, por su nombre.
   if (campo === 'cuentaId') return nombreCuenta(valor, contexto);
   if (campo === 'categoriaId') return buscarCategoria(texto(valor)).nombre;
+  // Tipo de inversión.
+  if (campo === 'tipo' && tipo === 'posicion') return infoTipoPosicion(valor as TipoPosicion).etiqueta;
   // Tipo de cuenta o de movimiento.
   if (campo === 'tipo') return valor === 'gasto' ? t('Gasto') : valor === 'ingreso' ? t('Ingreso') : infoTipoCuenta(valor as TipoCuenta).etiqueta;
   // Sí o no.
@@ -274,6 +287,8 @@ function tituloElemento(conflicto: Conflicto, contexto: ContextoConflicto): stri
       return datos.tipo === 'ingreso' ? t('Ingreso mensual «{0}»', texto(datos.nombre)) : t('Gasto fijo «{0}»', texto(datos.nombre));
     case 'objetivo':
       return t('Objetivo «{0}»', texto(datos.nombre));
+    case 'posicion':
+      return t('Inversión «{0}»', nombreVisible(texto(datos.nombre)));
     case 'categoria':
       return t('Categoría «{0}»', texto(datos.nombre));
     case 'presupuesto':
@@ -286,7 +301,7 @@ function tituloElemento(conflicto: Conflicto, contexto: ContextoConflicto): stri
 }
 
 // Campos que se enseñan de algo borrado (los que sirven para reconocerlo).
-const CAMPOS_RESUMEN = ['nombre', 'importe', 'fecha', 'categoriaId', 'cuentaId', 'nota', 'meta', 'saldoInicial', 'limite'];
+const CAMPOS_RESUMEN = ['nombre', 'importe', 'fecha', 'categoriaId', 'cuentaId', 'nota', 'meta', 'saldoInicial', 'limite', 'isin', 'participaciones', 'valorReferencia'];
 
 // Convierte un conflicto en texto para la pantalla.
 export function describirConflicto(conflicto: Conflicto, contexto: ContextoConflicto): ConflictoEnPalabras {
@@ -296,7 +311,7 @@ export function describirConflicto(conflicto: Conflicto, contexto: ContextoConfl
   const campos = borrado ? CAMPOS_RESUMEN.filter((c) => conflicto.descartada.datos[c] !== undefined && conflicto.descartada.datos[c] !== '') : conflicto.campos;
   // Líneas de un lado.
   const lineas = (datos: Datos | null): string[] =>
-    datos ? campos.map((c) => `${etiquetaCampo(c)}: ${valorCampo(c, datos, conflicto.registroId, contexto)}`) : [t('Borrado')];
+    datos ? campos.map((c) => `${etiquetaCampo(c)}: ${valorCampo(c, datos, conflicto.registroId, contexto, conflicto.tipo)}`) : [t('Borrado')];
   // Resultado.
   return {
     titulo: tituloElemento(conflicto, contexto),

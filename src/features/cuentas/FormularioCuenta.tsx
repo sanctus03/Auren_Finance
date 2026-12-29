@@ -35,6 +35,8 @@ import { confirmar, crearId } from '@/compartido/utilidades';
 import { hoyTexto } from '@/compartido/fechas';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Valor de la cartera de inversión de la cuenta.
+import { posicionesDeCuenta, valorCartera } from '@/features/cartera/calculos';
 // Campos de cuenta remunerada e inversión.
 import { CamposRendimiento } from './CamposRendimiento';
 // Reglas del formulario: errores y cuenta lista para guardar.
@@ -55,21 +57,30 @@ export default function FormularioCuenta() {
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Leemos el parámetro "id" de la ruta ('nueva' o el id de la cuenta).
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, tipo: tipoPedido } = useLocalSearchParams<{ id: string; tipo?: TipoCuenta }>();
   // Lista de cuentas.
   const cuentas = useAlmacen((estado) => estado.cuentas);
   // Acción para guardar una cuenta.
   const guardarCuenta = useAlmacen((estado) => estado.guardarCuenta);
   // Acción para eliminar una cuenta.
   const eliminarCuenta = useAlmacen((estado) => estado.eliminarCuenta);
+  // Inversiones, precios y moneda (para las cuentas con cartera).
+  const posiciones = useAlmacen((estado) => estado.posiciones);
+  const precios = useAlmacen((estado) => estado.precios); // Precios de mercado.
+  const moneda = useAlmacen((estado) => estado.moneda); // Moneda de la app.
   // Si estamos editando, esta es la cuenta original (si no, undefined).
   const existente = cuentas.find((cuenta) => cuenta.id === id);
+
+  // Inversiones de esta cuenta.
+  const suyas = existente ? posicionesDeCuenta(posiciones, existente.id) : [];
+  // ¿Tiene cartera? Entonces el saldo es solo el efectivo y el tipo no se puede cambiar.
+  const conCartera = suyas.length > 0;
 
   // Estado de cada campo, con su valor inicial (el de la cuenta o uno vacío).
   const [nombre, setNombre] = useState(existente?.nombre ?? ''); // Nombre.
   const [banco, setBanco] = useState(existente?.banco ?? ''); // Banco.
   const [iban, setIban] = useState(existente?.iban ? formatearIban(existente.iban) : ''); // IBAN (opcional).
-  const [tipo, setTipo] = useState<TipoCuenta>(existente?.tipo ?? 'corriente'); // Tipo.
+  const [tipo, setTipo] = useState<TipoCuenta>(existente?.tipo ?? (tipoPedido === 'inversion' ? 'inversion' : 'corriente')); // Tipo (o el que pida la ruta).
   const [saldo, setSaldo] = useState(existente ? importeATexto(existente.saldo) : ''); // Saldo como texto.
   // Color: el de la cuenta, o uno distinto para cada cuenta nueva.
   const [color, setColor] = useState(existente?.color ?? COLORES_CUENTA[cuentas.length % COLORES_CUENTA.length]);
@@ -118,7 +129,10 @@ export default function FormularioCuenta() {
     // Pedimos confirmación al usuario.
     const aceptado = await confirmar(
       t('Eliminar cuenta'), // Título.
-      t('¿Seguro que quieres eliminar «{0}»? Los movimientos que la usaban se conservan, pero sin cuenta asociada.', existente.nombre), // Mensaje.
+      [
+        t('¿Seguro que quieres eliminar «{0}»? Los movimientos que la usaban se conservan, pero sin cuenta asociada.', existente.nombre), // Mensaje.
+        conCartera ? t('Su cartera de inversión también se borrará.') : '', // Aviso de la cartera.
+      ].filter(Boolean).join(' '), // Las dos frases juntas.
     );
     // Si no acepta, no hacemos nada.
     if (!aceptado) return;
@@ -160,16 +174,27 @@ export default function FormularioCuenta() {
           etiqueta={t('Tipo de cuenta')}
           opciones={TIPOS_CUENTA.map((t) => ({ valor: t.valor, etiqueta: t.etiqueta, icono: t.icono, color: t.color }))}
           valor={tipo}
-          onCambiar={setTipo}
+          onCambiar={(nuevo) => { // Al elegir un tipo.
+            // Con cartera, la cuenta tiene que seguir siendo de inversión.
+            if (!conCartera || nuevo === 'inversion') setTipo(nuevo);
+          }}
         />
+        {/* Por qué no se puede cambiar el tipo. */}
+        {conCartera ? <Text style={texto.secundario}>{t('Para cambiar el tipo de cuenta, antes hay que quitar la cartera.')}</Text> : null}
         {/* Campo del saldo actual. */}
         <CampoImporte
-          etiqueta={t('Saldo actual')}
+          etiqueta={conCartera ? t('Efectivo sin invertir') : t('Saldo actual')} // Nombre del campo según haya cartera.
           valor={saldo}
           onCambiar={setSaldo}
           placeholder="0,00"
           error={intentado ? errores.saldo : null}
-          ayuda={t('El dinero que hay ahora mismo en la cuenta. Puedes corregirlo cuando quieras.')}
+          ayuda={ // Ayuda según el caso.
+            conCartera // ¿Con cartera?
+              ? t('El valor de tu cartera se suma aparte.') // El valor se suma aparte.
+              : !existente && tipo === 'inversion' // ¿Cuenta de inversión nueva?
+                ? t('Pon lo que vale hoy. Luego podrás añadir la cartera.') // Qué escribir.
+                : t('El dinero que hay ahora mismo en la cuenta. Puedes corregirlo cuando quieras.') // La ayuda de siempre.
+          }
         />
         {/* Selector de color: doce colores en tres tonos (claros, medios y oscuros). */}
         <Text style={estilos.etiqueta}>{t('Color')}</Text>
@@ -201,7 +226,7 @@ export default function FormularioCuenta() {
       {/* Campos de cuenta remunerada o de inversión (según el tipo). */}
       <CamposRendimiento
         tipo={tipo}
-        saldo={preparada.saldo ?? 0}
+        saldo={(preparada.saldo ?? 0) + valorCartera(suyas, precios, moneda)} // Saldo para la previsión: efectivo más cartera.
         remunerada={remunerada}
         onRemunerada={setRemunerada}
         tae={tae}

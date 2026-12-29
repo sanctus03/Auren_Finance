@@ -2,14 +2,22 @@
 
 Pantalla nueva de la versión 1.6. Se abre desde **Inicio → Inversión y mercados**.
 
-1. **Tus inversiones**: suma el dinero de tus cuentas de tipo *Inversión*, calcula lo que esperas ganar en un año con la rentabilidad que pusiste en cada una (y la media ponderada por el dinero) y lista esas cuentas. Todo se calcula en el móvil.
+1. **Tus inversiones**: suma el dinero de tus cuentas de tipo *Inversión* (efectivo más [cartera](../cartera/README.md) a precio de mercado), calcula lo que esperas ganar en un año con la rentabilidad que pusiste en cada una (y la media ponderada por el dinero) y lista esas cuentas. Todo se calcula en el móvil.
 2. **Mercados**: IBEX 35 y grandes empresas españolas; S&P 500, Nasdaq 100, Dow Jones, Euro Stoxx 50, DAX, FTSE 100 y Nikkei 225; euro/dólar, euro/libra, oro y Brent; Bitcoin y Ethereum.
 
 ## De dónde salen los precios
 
+Hay dos sitios distintos.
+
+### Los de tu cartera (desde la 2.1)
+
+La web app, con sesión, los pide a la función [`precios`](../../../supabase/README.md) de Supabase, que lee **quefondos** (fondos), **Yahoo Finance** (el resto y respaldo), **Finect** (último respaldo de los fondos) y el **Banco Central Europeo** (cambio). No son APIs oficiales (salvo el fichero del BCE): si fallan, se conserva el último precio. Se consultan al abrir, al volver a la app y cada 30 minutos; los fondos llegan con 1 o 2 días de retraso. Solo se envían ISIN o símbolos, tipo y moneda ([seguridad](../../../docs/seguridad/README.md)). En la app nativa no se consultan.
+
+### Los de la pantalla de mercados
+
 Del widget gratuito *Market Overview* de [TradingView](https://es.tradingview.com/widget-docs/). No necesita ninguna clave, así que en la app no hay nada secreto que se pueda robar.
 
-Divisas y criptomonedas van en tiempo real. Algunas bolsas (por ejemplo, la de Madrid) llegan con unos 15 minutos de retraso.
+En el widget, divisas y criptomonedas van en tiempo real. Algunas bolsas (por ejemplo, la de Madrid) llegan con unos 15 minutos de retraso.
 
 ## Seguridad
 

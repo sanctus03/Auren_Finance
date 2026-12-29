@@ -25,10 +25,16 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 import { porcentajeATexto } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, espacio, useTema } from '@/compartido/tema';
-// Datos de la app.
-import { useAlmacen } from '@/datos/almacen';
+// Valoración de las carteras.
+import { useResumenCartera } from '@/features/cartera/useResumenCartera';
+// Textos comunes de la cartera.
+import { importeConSigno, porcentajeConSigno, textoFechasPrecios } from '@/features/cartera/textos';
+// Cuentas con el valor de su cartera de inversión.
+import { useCuentasValoradas } from '@/datos/useCuentasValoradas';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
+// ¿Se pueden leer PDFs aquí?
+import { PUEDE_LEER_PDF } from '@/features/extractos/leerPdf';
 // Información de cada tipo de cuenta.
 import { infoTipoCuenta } from '@/features/cuentas/tipos';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -49,9 +55,16 @@ export default function PantallaInversion() {
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Cuentas del usuario.
-  const cuentas = useAlmacen((estado) => estado.cuentas);
+  const cuentas = useCuentasValoradas(); // Cuentas (con el valor de su cartera).
   // Resumen de las inversiones (solo se recalcula si cambian las cuentas).
   const resumen = useMemo(() => resumirInversiones(cuentas), [cuentas]);
+
+  // Las carteras de las cuentas que se enseñan aquí, juntas.
+  const { ultimoDia, fechasPrecios } = useResumenCartera(resumen.cuentas.map((c) => c.id));
+  // Fechas de los precios usados, en palabras.
+  const fechas = textoFechasPrecios(fechasPrecios);
+  // Primera cuenta de inversión (para los accesos rápidos).
+  const primera = resumen.cuentas.find((c) => c.tipo === 'inversion');
 
   // Dibujamos la pantalla.
   return (
@@ -76,6 +89,16 @@ export default function PantallaInversion() {
               <Text style={texto.secundario}>{t('Total invertido')}</Text>
               {/* Importe. */}
               <Text style={estilos.cifra}>{dinero(resumen.total)}</Text>
+              {/* Cambio del último día publicado, con signo además del color. */}
+              {ultimoDia ? (
+                // Verde o rojo, además del signo.
+                <Text style={[texto.normal, { color: ultimoDia.importe < 0 ? colores.gasto : colores.ingreso }]}>
+                  {/* «Último día: +12,30 € (+0,21 %)». */}
+                  {t('Último día: {0} ({1})', importeConSigno(ultimoDia.importe, dinero), porcentajeConSigno(ultimoDia.porcentaje))}
+                </Text>
+              ) : null}
+              {/* De qué día son los precios. */}
+              {fechas ? <Text style={texto.secundario}>{fechas}</Text> : null}
             </View>
             {/* Datos del resumen. */}
             <FilaDato etiqueta={t('Ganancia esperada en un año')} valor={dinero(resumen.gananciaAnual)} />
@@ -99,7 +122,21 @@ export default function PantallaInversion() {
               />
             ))}
             {/* Aclaración. */}
-            <Text style={texto.secundario}>{t('La ganancia se calcula con la rentabilidad que pusiste en cada cuenta. Es una estimación: el valor real lo actualizas tú.')}</Text>
+            {/* Accesos a la cartera (si hay una cuenta de tipo inversión). */}
+            {primera ? (
+              <>
+                {/* Importar (solo en la web). */}
+                {PUEDE_LEER_PDF ? <Boton titulo={t('Importar cartera')} icono="document-attach-outline" variante="secundario" onPress={() => router.push('/importar-cartera')} /> : null}
+                <Boton // Añadir a mano en la primera cuenta.
+                  titulo={t('Añadir inversión')} // Texto.
+                  icono="add" // Icono.
+                  variante="secundario" // Estilo.
+                  onPress={() => router.push({ pathname: '/posicion/[id]', params: { id: 'nueva', cuenta: primera.id } })} // Abre el formulario.
+                />
+              </>
+            ) : null}
+            {/* Aclaración de los cálculos. */}
+            <Text style={texto.secundario}>{t('La ganancia esperada se calcula con la rentabilidad que pusiste en cada cuenta: es una estimación. El valor de las cuentas con cartera se actualiza solo con el precio de mercado; el de las demás lo actualizas tú.')}</Text>
           </>
         )}
       </Tarjeta>
@@ -112,7 +149,8 @@ export default function PantallaInversion() {
         <WidgetMercados />
         {/* De dónde salen los datos y su retraso. */}
         <Text style={texto.secundario}>
-          {t('Datos de TradingView. Divisas y criptomonedas van en tiempo real; algunas bolsas, como la de Madrid, llegan con unos 15 minutos de retraso. Tus datos de la app nunca se envían.')}
+          {/* Fuente, retraso y privacidad. */}
+          {t('Datos de TradingView. Divisas y criptomonedas van en tiempo real; algunas bolsas, como la de Madrid, llegan con unos 15 minutos de retraso. Tus datos de la app nunca se envían a TradingView. Para los precios de tu cartera solo se consulta el ISIN o símbolo de cada valor, sin importes.')}
         </Text>
         {/* Por si el widget no carga. */}
         <Boton titulo={t('Abrir en TradingView')} icono="open-outline" variante="texto" compacto onPress={() => Linking.openURL(PAGINA_MERCADOS)} />

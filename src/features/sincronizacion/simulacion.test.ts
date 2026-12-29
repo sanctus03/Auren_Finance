@@ -24,7 +24,7 @@ import { cifradorClaro, ServidorEnMemoria } from './servidorEnMemoria';
 import { ErrorSinConexion, type Conflicto, type DatosSincronizables, type Dispositivo, type Registro, type Servidor } from './tipos';
 
 // Datos vacíos de una app recién instalada.
-const vacios = (): DatosSincronizables => ({ cuentas: [], movimientos: [], recurrentes: [], objetivos: [], categoriasPropias: [], presupuestos: [], suscripcionesIgnoradas: [], reparto: seccionesBasicas(70, 20, 10), baseReparto: 'ingresos', moneda: 'EUR', conflictos: [] });
+const vacios = (): DatosSincronizables => ({ cuentas: [], movimientos: [], recurrentes: [], objetivos: [], posiciones: [], categoriasPropias: [], presupuestos: [], suscripcionesIgnoradas: [], reparto: seccionesBasicas(70, 20, 10), baseReparto: 'ingresos', moneda: 'EUR', conflictos: [] });
 
 // Generador de azar con semilla (mulberry32).
 function azarDe(semilla: number): () => number {
@@ -53,10 +53,11 @@ interface Libro {
   saldosTocados: Set<string>; // Cuentas cuyo saldo se escribió a mano.
   saldoInicial: Map<string, number>; // Saldo con el que se creó cada cuenta (céntimos).
   conflictos: number; // Conflictos vistos.
+  cuentaDe: Map<string, string>; // Cuenta de cada texto de una inversión.
 }
 
 // Campo de texto que se sigue en cada tipo.
-const TEXTO: Record<string, 'nombre' | 'nota'> = { cuenta: 'nombre', movimiento: 'nota', recurrente: 'nombre', objetivo: 'nombre', categoria: 'nombre' };
+const TEXTO: Record<string, 'nombre' | 'nota'> = { cuenta: 'nombre', movimiento: 'nota', recurrente: 'nombre', objetivo: 'nombre', posicion: 'nombre', categoria: 'nombre' };
 
 // Error de apagón.
 class Apagon extends Error {}
@@ -227,7 +228,7 @@ class Simulacion {
   reloj = 1_800_000_000; // Segundos.
   contador = 0; // Ids y textos.
   aparatos: Aparato[]; // Los tres.
-  libro: Libro = { escritos: new Set(), superados: new Set(), enConflicto: new Set(), borradas: new Set(), recreadas: new Set(), saldosTocados: new Set(), saldoInicial: new Map(), conflictos: 0 }; // Anotaciones.
+  libro: Libro = { escritos: new Set(), superados: new Set(), enConflicto: new Set(), borradas: new Set(), recreadas: new Set(), saldosTocados: new Set(), saldoInicial: new Map(), conflictos: 0, cuentaDe: new Map() }; // Anotaciones.
   private quieto = false; // En la fase final no hay interrupciones.
   lote: number; // Tamaño de las subidas (a veces pequeñísimo, para partirlas).
   pagina: number; // Tamaño de las páginas de bajada.
@@ -291,6 +292,16 @@ class Simulacion {
     return nuevo;
   }
 
+  // Texto de una inversión: además se anota de qué cuenta es.
+  private textoInversion(a: Aparato, cuentaId: string, anterior?: string): string {
+    // Texto nuevo.
+    const nuevo = this.texto(a, anterior);
+    // Su cuenta.
+    this.libro.cuentaDe.set(nuevo, cuentaId);
+    // Devolvemos.
+    return nuevo;
+  }
+
   // Anota un borrado.
   private borrado(a: Aparato, clave: string, texto?: string): void {
     // Cuenta solo si se guarda.
@@ -334,8 +345,10 @@ class Simulacion {
     const obj = this.uno(d.objetivos);
     // Categoría.
     const cat = this.uno(d.categoriasPropias);
+    // Inversión.
+    const inv = this.uno(d.posiciones);
     // Acción.
-    switch (this.n(20)) {
+    switch (this.n(23)) {
       // Alta de cuenta.
       case 0: {
         // Cuenta nueva.
@@ -380,6 +393,10 @@ class Simulacion {
           d.recurrentes = d.recurrentes.map((r) => (r.cuentaId === cuenta.id ? { ...r, cuentaId: null } : r));
           // Objetivos.
           d.objetivos = d.objetivos.map((o) => (o.cuentaId === cuenta.id ? { ...o, cuentaId: null } : o));
+          // Sus inversiones desaparecen con ella.
+          for (const p of d.posiciones.filter((p) => p.cuentaId === cuenta.id)) this.borrado(a, claveDe({ tipo: 'posicion', id: p.id }), p.nombre);
+          // Fuera.
+          d.posiciones = d.posiciones.filter((p) => p.cuentaId !== cuenta.id);
         }
         // Fin del borrado.
         break;
@@ -559,6 +576,31 @@ class Simulacion {
         }
         // Fin del bloque.
         break;
+      // Inversión nueva o renombrada.
+      case 20:
+        // Editar una.
+        if (inv && this.azar() < 0.5) d.posiciones = d.posiciones.map((p) => (p.id === inv.id ? { ...p, nombre: this.textoInversion(a, p.cuentaId, p.nombre), valorReferencia: this.n(500), fechaReferencia: `2026-12-1${this.n(9)}` } : p));
+        // Alta (necesita una cuenta).
+        else if (cuenta) d.posiciones = [...d.posiciones, { id: `p${this.contador++}`, cuentaId: cuenta.id, nombre: this.textoInversion(a, cuenta.id), tipo: 'fondo', participaciones: null, valorReferencia: 100, fechaReferencia: '2026-12-10' }];
+        // Fin de las inversiones.
+        break;
+      // Participaciones calculadas al llegar el precio (cada aparato las suyas).
+      case 21:
+        // Solo las que aún no se saben.
+        if (inv && inv.participaciones === null) d.posiciones = d.posiciones.map((p) => (p.id === inv.id ? { ...p, participaciones: 1 + this.n(9), estimadas: true } : p));
+        // Fin del cálculo.
+        break;
+      // Borrado de inversión.
+      case 22:
+        // Borrar una.
+        if (inv) {
+          // Anotado.
+          this.borrado(a, claveDe({ tipo: 'posicion', id: inv.id }), inv.nombre);
+          // Fuera.
+          d.posiciones = d.posiciones.filter((p) => p.id !== inv.id);
+        }
+        // Fin del borrado.
+        break;
       // El resto de números no hace nada.
       default:
         // Fin.
@@ -691,8 +733,11 @@ class Simulacion {
     expect([...this.libro.borradas].filter((k) => !this.libro.recreadas.has(k) && presentes.has(k))).toEqual([]);
     // Todo texto desaparecido está justificado.
     const vivos = new Set([...presentes.values()].map((r) => (TEXTO[r.tipo] ? String(r.datos?.[TEXTO[r.tipo]]) : '')));
+    // LÍMITE CONOCIDO del diseño: una inversión cuya cuenta se ha borrado se quita sin aviso (también la creada
+    // en otro aparato que aún no lo sabía).
+    const sinCuenta = (v: string): boolean => this.libro.borradas.has(`cuenta:${this.libro.cuentaDe.get(v)}`);
     // Sin justificar.
-    expect([...this.libro.escritos].filter((v) => !vivos.has(v) && !this.libro.superados.has(v) && !this.libro.enConflicto.has(v))).toEqual([]);
+    expect([...this.libro.escritos].filter((v) => !vivos.has(v) && !this.libro.superados.has(v) && !this.libro.enConflicto.has(v) && !sinCuenta(v))).toEqual([]);
   }
 }
 

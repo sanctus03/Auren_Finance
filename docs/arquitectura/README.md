@@ -15,6 +15,25 @@ Aquí queda apuntado qué se revisó, qué se aplicó y qué se descartó (y por
 | **Localidad** | Que una regla esté en un solo sitio: un cambio o un error se arregla ahí y en ningún otro. |
 | **Apalancamiento** | Cuántos sitios se benefician de un módulo (pantallas, asistente, tests). |
 
+## 2.1 · 28 de diciembre de 2026
+
+Revisión al cambiar de versión. La 2.1 trae la cartera de inversión y los precios de mercado, así que se miró sobre todo lo nuevo: reglas escritas a la vez en la app y en la función del servidor, y cuentas y decisiones metidas en las pantallas. No cambia nada de lo que se ve (salvo que un símbolo con forma imposible ahora da error en el formulario).
+
+### Aplicado
+
+| Módulo | Antes | Ahora |
+| --- | --- | --- |
+| `supabase/functions/precios/contrato.ts` (y su puerta en la app, `cartera/precios/contrato.ts`) | Cómo es un ISIN o un símbolo, las monedas, los tipos y los 60 valores por petición estaban escritos en la función y otra vez en la app, con diferencias: la copia de seguridad admitía símbolos que el servidor rechaza, y esos se quedaban sin precio sin decir por qué. | Un solo archivo, sin nada de Deno ni de Expo, que usan los dos. Una prueba falla si las monedas o los tipos de la app dejan de coincidir. El formulario y las copias usan la misma regla de símbolo. |
+| `cartera/calculos.ts` → `resumirCartera` y `cartera/useResumenCartera.ts` | La tarjeta de la cartera y la pantalla de Inversión filtraban, valoraban y sacaban fechas y cambios cada una por su cuenta, y el formulario repetía la regla de qué precio vale. | Una función da el valor, el último día, la ganancia, las fechas y una línea por inversión; el hook solo lee el almacén. El formulario usa `precioDe`. |
+| `cartera/clasificarPdf.ts` | La pantalla de importar decidía qué era el PDF (informe, informe ilegible, extracto u otra cosa), sin pruebas. | Una función lo decide, con una prueba de tabla; la pantalla solo elige la frase. |
+
+### Descartado o pendiente
+
+| Candidato | Por qué no |
+| --- | --- |
+| Mensajes de error de PDF comunes entre extractos y cartera | Los textos son distintos a propósito (cada uno dice qué archivo descargar): hay poco que ganar. |
+| Un único camino para pedir precios entre el formulario y el actualizador | Cambiaría las esperas y los avisos del formulario. |
+
 ## 2.0 · 23 de diciembre de 2026
 
 Revisión al cambiar de versión. La 2.0 trae la cuenta y la sincronización cifrada, así que se miró sobre todo lo nuevo: listas y reglas que estaban escritas varias veces y que, al separarse, pierden datos sin avisar. No cambia nada de lo que se ve ni de lo que se guarda.

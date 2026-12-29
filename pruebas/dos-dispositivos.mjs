@@ -164,10 +164,21 @@ function vigilar(dispositivo, pagina) {
   pagina.on('websocket', (ws) => ws.on('framesent', (f) => cuerposEnviados.push({ de: dispositivo.nombre, url: ws.url(), cuerpo: String(f.payload) })));
 }
 
+// La función de precios no está en el Supabase local (daría 503 y un error de consola): se simula sin
+// ningún precio, así las inversiones de los datos de ejemplo conservan su valor.
+function simularPrecios(ruta) {
+  const cabeceras = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*', 'access-control-allow-methods': 'POST, OPTIONS' };
+  if (ruta.request().method() === 'OPTIONS') return ruta.fulfill({ status: 204, headers: cabeceras });
+  const { accion, valores = [] } = ruta.request().postDataJSON();
+  const json = accion === 'buscar' ? { resultados: [] } : { precios: [], fallos: valores.map(({ clave }) => ({ clave, motivo: 'no-encontrado' })) };
+  return ruta.fulfill({ headers: cabeceras, json });
+}
+
 async function abrirDispositivo(nombre, tipo, servidor) {
   // Sin animaciones: si Playwright pulsa mientras una pestaña aún se desliza, desplaza la pantalla de lado.
   const contexto = await navegador.newContext({ ...AGENTES[tipo], locale: 'es-ES', colorScheme: 'light', reducedMotion: 'reduce' });
   contexto.setDefaultTimeout(ESPERA);
+  await contexto.route('**/functions/v1/precios', simularPrecios);
   const dispositivo = { nombre, tipo, contexto, servidor, dialogos: [] };
   dispositivo.p = await contexto.newPage();
   vigilar(dispositivo, dispositivo.p);

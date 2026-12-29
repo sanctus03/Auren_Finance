@@ -78,6 +78,8 @@ import { useVueltaDropbox } from '@/features/copia-nube/useVueltaDropbox';
 import { limpiarTicketsHuerfanos } from '@/features/tickets/sincronizar';
 // Botón del ojo (y otras acciones) a la derecha de las cabeceras de la pila.
 import { AccionesCabecera } from '@/features/privacidad/AccionesCabecera';
+// Precios de mercado de las carteras de inversión.
+import { useActualizarPrecios } from '@/features/cartera/precios/useActualizarPrecios';
 // Modo privado: al salir de la app, si se eligió, se ocultan las cifras.
 import { iniciarModoPrivadoAlSalir } from '@/features/privacidad/privacidad';
 
@@ -98,6 +100,14 @@ reclamarPestana(() => {
   // Si esta plataforma no tiene cifrado (app nativa o navegador muy antiguo), la app abre directamente.
   else useSeguridad.setState({ estado: 'abierta' });
 });
+
+// No dibuja nada: mientras está montado mantiene al día los precios de las carteras.
+function PreciosAlDia() {
+  // Pide al abrir, al volver y cada 30 minutos (en el móvil nativo no hace nada).
+  useActualizarPrecios();
+  // Sin nada en pantalla.
+  return null;
+}
 
 // Componente raíz de la navegación.
 export default function LayoutRaiz() {
@@ -252,6 +262,10 @@ export default function LayoutRaiz() {
         <Stack.Screen name="categoria/[id]" options={{ presentation: 'modal', title: t('Categoría') }} />
         {/* Importar el extracto del banco en PDF (ventana que sube desde abajo). */}
         <Stack.Screen name="importar-extracto" options={{ presentation: 'modal', title: t('Importar extracto') }} />
+        {/* Alta o edición de una inversión, como ventana modal (el título lo pone el formulario). */}
+        <Stack.Screen name="posicion/[id]" options={{ presentation: 'modal', title: t('Inversión') }} />
+        {/* Importar la cartera desde el PDF, como ventana modal. */}
+        <Stack.Screen name="importar-cartera" options={{ presentation: 'modal', title: t('Importar cartera') }} />
         {/* Objetivos de ahorro, como pantalla normal. */}
         <Stack.Screen name="objetivos" options={{ title: t('Objetivos de ahorro') }} />
         {/* Formulario de objetivo de ahorro, como ventana modal. */}
@@ -280,6 +294,8 @@ export default function LayoutRaiz() {
         <DialogoBorrado />
         {/* Novedades de la versión (una vez). */}
         {bloqueada ? null : <HojaNovedades />}
+        {/* Precios de las carteras, solo desbloqueada y dentro. */}
+        {bloqueada ? null : <PreciosAlDia />}
       </>
     ) : sesion === 'fuera' ? (
       <PantallaEntrada />

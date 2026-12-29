@@ -51,7 +51,9 @@ La TAE que indica el banco es **bruta**: si tu banco te retiene impuestos (en Es
 
 ## Cuentas de inversión
 
-En las cuentas de inversión se puede indicar una **rentabilidad anual esperada** y una **aportación mensual**. No cambian el saldo (el valor real lo actualiza el usuario): solo se usan para la **previsión a 3, 6 y 12 meses** ([`src/features/prevision`](../prevision/README.md)).
+En las cuentas de inversión se puede llevar la [**cartera**](../cartera/README.md) (desde la 2.1): entonces el saldo es solo el efectivo y las inversiones se suman a precio de mercado.
+
+Además se puede indicar una **rentabilidad anual esperada** y una **aportación mensual**. No cambian el saldo: solo se usan para la **previsión a 3, 6 y 12 meses** ([`src/features/prevision`](../prevision/README.md)).
 
 ## Aspecto (desde la 1.7.6)
 

@@ -14,8 +14,8 @@ import { useMemo } from 'react';
 import { BaldosaAcceso } from '@/compartido/componentes/BaldosaAcceso';
 // Tema visual.
 import { useTema } from '@/compartido/tema';
-// Datos de la app.
-import { useAlmacen } from '@/datos/almacen';
+// Cuentas con el valor de su cartera de inversión.
+import { useCuentasValoradas } from '@/datos/useCuentasValoradas';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -30,7 +30,7 @@ export function TarjetaAccesoInversion() {
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Cuentas del usuario.
-  const cuentas = useAlmacen((estado) => estado.cuentas);
+  const cuentas = useCuentasValoradas(); // Cuentas (con el valor de su cartera).
   // Resumen de las inversiones.
   const resumen = useMemo(() => resumirInversiones(cuentas), [cuentas]);
   // Tarjeta con una fila pulsable.

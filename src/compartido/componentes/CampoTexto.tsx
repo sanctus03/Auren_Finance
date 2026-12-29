@@ -29,10 +29,12 @@ interface Props {
   autocompletar?: TextInputProps['autoComplete']; // Qué puede rellenar el gestor de contraseñas.
   sinCorreccion?: boolean; // Si es true, sin mayúsculas ni autocorrección (correo, códigos).
   onEnviar?: () => void; // Al pulsar «Intro».
+  onSalir?: () => void; // Al dejar de escribir en el campo (perder el foco).
+  seleccionarAlEnfocar?: boolean; // Si es true, al tocar la caja se selecciona todo (lo que se escriba lo sustituye).
 }
 
 // Componente CampoTexto.
-export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, error, ayuda, sufijo, multilinea, oculto, secreto, autocompletar, sinCorreccion, onEnviar }: Props) {
+export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, error, ayuda, sufijo, multilinea, oculto, secreto, autocompletar, sinCorreccion, onEnviar, onSalir, seleccionarAlEnfocar }: Props) {
   // Colores y textos del modo actual.
   const { colores, texto } = useTema();
   // Estilos del modo actual.
@@ -60,9 +62,13 @@ export function CampoTexto({ etiqueta, valor, onCambiar, placeholder, teclado, e
           autoCapitalize={sinCorreccion ? 'none' : undefined} // Sin mayúscula automática.
           autoCorrect={sinCorreccion ? false : undefined} // Sin autocorrección.
           onSubmitEditing={onEnviar} // «Intro».
+          selectTextOnFocus={seleccionarAlEnfocar} // Todo seleccionado al entrar.
           accessibilityLabel={etiqueta} // Nombre del campo para lectores de pantalla.
           onFocus={() => setEnfocado(true)} // Al entrar, se enciende el anillo.
-          onBlur={() => setEnfocado(false)} // Al salir, se apaga.
+          onBlur={() => { // Al perder el foco.
+            setEnfocado(false); // Al salir, se apaga.
+            onSalir?.(); // Y se avisa a quien lo haya pedido.
+          }}
           style={[estilos.entrada, multilinea && estilos.entradaMultilinea]} // Estilos.
         />
         {/* Sufijo opcional (€, %...). */}

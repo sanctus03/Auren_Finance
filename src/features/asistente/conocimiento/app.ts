@@ -178,7 +178,7 @@ export const APP = conTema('app', [
     id: 'sin-internet',
     preguntas: ['¿Funciona sin internet?', '¿Necesito conexión?', 'Usar la app sin datos móviles', 'Modo avión', '¿Funciona offline?'],
     claves: ['internet', 'offline', 'avion', 'conexion'],
-    respuesta: 'Sí. Una vez instalada y con tu cuenta abierta, la app y este asistente funcionan **sin conexión**: lo que apuntes se sube al volver internet. Sí lo necesitan entrar en la cuenta, sincronizar, la copia en Dropbox, la pantalla de **mercados** (para traer los precios) y las actualizaciones de la app.',
+    respuesta: 'Sí. Una vez instalada y con tu cuenta abierta, la app y este asistente funcionan **sin conexión**: lo que apuntes se sube al volver internet. Sí lo necesitan entrar en la cuenta, sincronizar, la copia en Dropbox, la pantalla de **mercados** y los precios de tu cartera (para traerlos) y las actualizaciones de la app.',
     relacionadas: ['mercados-no-cargan', 'actualizar-app'],
   },
   // Notificaciones y recordatorios.

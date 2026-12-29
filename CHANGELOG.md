@@ -8,6 +8,48 @@ La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con
 
 ---
 
+## 2.1 · Tu cartera, a precio de mercado
+
+*29 de diciembre de 2026* · [Cambios respecto a la 2.0](https://github.com/sanctus03/Auren_Finance/compare/v2.0...v2.1)
+
+Las cuentas de **Inversión** pueden llevar ahora su **cartera**: fondos, ETF, acciones y criptomonedas, con su valor **actualizado solo** según el mercado. Ese valor cuenta en tu dinero total, en la previsión y en los objetivos.
+
+### Cuentas de inversión con cartera
+
+- **Importa el PDF «X-Ray de Cartera»** (Morningstar) que da MyInvestor: la app reconoce los fondos y te pide el **valor total**, porque el PDF solo trae porcentajes. Las participaciones que salen de ese reparto se marcan como **estimadas (≈)**.
+- **O añádelas a mano**: ISIN o símbolo, participaciones y, si quieres, precio medio de compra.
+- El valor de la cuenta es su **efectivo más la cartera**.
+- Ves la **variación del último día publicado**, el **reparto** y la **ganancia** (si pones el precio de compra).
+- Lo que no se puede identificar se queda con un **valor fijo**: nunca se adivina un fondo parecido.
+- La cartera **se sincroniza** entre dispositivos y va en la **copia de seguridad** (formato 5).
+
+### Precios de mercado
+
+- Se actualizan **al abrir la app, al volver a ella y cada 30 minutos**. Los fondos publican su precio con **1 o 2 días de retraso**.
+- Salen de páginas públicas (**quefondos**, **Yahoo Finance**, **Finect** y el **Banco Central Europeo**). **No son APIs oficiales** (salvo el fichero del BCE): pueden fallar o cambiar, y entonces se conserva el último precio.
+- Solo se consultan en la **web app con la sesión iniciada**.
+
+### Privacidad y seguridad
+
+- Para consultar precios solo se envían a la función propia `precios` (en Supabase) los **ISIN o símbolos**, su tipo y la moneda, o el texto que buscas. **Nunca importes, participaciones ni nombres de cuentas.**
+- Esa consulta viaja por conexión segura, pero **no cifrada de extremo a extremo**: el servidor tiene que leer qué valores buscar. No los apunta en sus registros.
+- El PDF **se lee en tu dispositivo** y no se envía.
+
+### Al actualizar
+
+- Nada cambia en tus cuentas hasta que añadas una cartera.
+- Si el saldo de tu cuenta de inversión ya incluía lo invertido, al **añadir a mano** deja encendido **«Ya estaba contada en el saldo»**: el valor de cada inversión nueva se resta del efectivo y no se cuenta dos veces (al importar el PDF, el total que escribes sustituye al saldo).
+- **Actualiza todos tus dispositivos** (cierra y vuelve a abrir la app en cada uno). Una versión anterior no puede recuperar una copia de formato 5.
+
+### Lo que todavía no
+
+- El PDF **no trae importes, participaciones ni ISIN**: el valor total lo escribes tú y las participaciones son estimadas.
+- No hay **compras y ventas históricas**: solo lo que tienes ahora y, si lo pones, su precio medio de compra.
+- En la **app nativa** (iPhone o Android) no se lee este PDF ni se consultan precios: se ve el valor de la última edición.
+- Al **volver a importar**, la cartera de esa cuenta se sustituye por la del informe: las participaciones se calculan otra vez y lo que no salga en él se quita.
+
+---
+
 ## 2.0 · Tus datos, en todos tus dispositivos
 
 *23 de diciembre de 2026* · [Cambios respecto a la 1.7.6](https://github.com/sanctus03/Auren_Finance/compare/v1.7.6...v2.0)

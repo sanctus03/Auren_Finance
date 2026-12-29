@@ -14,6 +14,7 @@
 // Desde la 1.7 (formato 4) la copia también guarda los objetivos de ahorro,
 // los presupuestos, el diseño de Inicio, el modo privado y las FOTOS de los
 // tickets (dentro del bloque cifrado, como todo lo demás).
+// Desde la 2.1 (formato 5), además, las inversiones de las carteras.
 // =============================================================================
 
 // Lista de monedas válidas.
@@ -24,6 +25,10 @@ import { leerIdioma } from '@/compartido/idioma/idiomas';
 import type { DatosGuardados } from '@/datos/almacen';
 // Lectura de la apariencia guardada.
 import { leerApariencia } from '@/datos/migraciones';
+// Cómo son los ISIN y los símbolos: las reglas del contrato de precios.
+import { esIsin, esSimbolo } from '@/features/cartera/precios/contrato';
+// Tipos de las inversiones.
+import { LARGO_NOMBRE_INFORME, TIPOS_POSICION, type Posicion } from '@/features/cartera/tipos';
 // Tipos de cuentas, movimientos y gastos fijos (para limpiar los datos de la copia).
 import type { Cuenta, FrecuenciaIntereses, TipoCuenta } from '@/features/cuentas/tipos';
 import type { Movimiento, TipoMovimiento } from '@/features/movimientos/tipos';
@@ -53,8 +58,9 @@ const PREFIJO_ARCHIVO = 'auren-finance';
 // Versión del formato de las copias. La 2 guarda el reparto por secciones y la apariencia;
 // la 3 añade el idioma y el cifrado con contraseña; la 4 (app 1.7), los objetivos, los
 // presupuestos, el diseño de Inicio, el modo privado y las fotos de los tickets.
-// Las copias de las versiones 1, 2 y 3 se siguen pudiendo recuperar (se adaptan solas).
-export const VERSION_COPIA = 4;
+// La 5 (app 2.1), las inversiones de las carteras.
+// Las copias de las versiones anteriores se siguen pudiendo recuperar (se adaptan solas).
+export const VERSION_COPIA = 5;
 // Contexto del cifrado de las copias (un archivo cifrado para otra cosa no sirve como copia).
 const CONTEXTO_COPIA = 'auric-copia-v1';
 // Tamaño máximo de un archivo de copia (80 millones de caracteres, unas 300 fotos de tickets):
@@ -114,6 +120,7 @@ export function crearTextoCopia(datos: DatosGuardados, ahora: Date, adjuntos: Ad
       suscripcionesIgnoradas: datos.suscripcionesIgnoradas, // Suscripciones descartadas.
       inicio: datos.inicio, // Diseño de Inicio.
       privadoAlAbrir: datos.privadoAlAbrir, // Modo privado al abrir.
+      posiciones: datos.posiciones, // Inversiones (los precios de mercado no van en la copia).
     },
     adjuntos, // Fotos de los tickets.
   };
@@ -303,6 +310,30 @@ function limpiarObjetivo(o: Record<string, unknown>): Objetivo | null {
     hito, // Último hito celebrado.
     creado: esFecha(o.creado) ? o.creado : '2026-01-01', // Día de creación.
   };
+}
+
+// Inversión limpia (null si le falta algo imprescindible o su cuenta no existe: entonces se descarta).
+function limpiarPosicion(p: Record<string, unknown>, cuentas: Set<string>): Posicion | null {
+  // Imprescindible: una cuenta de la copia, un valor no negativo y su fecha.
+  if (typeof p.cuentaId !== 'string' || !cuentas.has(p.cuentaId) || !esNumero(p.valorReferencia) || p.valorReferencia < 0 || !esFecha(p.fechaReferencia)) return null;
+  // Datos obligatorios.
+  const posicion: Posicion = {
+    id: p.id as string, // Identificador.
+    cuentaId: p.cuentaId, // Cuenta.
+    nombre: texto(p.nombre, t('Sin nombre'), 120), // Nombre.
+    tipo: TIPOS_POSICION.find((info) => info.valor === p.tipo)?.valor ?? 'otro', // Tipo (si no es válido, «Otro»).
+    participaciones: esNumero(p.participaciones) && p.participaciones > 0 ? p.participaciones : null, // Participaciones.
+    valorReferencia: p.valorReferencia, // Valor.
+    fechaReferencia: p.fechaReferencia, // Fecha del valor.
+  };
+  // Datos opcionales: solo si vienen bien formados.
+  if (typeof p.isin === 'string' && esIsin(p.isin)) posicion.isin = p.isin; // ISIN.
+  if (typeof p.simbolo === 'string' && esSimbolo(p.simbolo)) posicion.simbolo = p.simbolo; // Símbolo.
+  if (typeof p.nombreInforme === 'string' && p.nombreInforme !== '') posicion.nombreInforme = texto(p.nombreInforme, '', LARGO_NOMBRE_INFORME); // Nombre en el informe.
+  if (p.estimadas === true) posicion.estimadas = true; // Participaciones estimadas.
+  if ((esNumero(p.precioCompra) && p.precioCompra > 0) || p.precioCompra === null) posicion.precioCompra = p.precioCompra; // Precio de compra.
+  // Inversión limpia.
+  return posicion;
 }
 
 // Lee los presupuestos de una copia: solo categoría de texto y límite mayor que 0 (sin repetir).
@@ -512,6 +543,11 @@ export function leerCopiaSinCifrar(texto: string): CopiaLeida {
   // Ids de las fotos que de verdad llegan (las que no llegan o no son válidas se quitan de su movimiento).
   const conFoto = new Set(adjuntos.map((a) => a.id));
 
+  // Cuentas que trae la copia (una inversión de otra cuenta se descarta).
+  const idsCuentas = new Set(datos.cuentas.map((cuenta) => cuenta.id as string));
+  // Inversiones (las copias antiguas no traen ninguna).
+  const posiciones = listaConIds(datos.posiciones) ? datos.posiciones.map((p) => limpiarPosicion(p, idsCuentas)).filter((p): p is Posicion => p !== null) : [];
+
   // Devolvemos los datos ya comprobados.
   return {
     datos: {
@@ -529,6 +565,7 @@ export function leerCopiaSinCifrar(texto: string): CopiaLeida {
       suscripcionesIgnoradas: ignoradas, // Suscripciones descartadas.
       inicio: leerDiseno(datos.inicio), // Diseño de Inicio (si no venía, el de siempre).
       privadoAlAbrir: datos.privadoAlAbrir === true, // Modo privado al abrir.
+      posiciones, // Inversiones de las carteras.
       conflictos: [], // Las copias no guardan conflictos.
     },
     adjuntos, // Fotos de los tickets.

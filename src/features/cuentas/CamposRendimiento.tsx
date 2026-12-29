@@ -24,8 +24,6 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 import { parsearImporte } from '@/compartido/formato';
 // Tema visual.
 import { crearEstilos, espacio, useTema } from '@/compartido/tema';
-// Datos de la app (moneda elegida).
-import { useAlmacen } from '@/datos/almacen';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Estimación de intereses mensuales.
@@ -96,7 +94,7 @@ export function CamposRendimiento(props: Props) {
       <Tarjeta titulo={t('Previsión de la inversión')}>
         {/* Explicación. */}
         <Text style={texto.secundario}>
-          {t('Con estos datos verás cuánto podría valer esta inversión dentro de 3, 6 y 12 meses. No cambian el saldo: el valor real lo actualizas tú cuando quieras.')}</Text>
+          {t('Con estos datos verás cuánto podría valer esta inversión dentro de 3, 6 y 12 meses. No cambian el saldo.')}</Text>
         {/* Rentabilidad anual esperada. */}
         <CampoTexto
           etiqueta={t('Rentabilidad anual esperada')}

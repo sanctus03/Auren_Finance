@@ -45,6 +45,8 @@ import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 import { confirmar } from '@/compartido/utilidades';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Cuentas con el valor de su cartera de inversión.
+import { useCuentasValoradas } from '@/datos/useCuentasValoradas';
 // Fechas: mes actual y día de hoy.
 import { hoyTexto, mesActual } from '@/compartido/fechas';
 // Intereses cobrados en un mes.
@@ -102,7 +104,7 @@ export default function PantallaInicio() {
   // ¿Se ve la evolución del dinero total?
   const [verEvolucion, setVerEvolucion] = useState(false);
   // Datos del almacén.
-  const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
+  const cuentas = useCuentasValoradas(); // Cuentas (con el valor de su cartera).
   const movimientos = useAlmacen((estado) => estado.movimientos); // Gastos e ingresos.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos mensuales y gastos fijos.
   const reparto = useAlmacen((estado) => estado.reparto); // Secciones del reparto.

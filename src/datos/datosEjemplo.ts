@@ -15,6 +15,8 @@ import type { DatosGuardados } from './almacen';
 import { seccionesBasicas } from '@/features/reparto/tipos';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
+// Tipo de las posiciones de inversión.
+import type { Posicion } from '@/features/cartera/tipos';
 // Diseño de Inicio de siempre.
 import { DISENO_INICIAL } from '@/features/inicio/diseno';
 
@@ -42,6 +44,20 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
     recurrenteId: null, // Es un gasto suelto, no fijo.
   });
 
+  // Función auxiliar para crear una inversión de la cuenta de ejemplo (su valor = participaciones × un precio inventado).
+  const posicion = (id: string, nombre: string, tipo: Posicion['tipo'], isin: string, participaciones: number, precioCompra: number, valorReferencia: number, simbolo?: string): Posicion => ({
+    id, // Identificador fijo del ejemplo.
+    cuentaId: 'ej-inversion', // Cuenta de inversión.
+    nombre, // Nombre.
+    tipo, // Tipo.
+    isin, // ISIN.
+    ...(simbolo ? { simbolo } : {}), // Símbolo de mercado (si cotiza en bolsa).
+    participaciones, // Cuántas se tienen.
+    precioCompra, // Precio medio de compra.
+    valorReferencia, // Valor total.
+    fechaReferencia: hoyTexto(ahora), // De hoy.
+  });
+
   // Devolvemos todos los datos del ejemplo.
   return {
     // Cuatro cuentas típicas. Cada línea es una cuenta con: id, nombre, banco, tipo, saldo y color.
@@ -53,11 +69,19 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
         tae: 2.27, interesesHasta: sumarDias(hoyTexto(ahora), -1), restoIntereses: 0, aportacionMensual: 200, irpf: true,
       },
       // Inversión con una rentabilidad esperada del 6 % y 150 € de aportación al mes (para la previsión).
+      // Su saldo es solo el efectivo: el resto del dinero está en las posiciones de más abajo.
       {
-        id: 'ej-inversion', nombre: 'Fondos indexados', banco: 'Bróker', tipo: 'inversion', saldo: 5320.75, color: '#7C3AED',
+        id: 'ej-inversion', nombre: 'Fondos indexados', banco: 'Bróker', tipo: 'inversion', saldo: 320.75, color: '#7C3AED',
         rentabilidadEsperada: 6, aportacionMensual: 150,
       },
       { id: 'ej-efectivo', nombre: 'Cartera', banco: '', tipo: 'efectivo', saldo: 120, color: '#CA8A04' },
+    ],
+    // Cartera inventada de la cuenta de inversión (5.000 €: con los 320,75 € de efectivo suman 5.320,75 €).
+    posiciones: [
+      posicion('ej-pos-mundo', 'Amundi Index MSCI World', 'fondo', 'LU0996182563', 10, 230, 2600), // Fondo indexado mundial.
+      posicion('ej-pos-bonos', 'iShares Core Euro Government Bond', 'etf', 'IE00B4WXJJ64', 10, 112, 1100, 'EUNH.DE'), // Bonos.
+      posicion('ej-pos-emergentes', 'iShares Core MSCI Emerging Markets', 'etf', 'IE00BKM4GZ66', 25, 30, 850, 'IS3N.DE'), // ETF.
+      posicion('ej-pos-iberdrola', 'Iberdrola', 'accion', 'ES0144580Y14', 30, 12.5, 450, 'IBE.MC'), // Acción española.
     ],
     // Sueldo, un ingreso extra mensual y varios gastos fijos. Cada línea tiene: id, tipo
     // (ingreso o gasto), nombre, importe mensual, categoría, cuenta y día del mes.

@@ -15,7 +15,7 @@ export const MERCADOS = conTema('mercados', [
     id: 'mercados-pantalla',
     preguntas: ['¿Dónde veo la bolsa?', 'Bolsa', 'Mercados', 'Pantalla de inversión y mercados', '¿Cómo va el IBEX?', 'Ver cotizaciones', '¿Cómo está el mercado hoy?', 'Precio del bitcoin', 'Ver el S&P 500'],
     claves: ['mercados', 'ibex', 'cotizaciones', 'sp500', 'nasdaq', 'bolsa hoy'],
-    respuesta: 'En **Inicio → Inversión y mercados**. Arriba ves **tus inversiones** (total, ganancia esperada en un año y rentabilidad media) y debajo los **mercados**: IBEX 35 y grandes empresas españolas, S&P 500, Nasdaq 100, Dow Jones, Euro Stoxx 50, DAX, FTSE 100, Nikkei 225, euro/dólar, euro/libra, oro, Brent, Bitcoin y Ethereum. Los datos son de TradingView.',
+    respuesta: 'En **Inicio → Inversión y mercados**. Arriba ves **tus inversiones** (el total, con tu cartera a precio de mercado, y lo que esperas ganar en un año con la rentabilidad que pusiste) y debajo los **mercados**: IBEX 35 y grandes empresas españolas, S&P 500, Nasdaq 100, Dow Jones, Euro Stoxx 50, DAX, FTSE 100, Nikkei 225, euro/dólar, euro/libra, oro, Brent, Bitcoin y Ethereum. Los datos de esos mercados son de TradingView.', // Respuesta.
     ir: 'inversion',
     relacionadas: ['mercados-retraso', 'inversiones', 'mercados-no-cargan'],
   },
@@ -24,18 +24,18 @@ export const MERCADOS = conTema('mercados', [
     id: 'mercados-retraso',
     preguntas: ['¿Los precios son en tiempo real?', '¿Por qué el IBEX va con retraso?', 'Retraso de las cotizaciones', '¿Cada cuánto se actualizan los precios?'],
     claves: ['tiempo real', 'retraso', '15 minutos'],
-    respuesta: 'Las **divisas y criptomonedas** van en tiempo real. Algunas bolsas, como la de **Madrid**, llegan con unos **15 minutos de retraso**. Los datos vienen del widget gratuito de TradingView, que se actualiza solo mientras tienes la pantalla abierta.',
+    respuesta: 'En la pantalla de mercados, las **divisas y criptomonedas** van en tiempo real y algunas bolsas, como la de **Madrid**, con unos **15 minutos de retraso** (widget gratuito de TradingView).\nLos precios de **tu cartera** son otra cosa: se consultan al abrir la app, al volver y cada **30 minutos**, y los de los fondos llegan con **1 o 2 días** de retraso.', // Respuesta.
     ir: 'inversion',
-    relacionadas: ['mercados-pantalla'],
+    relacionadas: ['mercados-pantalla', 'cartera-precios-origen'], // Para seguir.
   },
   // Añadir valores.
   {
     id: 'mercados-anadir-valor',
     preguntas: ['¿Puedo añadir una acción a la lista?', 'Seguir una empresa concreta', 'Añadir Apple a los mercados', 'Personalizar los mercados', 'Ver más detalles de un valor'],
     claves: ['anadir accion', 'seguir', 'personalizar mercados', 'detalles'],
-    respuesta: 'La lista de mercados es fija por ahora. Si tocas un valor, se abre su ficha en TradingView en una pestaña nueva con todos los detalles. Para seguir **tus** inversiones, crea una cuenta de tipo Inversión con su valor y rentabilidad esperada.',
+    respuesta: 'La lista de la pantalla de mercados es fija. Si tocas un valor, se abre su ficha en TradingView con todos los detalles. Para seguir **tus** inversiones, abre tu cuenta de tipo **Inversión** y añádelas con su ISIN o símbolo y tus participaciones: su valor se actualiza solo.', // Respuesta.
     ir: 'inversion',
-    relacionadas: ['cuenta-inversion'],
+    relacionadas: ['cartera-anadir-mano', 'cuenta-inversion'], // Para seguir.
   },
 ]);
 

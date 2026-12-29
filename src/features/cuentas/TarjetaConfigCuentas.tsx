@@ -25,6 +25,8 @@ import { MONEDAS, type CodigoMoneda } from '@/compartido/formato';
 import { crearEstilos, espacio, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Cuentas con el valor de su cartera de inversión.
+import { useCuentasValoradas } from '@/datos/useCuentasValoradas';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Final del IBAN.
@@ -51,7 +53,7 @@ export function TarjetaConfigCuentas() {
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Cuentas del usuario.
-  const cuentas = useAlmacen((estado) => estado.cuentas);
+  const cuentas = useCuentasValoradas(); // Cuentas (con el valor de su cartera).
   // Moneda actual.
   const moneda = useAlmacen((estado) => estado.moneda);
   // Acción para cambiar la moneda.

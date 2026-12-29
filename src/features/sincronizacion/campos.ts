@@ -14,6 +14,7 @@ const CAMPOS = {
   movimientos: true, // Movimientos.
   recurrentes: true, // Fijos.
   objetivos: true, // Objetivos.
+  posiciones: true, // Inversiones.
   categoriasPropias: true, // Categorías.
   presupuestos: true, // Presupuestos.
   suscripcionesIgnoradas: true, // Descartadas.
@@ -33,9 +34,9 @@ export function soloSincronizables(datos: DatosSincronizables): DatosSincronizab
 }
 
 // ¿Hay algo apuntado en este dispositivo que se pudiera subir?
-export function hayDatosLocales(datos: Pick<DatosSincronizables, 'cuentas' | 'movimientos' | 'recurrentes' | 'objetivos' | 'categoriasPropias' | 'presupuestos' | 'suscripcionesIgnoradas'>): boolean {
+export function hayDatosLocales(datos: Pick<DatosSincronizables, 'cuentas' | 'movimientos' | 'recurrentes' | 'objetivos' | 'posiciones' | 'categoriasPropias' | 'presupuestos' | 'suscripcionesIgnoradas'>): boolean {
   // Cualquiera de las listas con algo.
-  return [datos.cuentas, datos.movimientos, datos.recurrentes, datos.objetivos, datos.categoriasPropias, datos.presupuestos, datos.suscripcionesIgnoradas].some(
+  return [datos.cuentas, datos.movimientos, datos.recurrentes, datos.objetivos, datos.posiciones, datos.categoriasPropias, datos.presupuestos, datos.suscripcionesIgnoradas].some(
     (lista) => lista.length > 0,
   );
 }

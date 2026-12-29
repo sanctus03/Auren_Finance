@@ -33,6 +33,8 @@ import { Tarjeta } from '@/compartido/componentes/Tarjeta';
 import { crearEstilos, espacio, radio, tipografia, useTema } from '@/compartido/tema';
 // Datos de la app.
 import { useAlmacen } from '@/datos/almacen';
+// Cuentas con el valor de su cartera de inversión.
+import { useCuentasValoradas } from '@/datos/useCuentasValoradas';
 // Formato de dinero.
 import { useMoneda } from '@/datos/useMoneda';
 // Categorías (para el icono de cada fila).
@@ -66,7 +68,7 @@ export default function PantallaPlanMensual() {
   const mes = useAlmacen((estado) => estado.mesSeleccionado); // Mes que se está viendo.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
   const movimientos = useAlmacen((estado) => estado.movimientos); // Movimientos.
-  const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
+  const cuentas = useCuentasValoradas(); // Cuentas (con el valor de su cartera).
   const marcarRecurrente = useAlmacen((estado) => estado.marcarRecurrente); // Acción de marcar.
   // Función para mostrar importes.
   const dinero = useMoneda();

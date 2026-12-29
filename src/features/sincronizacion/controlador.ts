@@ -29,7 +29,7 @@ import { obtenerCliente } from './cliente';
 // Sincronización de las fotos de los tickets.
 import { crearSyncFotos, type SyncFotos } from './fotos';
 // Comparación de los datos con lo que hay en el servidor.
-import { cambiosSinSubir } from './registros';
+import { cambiosSinSubir, ponerAlDia, TIPOS_CONOCIDOS } from './registros';
 // Estado que ven las pantallas.
 import { SYNC_PARADO, useSync } from './estadoSync';
 // Importar la llave de datos guardada.
@@ -73,11 +73,12 @@ export async function guardarDatosYa(): Promise<void> {
 }
 
 // Lee el estado del motor (null si nunca se guardó; error si existe pero no se puede leer).
+// Es el único sitio donde se lee: así todos ven el estado ya adaptado a esta versión.
 export async function leerEstadoMotor(): Promise<EstadoMotor | null> {
   // Texto descifrado.
   const texto = await leerSecreto(CLAVES.estadoSync);
   // Si está, lo devolvemos.
-  if (texto !== null) return JSON.parse(texto) as EstadoMotor;
+  if (texto !== null) return ponerAlDia(JSON.parse(texto) as EstadoMotor);
   // Si hay un bloque guardado que no se ha podido descifrar, NO es lo mismo que no tener nada.
   if (await baseDatos.leer(CLAVES.estadoSync)) throw new ErrorSync('almacenamiento', 'estado ilegible');
   // Primera vez.
@@ -88,8 +89,8 @@ export async function leerEstadoMotor(): Promise<EstadoMotor | null> {
 export async function guardarEstadoMotor(estado: EstadoMotor): Promise<void> {
   // Con la app bloqueada no se guardaría: avisamos.
   if (!llaveActual()) throw new ErrorSync('almacenamiento', 'app bloqueada');
-  // Guardamos.
-  await recordarSecreto(CLAVES.estadoSync, JSON.stringify(estado));
+  // Guardamos, apuntando qué tipos entiende esta versión.
+  await recordarSecreto(CLAVES.estadoSync, JSON.stringify({ ...estado, tipos: TIPOS_CONOCIDOS }));
 }
 
 // El dispositivo real, tal como lo necesita el motor.

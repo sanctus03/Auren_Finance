@@ -29,6 +29,9 @@ import { redondear } from '@/compartido/formato';
 import type { CodigoMoneda } from '@/compartido/formato';
 // Generador de identificadores únicos.
 import { crearId } from '@/compartido/utilidades';
+// Cartera de inversión: posiciones, precios y sus cálculos.
+import { clavePrecio, fijarParticipaciones } from '@/features/cartera/calculos';
+import type { Posicion, PrecioMercado, Precios } from '@/features/cartera/tipos';
 // Cálculo que ajusta el saldo de las cuentas al apuntar movimientos.
 import { aplicarMovimientoACuentas } from '@/features/cuentas/calculos';
 // Cálculo de los intereses diarios de las cuentas remuneradas.
@@ -92,6 +95,8 @@ export interface DatosGuardados {
   suscripcionesIgnoradas: string[]; // Suscripciones detectadas (y avisos de subida) que el usuario ha descartado.
   inicio: DisenoInicio; // Qué bloques de Inicio se ven y en qué orden.
   privadoAlAbrir: boolean; // Si es true, la app se abre con las cifras ocultas (modo privado).
+  // ----- Cartera de inversión (2.1) -----
+  posiciones: Posicion[]; // Inversiones (fondos, acciones...) de las cuentas de inversión.
   // ----- Sincronización -----
   conflictos: Conflicto[]; // Cambios dobles pendientes de que el usuario elija (no van en las copias de seguridad).
 }
@@ -137,6 +142,10 @@ interface Acciones {
   ignorarSuscripcion: (clave: string) => void; // Descarta una suscripción detectada (o un aviso de subida).
   convertirEnFijo: (recurrente: Recurrente, movimientoIds: string[]) => void; // Crea un gasto fijo desde una suscripción y le enlaza sus cargos.
   cambiarDisenoInicio: (diseno: DisenoInicio) => void; // Cambia qué bloques de Inicio se ven y su orden.
+  guardarPosicion: (posicion: Posicion, restarDelEfectivo?: number) => void; // Crea o actualiza una inversión (y, si se pide, resta su valor del efectivo).
+  eliminarPosicion: (id: string) => void; // Borra una inversión.
+  reemplazarCartera: (cuentaId: string, posiciones: Posicion[], saldoEfectivo: number) => void; // Sustituye la cartera de una cuenta y su efectivo.
+  aplicarPrecios: (nuevos: PrecioMercado[]) => void; // Guarda los precios recién consultados.
   cambiarModoPrivado: (privado: boolean) => void; // Oculta o muestra las cifras ahora mismo.
   cambiarPrivadoAlAbrir: (privado: boolean) => void; // Elige si la app se abre con las cifras ocultas.
   cargarDatosEjemplo: () => void; // Rellena la app con datos de prueba.
@@ -145,11 +154,12 @@ interface Acciones {
   aplicarSincronizados: (datos: DatosSincronizables) => void; // Sustituye la parte sincronizada con lo que dice el motor.
 }
 
-// El estado completo: datos guardados + periodo que se está viendo + modo privado + acciones.
+// El estado completo: datos guardados + periodo que se está viendo + modo privado + precios + acciones.
 // mesSeleccionado es el mes elegido; rango, si se eligieron varios meses (null = un solo mes).
 // modoPrivado indica si las cifras están ocultas ahora mismo (el ojo). Se guarda en el dispositivo,
 // así la app se abre como se dejó; no forma parte de DatosGuardados (ver partialize).
-export type EstadoApp = DatosGuardados & { mesSeleccionado: string; rango: RangoMeses | null; modoPrivado: boolean } & Acciones;
+// precios son los últimos precios de mercado consultados: también son solo de este dispositivo.
+export type EstadoApp = DatosGuardados & { mesSeleccionado: string; rango: RangoMeses | null; modoPrivado: boolean; precios: Precios } & Acciones;
 
 // Datos con los que arranca la app la primera vez (todo vacío).
 export const DATOS_INICIALES: DatosGuardados = {
@@ -167,6 +177,7 @@ export const DATOS_INICIALES: DatosGuardados = {
   suscripcionesIgnoradas: [], // Ninguna suscripción descartada.
   inicio: DISENO_INICIAL, // Inicio con todos sus bloques en el orden de siempre.
   privadoAlAbrir: false, // La app se abre con las cifras a la vista.
+  posiciones: [], // Sin inversiones.
   conflictos: [], // Sin conflictos por revisar.
 };
 
@@ -220,6 +231,8 @@ export const useAlmacen = create<EstadoApp>()(
       rango: null,
       // Cifras a la vista hasta que se carguen los datos (entonces manda lo guardado, o privadoAlAbrir).
       modoPrivado: false,
+      // Sin precios hasta consultarlos.
+      precios: {},
 
       // ----- CUENTAS -----
       // Guarda una cuenta nueva o los cambios de una existente.
@@ -230,6 +243,8 @@ export const useAlmacen = create<EstadoApp>()(
         set((estado) => ({
           // Quitamos la cuenta de la lista.
           cuentas: estado.cuentas.filter((cuenta) => cuenta.id !== id),
+          // Su cartera de inversión desaparece con ella.
+          posiciones: estado.posiciones.filter((p) => p.cuentaId !== id),
           // Desvinculamos los movimientos que apuntaban a esa cuenta.
           movimientos: estado.movimientos.map((m) => (m.cuentaId === id ? { ...m, cuentaId: null } : m)),
           // Desvinculamos los ingresos mensuales y gastos fijos que la usaban.
@@ -446,6 +461,39 @@ export const useAlmacen = create<EstadoApp>()(
           movimientos: estado.movimientos.map((m) => (movimientoIds.includes(m.id) ? { ...m, recurrenteId: recurrente.id } : m)),
         })),
 
+      // ----- CARTERA DE INVERSIÓN -----
+      // Guarda una inversión nueva o los cambios de una existente. `restarDelEfectivo` es lo que ya estaba
+      // contado en el saldo de su cuenta: se quita de él en el mismo paso, sin bajar de 0.
+      guardarPosicion: (posicion, restarDelEfectivo = 0) =>
+        set((estado) => ({
+          // La inversión, nueva o cambiada.
+          posiciones: reemplazarOAnadir(estado.posiciones, posicion),
+          // El efectivo de su cuenta, solo si hay algo que restar y algo de lo que restarlo.
+          cuentas: restarDelEfectivo > 0 ? estado.cuentas.map((c) => (c.id === posicion.cuentaId && c.saldo > 0 ? { ...c, saldo: Math.max(0, redondear(c.saldo - restarDelEfectivo)) } : c)) : estado.cuentas,
+        })),
+      // Borra una inversión.
+      eliminarPosicion: (id) => set((estado) => ({ posiciones: estado.posiciones.filter((p) => p.id !== id) })),
+      // Sustituye las inversiones de una cuenta (al importar el informe) y pone su efectivo.
+      reemplazarCartera: (cuentaId, posiciones, saldoEfectivo) =>
+        set((estado) => ({
+          // Las de otras cuentas se quedan; las de esta, las nuevas.
+          posiciones: [...estado.posiciones.filter((p) => p.cuentaId !== cuentaId), ...posiciones],
+          // El saldo de la cuenta pasa a ser solo su efectivo.
+          cuentas: estado.cuentas.map((c) => (c.id === cuentaId ? { ...c, saldo: saldoEfectivo } : c)),
+        })),
+      // Mezcla los precios recién consultados y calcula las participaciones que faltaran.
+      aplicarPrecios: (nuevos) =>
+        set((estado) => {
+          // Los que había más los nuevos.
+          const mezcla: Precios = { ...estado.precios, ...Object.fromEntries(nuevos.map((p) => [p.clave, p])) };
+          // Claves que usa alguna inversión.
+          const usadas = new Set(estado.posiciones.map(clavePrecio));
+          // Los precios que ya no usa nadie se descartan.
+          const precios: Precios = Object.fromEntries(Object.entries(mezcla).filter(([clave]) => usadas.has(clave)));
+          // Participaciones que ahora se pueden calcular (la misma lista si no cambia nada).
+          return { precios, posiciones: fijarParticipaciones(estado.posiciones, precios, estado.moneda) };
+        }),
+
       // ----- INICIO A TU GUSTO Y MODO PRIVADO -----
       // Cambia los bloques de Inicio que se ven y su orden.
       cambiarDisenoInicio: (inicio) => set({ inicio }),
@@ -459,6 +507,7 @@ export const useAlmacen = create<EstadoApp>()(
       cargarDatosEjemplo: () =>
         set((estado) => ({
           ...crearDatosEjemplo(new Date()), // Datos de ejemplo.
+          precios: {}, // Los precios se vuelven a consultar.
           apariencia: estado.apariencia, // Misma apariencia.
           idioma: estado.idioma, // Mismo idioma.
           inicio: estado.inicio, // Mismo diseño de Inicio.
@@ -467,12 +516,12 @@ export const useAlmacen = create<EstadoApp>()(
           rango: null, // Sin rango.
         })),
       // Sustituye todos los datos por los de una copia de seguridad y vuelve al mes actual.
-      restaurarDatos: (datos) => set({ ...datos, conflictos: [], mesSeleccionado: mesActual(), rango: null }),
+      restaurarDatos: (datos) => set({ ...datos, precios: {}, conflictos: [], mesSeleccionado: mesActual(), rango: null }),
       // Aplica lo que ha juntado el motor de sincronización (solo los datos que viajan entre dispositivos).
       aplicarSincronizados: (datos) => set({ ...datos }),
       // Vuelve a dejar la app vacía, como recién instalada (se mantienen la apariencia y el idioma elegidos).
       borrarTodo: () =>
-        set((estado) => ({ ...DATOS_INICIALES, apariencia: estado.apariencia, idioma: estado.idioma, mesSeleccionado: mesActual(), rango: null })),
+        set((estado) => ({ ...DATOS_INICIALES, precios: {}, apariencia: estado.apariencia, idioma: estado.idioma, mesSeleccionado: mesActual(), rango: null })),
     }),
     {
       // Nombre con el que se guardan los datos en el dispositivo.
@@ -492,7 +541,7 @@ export const useAlmacen = create<EstadoApp>()(
       // Si los datos guardados son de una versión anterior, los adaptamos al formato actual.
       migrate: (guardados, version) => migrarDatos(guardados, version) as unknown as EstadoApp,
       // Elegimos qué se guarda: los datos y el ojo, no el mes seleccionado ni las acciones.
-      partialize: (estado): DatosGuardados & Pick<EstadoApp, 'modoPrivado'> => ({
+      partialize: (estado): DatosGuardados & Pick<EstadoApp, 'modoPrivado' | 'precios'> => ({
         cuentas: estado.cuentas, // Cuentas.
         movimientos: estado.movimientos, // Movimientos.
         recurrentes: estado.recurrentes, // Ingresos mensuales y gastos fijos.
@@ -507,6 +556,9 @@ export const useAlmacen = create<EstadoApp>()(
         suscripcionesIgnoradas: estado.suscripcionesIgnoradas, // Suscripciones descartadas.
         inicio: estado.inicio, // Diseño de Inicio.
         privadoAlAbrir: estado.privadoAlAbrir, // Modo privado al abrir.
+        posiciones: estado.posiciones, // Inversiones.
+        // Los precios se guardan solo en este dispositivo (ni copia de seguridad ni sincronización).
+        precios: estado.precios, // Últimos precios de mercado.
         // El ojo es un ajuste de este dispositivo: se guarda, pero no está en DatosGuardados ni en DATOS_INICIALES
         // para que no vaya en la copia de seguridad y tocarlo no provoque una subida a Dropbox.
         modoPrivado: estado.modoPrivado, // ¿Cifras ocultas ahora?
