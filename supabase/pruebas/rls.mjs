@@ -6,6 +6,7 @@
 //   - Un usuario no puede ver ni tocar nada de otro (filas, avisos y fotos).
 //   - Nadie puede borrar registros ni saltarse versiones.
 //   - Dos subidas a la vez no repiten ni se saltan números de cambio.
+//   - Cada usuario tiene un tope de espacio (registros y fotos) que nadie puede tocar.
 //   - Sin una invitación válida no se puede crear una cuenta, y cada una sirve
 //     una sola vez.
 //
@@ -511,11 +512,93 @@ async function probar() {
     r = await yo.cliente.from('registros').update({ version: 2, cifrado: 'en-bloque' }).eq('version', 1).select('usuario_id');
     comprobar(`un cambio en bloque de registros de ${yoNombre} no toca los de ${otroNombre}`, !r.error && r.data.every((f) => f.usuario_id === yo.id) && previo === (await retrato(otro)), motivo(r));
   }
+  // Los topes de espacio.
+  await probarTopes(a, b); // A llega al suyo y B no.
   // Las invitaciones.
   await probarInvitaciones(anon, a);
 
   // Cerramos las conexiones de tiempo real.
   for (const cliente of [anon, a.cliente, b.cliente]) await cliente.realtime.disconnect();
+}
+
+// ¿La base de datos niega esta consulta a un usuario con sesión?
+function negado(consulta) { // Con psql.
+  try { // Intentamos.
+    // Con el mismo papel que usa la API.
+    execFileSync('psql', [BASE_DATOS, '-v', 'ON_ERROR_STOP=1', '-qtAc', `set role authenticated; ${consulta}`], { stdio: 'pipe' }); // El error no se imprime.
+  } catch (error) { // Ha fallado.
+    // Solo vale el "permiso denegado".
+    return /permission denied|permiso denegado/.test(String(error.stderr)); // Solo vale por permisos.
+  }
+  // Ha dejado hacerlo.
+  return false; // Ha dejado hacerlo.
+}
+
+// Topes de espacio: A llega al suyo y B no se entera.
+async function probarTopes(a, b) { // Usuarios A y B.
+  // Hay que tocar el contador y el almacén desde la base de datos.
+  if (!BASE_DATOS) return omitir('Topes de espacio de registros y fotos', 'sin BD_LOCAL'); // Hace falta la base de datos.
+
+  // ---------------------------------------------------------------------------
+  titulo('Tope de espacio: registros'); // Grupo.
+  // Contador y suma real de A.
+  const contador = () => Number(sql(`select bytes from interno.uso where usuario_id = ${literal(a.id)}`)); // Lo apuntado.
+  const real = () => Number(sql(`select coalesce(sum(length(cifrado)), 0) from public.registros where usuario_id = ${literal(a.id)}`)); // Lo que ocupa de verdad.
+  const ponerContador = (bytes) => sql(`update interno.uso set bytes = ${Number(bytes)} where usuario_id = ${literal(a.id)}`); // Fija lo apuntado.
+  comprobar('el contador de A coincide con lo que ocupan sus registros', contador() === real(), `${contador()} y ${real()}`); // Cuadran.
+  // Un registro propio para cambiarlo después.
+  const id = idNuevo(); // Identificador.
+  await subir(a, [{ id, version: 1, cifrado: 'x'.repeat(100) }]); // Se crea.
+  // A 50 del tope.
+  ponerContador(60000000 - 50); // Casi lleno.
+  let r = await subir(a, [{ id: idNuevo(), version: 1, cifrado: 'x'.repeat(100) }]); // Alta que no cabe.
+  comprobar('al pasar del tope, subir_cambios responde 413 (PT413)', r.error?.code === 'PT413' && r.status === 413, `${r.status} ${motivo(r)}`); // Rechazada.
+  r = await a.cliente.from('registros').insert({ id: idNuevo(), version: 1, cifrado: 'x'.repeat(100) }); // Sin la función.
+  comprobar('insertando directo en la tabla, igual', r.error?.code === 'PT413', motivo(r)); // Rechazada.
+  r = await subir(a, [{ id, version: 2, cifrado: 'x'.repeat(200) }]); // Cambio que crece.
+  comprobar('tampoco deja agrandar un registro', r.error?.code === 'PT413', motivo(r)); // Rechazado.
+  comprobar('lo rechazado no cambia el contador', contador() === 60000000 - 50, String(contador())); // Se anula entero.
+  // Ya por encima del tope.
+  ponerContador(60000500); // Lleno.
+  r = await subir(a, [{ id, version: 2, cifrado: 'y'.repeat(100) }]); // Igual de grande.
+  comprobar('un cambio del mismo tamaño entra', r.data?.aceptados?.length === 1, motivo(r)); // Entra.
+  r = await subir(a, [{ id, version: 3, cifrado: 'y'.repeat(40) }]); // Más pequeño.
+  comprobar('un cambio que encoge entra y se descuenta', r.data?.aceptados?.length === 1 && contador() === 60000440, `${contador()} ${motivo(r)}`); // Entra.
+  r = await subir(b, [{ id: idNuevo(), version: 1, cifrado: 'x'.repeat(100) }]); // B sube.
+  comprobar('B no se ve afectado por el tope de A', r.data?.aceptados?.length === 1, motivo(r)); // Entra.
+  // Contador como estaba.
+  ponerContador(real()); // Como estaba.
+
+  // ---------------------------------------------------------------------------
+  titulo('Tope de espacio: fotos'); // Grupo.
+  const tipo = { contentType: 'application/octet-stream' }; // Bytes sin tipo.
+  const subirA = (usuario) => usuario.cliente.storage.from('tickets').upload(`${usuario.id}/${idNuevo()}`, randomBytes(64), tipo); // Sube una foto a su carpeta.
+  // Fila de relleno en la carpeta de A (sin archivo: solo cuenta lo apuntado).
+  const relleno = `${a.id}/relleno-`; // Nombre de las filas de relleno.
+  const borrarRelleno = () => sql(`begin; set local storage.allow_delete_query = 'true'; delete from storage.objects where bucket_id = 'tickets' and name like ${literal(`${relleno}%`)}; commit`); // El borrado directo necesita permiso expreso.
+  sql(`insert into storage.objects (bucket_id, name, metadata) values ('tickets', ${literal(`${relleno}grande`)}, '{"size": 250000000}')`); // Una de 250 MB.
+  r = await subirA(a); // A lo intenta.
+  comprobar('con 250 MB de fotos no se puede subir otra', !!r.error, motivo(r)); // Rechazada.
+  r = await subirA(b); // B lo intenta.
+  comprobar('B puede seguir subiendo', !r.error, motivo(r)); // Entra.
+  borrarRelleno(); // Fuera el relleno.
+  sql(`insert into storage.objects (bucket_id, name, metadata) select 'tickets', ${literal(relleno)} || n, '{"size": 1}' from generate_series(1, 3000) as n`); // Tres mil pequeñas.
+  r = await subirA(a); // A lo intenta.
+  comprobar('con 3000 fotos no se puede subir otra', !!r.error, motivo(r)); // Rechazada.
+  borrarRelleno(); // Fuera el relleno.
+  r = await subirA(a); // A lo intenta.
+  comprobar('al haber sitio vuelve a entrar', !r.error, motivo(r)); // Entra.
+
+  // ---------------------------------------------------------------------------
+  titulo('El contador de espacio no se toca'); // Grupo.
+  for (const [nombre, consulta] of [['leer', 'select * from interno.uso'], ['crear', `insert into interno.uso values (${literal(a.id)}, 0)`], ['cambiar', 'update interno.uso set bytes = 0'], ['borrar', 'delete from interno.uso']]) { // Cada operación.
+    comprobar(`un usuario con sesión no puede ${nombre} interno.uso`, negado(consulta)); // Denegada.
+  }
+  const llamables = sql(`select coalesce(string_agg(proname, ','), '') from pg_proc where pronamespace = 'interno'::regnamespace and has_function_privilege('authenticated', oid, 'execute')`); // Funciones internas con permiso.
+  comprobar('de las funciones internas solo puede llamar a cabe_foto', llamables === 'cabe_foto', llamables); // Solo una.
+  comprobar('anon no puede usar el esquema interno', sql(`select has_schema_privilege('anon', 'interno', 'usage')`) === 'f'); // Sin sesión, nada.
+  r = await a.cliente.schema('interno').from('uso').select('*'); // Por la API.
+  comprobar('la API no publica interno.uso', !!r.error, motivo(r)); // Error.
 }
 
 // Invitaciones: sin una válida no hay cuenta, y nadie toca las de otro.

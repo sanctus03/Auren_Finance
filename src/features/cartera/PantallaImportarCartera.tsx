@@ -195,7 +195,9 @@ export default function PantallaImportarCartera() {
             ? t('El PDF tiene contraseña. Descárgalo de nuevo sin contraseña y vuelve a probar.') // Cómo resolverlo.
             : codigo === 'sin-texto' // Sin texto.
               ? t('Este PDF no tiene texto: parece una foto o un escaneo. Descarga el informe desde MyInvestor.') // Cómo resolverlo.
-              : t('No se ha podido abrir el archivo. Comprueba que es un PDF y vuelve a probar.'), // Archivo no válido.
+              : codigo === 'demasiado-largo' // Enorme.
+                ? t('El PDF es demasiado largo. Elige uno de menos de 300 páginas.') // Cómo resolverlo.
+                : t('No se ha podido abrir el archivo. Comprueba que es un PDF y vuelve a probar.'), // Archivo no válido.
       });
       setFase('elegir'); // Vuelta a elegir.
     }

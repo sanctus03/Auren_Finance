@@ -153,7 +153,8 @@ export type MotivoError =
   | 'nube-reiniciada' // El servidor tiene menos cambios que este dispositivo.
   | 'dato-ilegible' // Un registro no se puede descifrar o ha sido manipulado.
   | 'version-nueva' // Otro dispositivo usa una versión más nueva de la app.
-  | 'almacenamiento'; // No se ha podido guardar en el dispositivo.
+  | 'almacenamiento' // No se ha podido guardar en el dispositivo.
+  | 'sin-espacio'; // El usuario ha llegado a su tope de espacio en la nube.
 
 // Situación de la sincronización.
 export type FaseSync =

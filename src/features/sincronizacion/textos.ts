@@ -76,6 +76,7 @@ export function explicarMotivo(motivo: MotivoError): string {
     'dato-ilegible': t('Hay un dato en la nube que no se puede descifrar o ha sido modificado. No se ha aplicado.'), // Cifrado.
     'version-nueva': t('Otro dispositivo usa una versión más nueva de la app. Actualiza esta recargando la página.'), // Versión.
     almacenamiento: t('No se ha podido guardar en este dispositivo. Comprueba que queda espacio libre.'), // Disco.
+    'sin-espacio': t('La nube está llena. Tus datos siguen guardados en este dispositivo.'), // Tope de espacio.
   };
   // El que toca.
   return textos[motivo];

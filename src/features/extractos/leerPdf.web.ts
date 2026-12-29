@@ -20,14 +20,24 @@ export const PUEDE_LEER_PDF = true;
 // Error con un código para mostrar un mensaje claro al usuario.
 export class ErrorPdf extends Error {
   // Código del problema.
-  codigo: 'protegido' | 'sin-texto' | 'no-valido';
+  codigo: 'protegido' | 'sin-texto' | 'no-valido' | 'demasiado-largo'; // Qué ha pasado.
   // Creamos el error con su código.
-  constructor(codigo: 'protegido' | 'sin-texto' | 'no-valido') {
+  constructor(codigo: 'protegido' | 'sin-texto' | 'no-valido' | 'demasiado-largo') { // Se crea con su código.
     // Mensaje interno (el que ve el usuario se elige en la pantalla).
     super(codigo);
     // Guardamos el código.
     this.codigo = codigo;
   }
+}
+
+// Topes para que un PDF enorme no deje la app colgada o sin memoria.
+const PAGINAS_MAXIMAS = 300; // Páginas del documento.
+const LINEAS_MAXIMAS = 50_000; // Líneas en total.
+const TROZOS_MAXIMOS = 50_000; // Trozos de texto en una página.
+
+// ¿Se pasa de alguno de los topes? (cada dato se comprueba en cuanto se sabe).
+export function demasiadoLargo({ paginas = 0, lineas = 0, trozos = 0 }: { paginas?: number; lineas?: number; trozos?: number }): boolean { // Medidas sueltas.
+  return paginas > PAGINAS_MAXIMAS || lineas > LINEAS_MAXIMAS || trozos > TROZOS_MAXIMOS; // Cualquiera de los tres.
 }
 
 // Muestra el selector de archivos y devuelve el PDF elegido (o null si se cancela).
@@ -125,6 +135,14 @@ export async function elegirYLeerPdf(alElegir?: () => void): Promise<PdfLeido | 
     // Cualquier otro fallo: no es un PDF válido.
     throw new ErrorPdf('no-valido');
   }
+  // Cierra el documento y avisa si se pasa de algún tope.
+  const comprobarTamano = async (medidas: Parameters<typeof demasiadoLargo>[0]) => { // Recibe lo que se acaba de saber.
+    if (!demasiadoLargo(medidas)) return; // Dentro de los topes: se sigue.
+    await carga.destroy(); // Liberamos la memoria.
+    throw new ErrorPdf('demasiado-largo'); // La pantalla explica por qué.
+  };
+  // Antes de leer ninguna página.
+  await comprobarTamano({ paginas: documento.numPages }); // Número de páginas.
   // Todas las líneas del documento.
   const lineas: string[] = [];
   // Recorremos las páginas (empiezan en 1).
@@ -133,12 +151,16 @@ export async function elegirYLeerPdf(alElegir?: () => void): Promise<PdfLeido | 
     const pagina = await documento.getPage(numero);
     // Texto de la página con sus posiciones.
     const contenido = await pagina.getTextContent();
+    // Una página con demasiados trozos no se procesa.
+    await comprobarTamano({ trozos: contenido.items.length }); // Trozos de esta página.
     // Convertimos cada elemento en un trozo con su posición.
     const trozos: Trozo[] = contenido.items
       .filter((item): item is typeof item & { str: string; transform: number[]; width: number } => 'str' in item)
       .map((item) => ({ texto: item.str, x: item.transform[4], y: item.transform[5], ancho: item.width }));
     // Añadimos las líneas de la página.
     lineas.push(...trozosALineas(trozos));
+    // Demasiadas líneas acumuladas.
+    await comprobarTamano({ lineas: lineas.length }); // Total hasta ahora.
   }
   // Cerramos el documento para liberar memoria.
   await carga.destroy();

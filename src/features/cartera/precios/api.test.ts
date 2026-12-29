@@ -50,6 +50,7 @@ describe('pedirPrecios', () => { // Petición de precios.
     [{ name: 'FunctionsFetchError' }, 'sin-conexion'], // Sin red.
     [{ name: 'FunctionsHttpError', context: { status: 401 } }, 'sesion'], // Sesión caducada.
     [{ name: 'FunctionsHttpError', context: { status: 502 } }, 'servidor'], // Servidor.
+    [{ name: 'FunctionsHttpError', context: { status: 429 } }, 'servidor'], // Demasiadas: se conserva el precio y no se insiste.
   ])('traduce el error %j a «%s»', async (error, motivo) => { // Uno por caso.
     mockInvocar.mockResolvedValue({ data: null, error }); // La librería devuelve el error.
     await expect(pedirPrecios([{ clave: 'ABC', tipo: 'accion' }], 'EUR')).rejects.toMatchObject({ motivo }); // Sale con nuestro motivo.

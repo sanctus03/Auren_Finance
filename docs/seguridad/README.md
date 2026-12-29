@@ -4,6 +4,7 @@ Auren Finance maneja datos muy delicados: IBAN, saldos, ahorro, inversiones y el
 
 | Documento | Qué contiene |
 | --- | --- |
+| [`pentest-2.2.md`](pentest-2.2.md) | Prueba de intrusión de la versión 2.2: cuentas, invitaciones, sincronización, precios, carteras y transferencias. |
 | [`pentest-1.7.md`](pentest-1.7.md) | Prueba de intrusión de la versión 1.7: modo privado, fotos de tickets, copias con fotos y Dropbox. |
 | [`pentest-1.6.md`](pentest-1.6.md) | Prueba de intrusión de la versión 1.6: qué se atacó, qué se encontró y cómo se arregló. |
 | [`arquitectura-cuentas.md`](arquitectura-cuentas.md) | Diseño previo (versión 1.6) de las cuentas con servidor, que existen desde la 2.0: cifrado de extremo a extremo, IDOR, proveedor recomendado. Cómo quedaron: [`../sincronizacion.md`](../sincronizacion.md). |
@@ -16,6 +17,7 @@ Diseño completo en [`../sincronizacion.md`](../sincronizacion.md). Solo en la w
 
 - **Cifrado de extremo a extremo**: cada registro y cada foto se cifran en el dispositivo (AES-256-GCM) antes de subirlos a Supabase. La contraseña no sale del dispositivo (se envía una clave derivada).
 - **Qué ve el servidor**: el correo, identificadores opacos, versiones, tamaños, fechas y bloques cifrados.
+- **Tope de espacio por usuario**: una cuenta no puede llenar la nube y dejar sin sitio a las demás.
 - **Cuentas solo con invitación** y seguridad por filas (RLS): cada usuario solo lee y escribe lo suyo. Pruebas en `supabase/pruebas/rls.mjs`.
 - **Contraseña olvidada**: hace falta el correo y el código de recuperación; sin contraseña ni código, los datos de la nube no se pueden leer.
 
@@ -25,9 +27,9 @@ La web app pide los precios a una función propia en Supabase, `precios` ([cómo
 
 - **Qué viaja**: los ISIN o símbolos, su tipo y la moneda; al buscar un valor, el texto escrito. Nunca importes, participaciones ni nombres de cuentas. El PDF de la cartera se lee en el dispositivo y no se envía.
 - **Qué puede saber el servidor**: qué valores consulta una sesión. Va por HTTPS, pero **no cifrado de extremo a extremo**. La función no apunta en sus registros qué pide nadie (solo «fuente X falló con código N»).
-- **Autenticación**: `precios` y `buscar` exigen la sesión de un usuario, que la función comprueba con Supabase (y recuerda 5 minutos como huella, no el token). `estado` se puede llamar sin sesión: no acepta ningún dato y prueba valores fijos, como mucho cada 10 minutos.
+- **Autenticación**: `precios` y `buscar` exigen la sesión de un usuario, que la función comprueba con Supabase (y recuerda 1 minuto como huella, no el token). `estado` se puede llamar sin sesión: no acepta ningún dato y prueba valores fijos, como mucho cada 10 minutos.
 - **A dónde se conecta la función**: solo a cinco hosts fijos (`www.quefondos.com`, `query1.finance.yahoo.com`, `query2.finance.yahoo.com`, `www.finect.com` y `www.ecb.europa.eu`), también tras una redirección. A ellos solo les llega el valor consultado, sin datos del usuario.
-- **Límites**: petición de 20 KB, 60 valores, búsqueda de 2 a 80 caracteres, 8 segundos y 3 MB por respuesta, 5 peticiones a la vez y precios en memoria 15 minutos. ISIN y símbolos se validan antes de usarse, y la app revisa la respuesta campo a campo. **No hay un tope de peticiones por usuario.**
+- **Límites**: petición de 20 KB, 60 valores, búsqueda de 2 a 80 caracteres, 8 segundos y 3 MB por respuesta, 5 peticiones a la vez y precios en memoria 15 minutos. ISIN y símbolos se validan antes de usarse, y la app revisa la respuesta campo a campo. Cada usuario puede hacer como mucho 30 peticiones por minuto entre `precios` y `buscar`; la cuenta va en la memoria de cada instancia de la función, así que es un freno, no un tope exacto.
 - **Fuentes no oficiales** (salvo el fichero del BCE): un precio puede faltar o ser erróneo. Es orientativo; si falla, se conserva el anterior.
 
 ## Qué protege la app (versión 1.7)
@@ -96,7 +98,7 @@ Estos ajustes necesitan tu cuenta de GitHub. Los puntos 1 y 2 ya están hechos (
 
 ## Recomendaciones para ti como usuario
 
-- **Pon un código** en *Ajustes → Seguridad*. Sin código, los datos también van cifrados, pero cualquiera que tenga tu móvil desbloqueado puede abrir la app.
+- **Pon un código** en *Ajustes → Seguridad*. Sin código, los datos también van cifrados, pero cualquiera que tenga tu móvil desbloqueado puede abrir la app, y quien copie el perfil completo de tu navegador puede abrir los datos: la llave está en él.
 - **Mejor contraseña que PIN**: un PIN de 6 cifras tiene un millón de combinaciones; si alguien copiara los archivos del navegador de tu móvil, podría probarlas todas con un ordenador potente. Una contraseña de 10 o más caracteres lo hace imposible en la práctica.
 - **Guarda una copia cifrada** de vez en cuando en iCloud Drive o Archivos. Si olvidas el código, la única salida es borrar los datos del dispositivo y recuperar esa copia.
 - **No publiques otras webs en `sanctus03.github.io`**: todas las webs de GitHub Pages de tu usuario comparten "casa" en el navegador. Si algún día quieres publicar otra, usa un dominio propio para esta app (ver [`pentest-1.6.md`](pentest-1.6.md), hallazgo 4).
