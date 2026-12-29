@@ -145,3 +145,47 @@ describe('prepararImportacion', () => {
     expect(plan.saldo).toEqual({ saldo: 1000, motivo: 'antiguo' });
   });
 });
+
+// Transferencias ya apuntadas entre cuentas.
+describe('transferencias apuntadas', () => {
+  // Fila de gasto del extracto (la primera que sea nueva o fijo).
+  const fila = filas.find((f) => f.tipo === 'gasto' && f.fecha !== '2026-11-01')!;
+  // Transferencia que sale de la cuenta del extracto con el mismo importe, dos días antes.
+  const fecha = new Date(new Date(`${fila.fecha}T12:00:00Z`).getTime() - 2 * 86_400_000).toISOString().slice(0, 10);
+  const apuntada = { id: 't1', importe: fila.importe, fecha, desdeId: 'bbva', hastaId: 'otra', nota: '' };
+  // Comparación de una sola fila, sin fijos ni movimientos.
+  const estado = (transferencia = apuntada, cuentaId: string | null = 'bbva', entradas = [fila]) =>
+    buscarCoincidencias(entradas, [], [], cuentaId, cuentas, [transferencia]);
+
+  // Coincide.
+  test('una fila que ya está como transferencia es un traspaso', () => {
+    expect(estado()[fila.id].estado).toBe('traspaso');
+    // La que llega a la cuenta casa con un ingreso.
+    const ingreso = { ...fila, id: 'i', tipo: 'ingreso' as const, traspaso: false };
+    expect(estado({ ...apuntada, desdeId: 'otra', hastaId: 'bbva' }, 'bbva', [ingreso]).i.estado).toBe('traspaso');
+  });
+
+  // No coincide.
+  test('no vale en sentido contrario, lejos en el tiempo, sin cuenta ni dos veces', () => {
+    // Sentido contrario.
+    expect(estado({ ...apuntada, desdeId: 'otra', hastaId: 'bbva' })[fila.id].estado).toBe('nuevo');
+    // Demasiado lejos.
+    expect(estado({ ...apuntada, fecha: '2025-01-01' })[fila.id].estado).toBe('nuevo');
+    // Sin cuenta elegida.
+    expect(estado(apuntada, null)[fila.id].estado).toBe('nuevo');
+    // Una transferencia solo vale para una fila.
+    const dosFilas = estado(apuntada, 'bbva', [fila, { ...fila, id: 'otra-fila' }]);
+    expect([dosFilas[fila.id].estado, dosFilas['otra-fila'].estado]).toEqual(['traspaso', 'nuevo']);
+  });
+
+  // Saldo del banco.
+  test('suma al saldo del extracto las transferencias posteriores', () => {
+    // Una anterior (ya la cuenta el banco) y una posterior.
+    const transferencias = [{ ...apuntada, fecha: '2026-11-01' }, { ...apuntada, id: 't2', importe: 100, fecha: '2026-12-02' }];
+    // Con y sin ellas.
+    const sin = prepararImportacion(datos()).saldo!;
+    const con = prepararImportacion(datos({ transferencias })).saldo!;
+    // Solo la posterior resta.
+    expect(Math.round((sin.saldo - con.saldo) * 100)).toBe(10000);
+  });
+});

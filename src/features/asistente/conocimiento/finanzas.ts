@@ -242,7 +242,7 @@ export const FINANZAS = conTema('finanzas', [
     id: 'finanzas-pareja',
     preguntas: ['¿Cómo organizamos el dinero en pareja?', 'Cuenta común con mi pareja', 'Gastos compartidos en pareja', 'Finanzas en pareja'],
     claves: ['pareja', 'comun', 'conjunta'],
-    respuesta: 'Una forma habitual: una **cuenta común** para los gastos de casa, a la que cada uno aporta una parte (a partes iguales o **proporcional a lo que gana**), y cada uno con su cuenta para lo personal. En la app, puedes añadir la cuenta común y apuntar en ella esos gastos; tus aportaciones son traspasos (no gastos).',
+    respuesta: 'Una forma habitual: una **cuenta común** para los gastos de casa, a la que cada uno aporta una parte (a partes iguales o **proporcional a lo que gana**), y cada uno con su cuenta para lo personal. En la app, puedes añadir la cuenta común y apuntar en ella esos gastos; tus aportaciones apúntalas como **Transferencia** (no son gastos).',
     relacionadas: ['transferencia-entre-cuentas', 'gastos-compartidos'],
   },
   // Ahorrar para hijos.

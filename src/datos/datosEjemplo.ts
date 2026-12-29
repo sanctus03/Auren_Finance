@@ -117,6 +117,13 @@ export function crearDatosEjemplo(ahora: Date): DatosGuardados {
       gasto('ej-s4', mesPasado, 7, 9.99, 'suscripciones', 'Disney+'),
       gasto('ej-s5', mes, 7, 9.99, 'suscripciones', 'Disney+'),
     ],
+    // Dinero que pasa entre las cuentas (no es gasto ni ingreso; los saldos de arriba ya lo incluyen).
+    transferencias: [
+      // Mes pasado: al ahorro.
+      { id: 'ej-t1', importe: 200, fecha: fechaEnMes(mesPasado, 28), desdeId: 'ej-corriente', hastaId: 'ej-ahorro', nota: 'Ahorro del mes' },
+      // Mes actual: al bróker (sin pasar del día de hoy).
+      { id: 'ej-t2', importe: 150, fecha: fechaEnMes(mes, Math.min(14, hoy)), desdeId: 'ej-corriente', hastaId: 'ej-inversion', nota: 'Aportación al bróker' },
+    ],
     // Reparto 65 % gasto, 20 % ahorro, 10 % inversión y una sección propia "Viajes" (5 %, cuenta como ahorro).
     reparto: [
       ...seccionesBasicas(65, 20, 10), // Las tres secciones básicas.

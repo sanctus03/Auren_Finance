@@ -53,6 +53,7 @@ export default function PantallaConflictos() {
   const conflictos = useAlmacen((s) => s.conflictos);
   const cuentas = useAlmacen((s) => s.cuentas);
   const movimientos = useAlmacen((s) => s.movimientos);
+  const transferencias = useAlmacen((s) => s.transferencias);
   const moneda = useAlmacen((s) => s.moneda);
   // ¿Cifras ocultas? (el ojo de la cabecera).
   const privado = usePrivado();
@@ -69,7 +70,7 @@ export default function PantallaConflictos() {
     <Pantalla>
       {conflictos.map((conflicto) => {
         // En palabras.
-        const palabras = describirConflicto(conflicto, { cuentas, movimientos, moneda, privado });
+        const palabras = describirConflicto(conflicto, { cuentas, movimientos, transferencias, moneda, privado });
         return (
           <Tarjeta key={conflicto.id} titulo={palabras.titulo} icono="git-compare-outline">
             <Text style={texto.secundario}>{palabras.explicacion}</Text>

@@ -7,7 +7,9 @@
 // =============================================================================
 
 // Comparaciones de contenidos.
-import { centimos, esAjusteInicial, iguales } from './registros';
+import { esAjusteInicial, iguales } from './registros';
+// Importes en céntimos.
+import { centimos } from '@/features/cuentas/efectos';
 // Tipos.
 import type { Conflicto, Datos, TipoRegistro } from './tipos';
 
@@ -188,6 +190,16 @@ export function fusionar({ tipo, base, local, remoto, enviado }: EntradaFusion):
     }
     // Conflicto de verdad: queda lo del servidor.
     campos.push(campo);
+  }
+  // Transferencias: si cada lado eligió una cuenta y queda de una a ella misma, mandan las dos del servidor.
+  if (tipo === 'transferencia' && datos.desdeId && datos.desdeId === datos.hastaId) {
+    // Los dos campos del servidor.
+    for (const campo of ['desdeId', 'hastaId']) {
+      // Lo ponemos.
+      poner(campo, remoto[campo]);
+      // Y se avisa.
+      if (!campos.includes(campo)) campos.push(campo);
+    }
   }
   // Devolvemos el resultado.
   return { datos, choque: campos.length ? { clase: 'edicion', campos } : null };

@@ -8,8 +8,9 @@
 //      filtra la lista para ver solo ese día. Si el periodo tiene varios meses,
 //      se elige cuál de ellos enseña el calendario.
 //   4. El buscador (por nota, categoría, cuenta o importe) y los filtros
-//      (todos / gastos / ingresos).
-//   5. El historial del periodo, agrupado por día.
+//      (todos / gastos / ingresos y, si hay transferencias, traspasos).
+//   5. El historial del periodo, agrupado por día. Las transferencias entre
+//      cuentas salen en su día, pero no cuentan como gasto ni como ingreso.
 //   6. Al final, el desplegable "Tus categorías" para crear y editar
 //      categorías propias de gasto o de ingreso.
 // El botón "+" abre el menú "¿Qué quieres apuntar?" (gasto, ingreso, extracto
@@ -55,6 +56,9 @@ import { CalendarioMes } from './CalendarioMes';
 import { buscarCategoria } from './categorias';
 // Tipos.
 import type { Movimiento, TipoMovimiento } from './tipos';
+// Transferencias entre cuentas: las del periodo, el buscador y su fila.
+import { coincideTransferencia, transferenciasDelPeriodo } from '@/features/transferencias/calculos';
+import { FilaTransferencia } from '@/features/transferencias/FilaTransferencia';
 // Botón del ojo (modo privado).
 import { BotonModoPrivado } from '@/features/privacidad/BotonModoPrivado';
 // Traducción de los textos de la pantalla al idioma elegido.
@@ -65,7 +69,7 @@ import { GemaIcono } from '@/compartido/componentes/GemaIcono';
 import { AvisosPresupuesto } from '@/features/presupuestos/AvisosPresupuesto';
 
 // Filtros posibles de la lista.
-type Filtro = 'todos' | TipoMovimiento;
+type Filtro = 'todos' | TipoMovimiento | 'transferencia';
 
 // Días de movimientos que se dibujan en cada tanda de la lista.
 const DIAS_POR_TANDA = 31;
@@ -82,12 +86,16 @@ export default function PantallaMovimientos() {
   const rango = useAlmacen((estado) => estado.rango);
   // Todos los movimientos guardados.
   const movimientos = useAlmacen((estado) => estado.movimientos);
+  // Todas las transferencias guardadas.
+  const transferencias = useAlmacen((estado) => estado.transferencias);
   // Cuentas, para mostrar en qué cuenta se hizo cada movimiento.
   const cuentas = useAlmacen((estado) => estado.cuentas);
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Filtro elegido (empieza mostrando todos).
-  const [filtro, setFiltro] = useState<Filtro>('todos');
+  const [filtroElegido, setFiltro] = useState<Filtro>('todos');
+  // Si ya no queda ninguna transferencia, su filtro deja de valer.
+  const filtro: Filtro = filtroElegido === 'transferencia' && transferencias.length === 0 ? 'todos' : filtroElegido;
   // Día elegido en el calendario; null = ninguno.
   const [dia, setDia] = useState<string | null>(null);
   // Mes que enseña el calendario cuando el periodo tiene varios meses (null = el último).
@@ -103,6 +111,8 @@ export default function PantallaMovimientos() {
   const mesVisible = mesCalendario && meses.includes(mesCalendario) ? mesCalendario : periodo.hasta;
   // Movimientos del periodo (solo se recalcula si cambian los movimientos o el periodo).
   const delPeriodo = useMemo(() => movimientosDelPeriodo(movimientos, periodo), [movimientos, periodo]);
+  // Transferencias del periodo.
+  const traspasosPeriodo = useMemo(() => transferenciasDelPeriodo(transferencias, periodo), [transferencias, periodo]);
   // Movimientos del mes que enseña el calendario.
   const delMesCalendario = useMemo(() => movimientosDelMes(movimientos, mesVisible), [movimientos, mesVisible]); // De la lista guardada: ordenar dos veces daría la vuelta a cada día.
   // Día elegido (solo si es del mes que enseña el calendario).
@@ -117,8 +127,14 @@ export default function PantallaMovimientos() {
   const filtrados = busqueda.trim()
     ? porDia.filter((m) => coincideBusqueda(m, busqueda, buscarCategoria(m.categoriaId).nombre, m.cuentaId ? (nombresCuenta.get(m.cuentaId) ?? '') : ''))
     : porDia;
+  // Las transferencias solo salen sin filtro o con el suyo, y respetan el día y la búsqueda.
+  const traspasosFiltrados = (filtro === 'todos' || filtro === 'transferencia' ? traspasosPeriodo : [])
+    .filter((x) => !diaElegido || x.fecha === diaElegido) // Solo el día elegido.
+    .filter((x) => coincideTransferencia(x, busqueda, nombresCuenta.get(x.desdeId ?? '') ?? '', nombresCuenta.get(x.hastaId ?? '') ?? '')); // Lo buscado.
   // Agrupamos por día para la lista.
-  const grupos = agruparPorDia(filtrados);
+  const grupos = agruparPorDia(filtrados, traspasosFiltrados);
+  // Cuántos apuntes hay en la lista.
+  const cuantos = filtrados.length + traspasosFiltrados.length;
   // Cuántos días de la lista se dibujan. Para que la pantalla vaya fluida aunque haya cientos de
   // movimientos (por ejemplo, tras importar extractos), se dibujan por tandas: "Mostrar más" añade otra.
   // Si cambia el periodo, el filtro o el día, se vuelve a empezar por la primera tanda.
@@ -217,6 +233,8 @@ export default function PantallaMovimientos() {
             { valor: 'todos', etiqueta: t('Todos') }, // Sin filtrar.
             { valor: 'gasto', etiqueta: t('Gastos') }, // Solo gastos.
             { valor: 'ingreso', etiqueta: t('Ingresos') }, // Solo ingresos.
+            // Solo transferencias (si hay alguna guardada).
+            ...(transferencias.length > 0 ? [{ valor: 'transferencia' as const, etiqueta: t('Traspasos') }] : []),
           ]}
           valor={filtro}
           onCambiar={setFiltro}
@@ -231,7 +249,7 @@ export default function PantallaMovimientos() {
           {/* Qué se está viendo y cuántos movimientos son. */}
           <Text style={[texto.normal, estilos.avisoTexto]} numberOfLines={1}>
             {diaElegido ? `${t('Solo el')} ${mesEnFrase(fechaLegible(diaElegido))} · ` : ''}
-            {filtrados.length === 1 ? t('1 movimiento') : t('{0} movimientos', filtrados.length)}
+            {cuantos === 1 ? t('1 movimiento') : t('{0} movimientos', cuantos)}
           </Text>
           {/* Botón para volver a ver todo el periodo. */}
           <Boton titulo={t('Ver todos')} variante="texto" compacto onPress={verTodo} />
@@ -259,7 +277,7 @@ export default function PantallaMovimientos() {
           <Tarjeta
             key={grupo.fecha} // Clave única: la fecha.
             titulo={fechaLegible(grupo.fecha)} // "Martes, 1 de diciembre".
-            derecha={<Text style={texto.secundario}>{dinero(grupo.balance)}</Text>} // Balance del día.
+            derecha={grupo.movimientos.length > 0 ? <Text style={texto.secundario}>{dinero(grupo.balance)}</Text> : undefined} // Balance del día (sin él si solo hay transferencias).
           >
             {/* Una fila por movimiento. */}
             {grupo.movimientos.map((movimiento) => {
@@ -283,6 +301,10 @@ export default function PantallaMovimientos() {
                 />
               );
             })}
+            {/* Y una por transferencia. */}
+            {grupo.transferencias.map((transferencia) => (
+              <FilaTransferencia key={transferencia.id} transferencia={transferencia} />
+            ))}
           </Tarjeta>
         ))
       )}

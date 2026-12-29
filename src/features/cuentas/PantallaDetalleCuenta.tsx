@@ -5,10 +5,13 @@
 //   1. Una cabecera con el color de la cuenta: saldo, tipo, banco, el IBAN
 //      (solo sus últimas cifras; al tocarlo se ve completo) y, si es
 //      remunerada, su TAE y los intereses ganados este mes.
-//   2. En cuentas de inversión y remuneradas: la previsión a 3, 6 y 12 meses
-//      con su gráfico interactivo y, si se ha activado, el IRPF a pagar.
-//   3. Los ingresos y gastos fijos que van a esta cuenta.
-//   4. Sus últimos movimientos.
+//   2. El botón para transferir a otra cuenta (si hay al menos dos).
+//   3. En cuentas de inversión, la cartera; en las de inversión y remuneradas,
+//      la previsión a 3, 6 y 12 meses con su gráfico interactivo y, si se ha
+//      activado, el IRPF a pagar.
+//   4. Los ingresos y gastos fijos que van a esta cuenta.
+//   5. Sus últimos movimientos y transferencias.
+//   6. Los botones para importar el extracto y para editar la cuenta.
 // El botón "Editar" de la cabecera abre el formulario de la cuenta.
 // =============================================================================
 
@@ -58,6 +61,9 @@ import { infoFrecuencia, infoTipoCuenta } from './tipos';
 import { finalIban, formatearIban } from './iban';
 // Acciones de la cabecera (con el ojo del modo privado).
 import { AccionesCabecera } from '@/features/privacidad/AccionesCabecera';
+// Transferencias entre cuentas: los últimos apuntes y su fila.
+import { ultimosDeCuenta } from '@/features/transferencias/calculos';
+import { FilaTransferencia } from '@/features/transferencias/FilaTransferencia';
 // Traducción de los textos de la pantalla al idioma elegido.
 import { t } from '@/compartido/idioma/traducir';
 
@@ -78,6 +84,8 @@ export default function PantallaDetalleCuenta() {
   const cuenta = useCuentaValorada(id); // La cuenta (con el valor de su cartera).
   const movimientos = useAlmacen((estado) => estado.movimientos); // Todos los movimientos.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Ingresos y gastos fijos.
+  const transferencias = useAlmacen((estado) => estado.transferencias); // Transferencias.
+  const hayVarias = useAlmacen((estado) => estado.cuentas.length > 1); // ¿Hay al menos dos cuentas?
   // Función para mostrar importes.
   const dinero = useMoneda();
   // Colores y textos del modo actual.
@@ -117,11 +125,8 @@ export default function PantallaDetalleCuenta() {
   const alMesNeto = cuenta.irpf ? alMes - irpfAhorro(alMes) : alMes;
   // Ingresos y gastos fijos que van a esta cuenta.
   const fijos = recurrentes.filter((r) => r.cuentaId === cuenta.id);
-  // Últimos movimientos de la cuenta, del más reciente al más antiguo.
-  const recientes = movimientos
-    .filter((m) => m.cuentaId === cuenta.id) // Solo los de esta cuenta.
-    .sort((a, b) => b.fecha.localeCompare(a.fecha)) // Del más nuevo al más viejo.
-    .slice(0, MOVIMIENTOS_RECIENTES); // Solo los primeros.
+  // Últimos movimientos y transferencias de la cuenta, del más reciente al más antiguo.
+  const recientes = ultimosDeCuenta(cuenta.id, movimientos, transferencias, MOVIMIENTOS_RECIENTES);
 
   // Estilo del título de la cabecera: el común (src/app/_layout.tsx) más un margen derecho. En web, a la derecha hay
   // «Editar» y el ojo y la cabecera no les reserva sitio suficiente: con el margen, un nombre largo se corta antes
@@ -202,6 +207,16 @@ export default function PantallaDetalleCuenta() {
         ) : null}
       </View>
 
+      {/* Botón para pasar dinero a otra cuenta (hacen falta dos). */}
+      {hayVarias ? (
+        <Boton
+          titulo={t('Transferir a otra cuenta')}
+          icono="swap-horizontal"
+          variante="secundario"
+          onPress={() => router.push({ pathname: '/transferencia/[id]', params: { id: 'nueva', desde: cuenta.id } })}
+        />
+      ) : null}
+
       {/* Cartera (solo en cuentas de inversión; la tarjeta lo comprueba). */}
       <TarjetaCartera cuentaId={cuenta.id} />
 
@@ -239,7 +254,11 @@ export default function PantallaDetalleCuenta() {
         {recientes.length === 0 ? (
           <Text style={texto.secundario}>{t('Todavía no hay movimientos en esta cuenta.')}</Text>
         ) : (
-          recientes.map((movimiento) => {
+          recientes.map((apunte) => {
+            // Las transferencias tienen su propia fila.
+            if (apunte.clase === 'transferencia') return <FilaTransferencia key={apunte.transferencia.id} transferencia={apunte.transferencia} cuentaId={cuenta.id} />;
+            // El resto son movimientos.
+            const { movimiento } = apunte;
             // Categoría del movimiento.
             const categoria = buscarCategoria(movimiento.categoriaId);
             // ¿Es un gasto?

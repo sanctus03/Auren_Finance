@@ -16,6 +16,9 @@
 //      gasto o un ingreso normal). Si no, se decide por palabras ("traspaso",
 //      "a cuenta ahorro", el nombre de tu bróker...).
 //
+//      También es un traspaso lo que coincide (importe y fecha) con una
+//      transferencia que ya apuntaste desde o hacia la cuenta del extracto.
+//
 //   3. GASTOS E INGRESOS FIJOS: el cobro de la nómina o el recibo del alquiler
 //      ya están en el Plan mensual. Si el extracto trae uno que aún no está
 //      marcado como cobrado o pagado ese mes, se enlaza con él: cuenta como el
@@ -34,6 +37,9 @@ import { buscarIban, finalIban, normalizarIban } from '@/features/cuentas/iban';
 import type { Cuenta } from '@/features/cuentas/tipos';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
+// Efecto de una transferencia en una cuenta.
+import { efectoEnCuenta } from '@/features/transferencias/calculos';
+import type { Transferencia } from '@/features/transferencias/tipos';
 // Saber si un fijo ya está marcado en un mes.
 import { estaMarcado } from '@/features/plan-mensual/calculos';
 // Tipo Recurrente (ingreso mensual o gasto fijo).
@@ -110,11 +116,14 @@ export function buscarCoincidencias(
   recurrentes: Recurrente[], // Ingresos mensuales y gastos fijos.
   cuentaId: string | null, // Cuenta del extracto (o null si no se ha elegido).
   cuentas: Cuenta[] = [], // Tus cuentas (para reconocer los traspasos por el IBAN).
+  transferencias: Transferencia[] = [], // Transferencias ya apuntadas entre tus cuentas.
 ): Record<string, Coincidencia> {
   // Resultado por id de fila.
   const resultado: Record<string, Coincidencia> = {};
   // Movimientos existentes ya emparejados (cada uno solo puede ser duplicado de una fila).
   const usados = new Set<string>();
+  // Transferencias ya emparejadas (cada una solo vale para una fila).
+  const pasadas = new Set<string>();
   // Fijos ya enlazados en cada mes ("idFijo|AAAA-MM").
   const fijosUsados = new Set<string>();
   // Filas sin coincidencia clara (se miran otra vez al final).
@@ -180,7 +189,25 @@ export function buscarCoincidencias(
       // Siguiente fila.
       continue;
     }
-    // 2) Traspasos entre tus cuentas: no son gastos ni ingresos. Manda el IBAN si lo hay; si no, las palabras.
+    // 2) ¿Es una transferencia ya apuntada? Sale de esta cuenta (gasto) o llega a ella (ingreso).
+    const apuntada = cuentaId === null ? undefined : transferencias
+      .filter((x) => {
+        // Lo que mueve en la cuenta del extracto, en céntimos con signo.
+        const efecto = efectoEnCuenta(x, cuentaId);
+        // Sin emparejar, mismo importe en el sentido de la fila y fecha cercana.
+        return !pasadas.has(x.id) && efecto === Math.round(fila.importe * 100) * (fila.tipo === 'ingreso' ? 1 : -1) && diasEntre(x.fecha, fila.fecha) <= MARGEN_DIAS;
+      })
+      .sort((a, b) => diasEntre(a.fecha, fila.fecha) - diasEntre(b.fecha, fila.fecha))[0];
+    // Si la hay, es un traspaso.
+    if (apuntada) {
+      // La marcamos como usada.
+      pasadas.add(apuntada.id);
+      // Guardamos la coincidencia.
+      resultado[fila.id] = { estado: 'traspaso', duplicadoDe: null, recurrenteId: null };
+      // Siguiente fila.
+      continue;
+    }
+    // Traspasos entre tus cuentas: no son gastos ni ingresos. Manda el IBAN si lo hay; si no, las palabras.
     if (traspasoPorIban(fila.concepto, cuentas, cuentaId) ?? fila.traspaso) {
       // Guardamos la coincidencia.
       resultado[fila.id] = { estado: 'traspaso', duplicadoDe: null, recurrenteId: null };

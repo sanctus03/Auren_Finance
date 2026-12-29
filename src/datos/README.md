@@ -12,6 +12,8 @@ Aquí se guarda **toda la información del usuario** y se definen las únicas ac
 | `useCuentasValoradas.ts` | Las cuentas tal como se enseñan (`useCuentasValoradas`, `useCuentaValorada`): en las que tienen cartera de inversión, el saldo es el efectivo más el valor de sus posiciones. Nunca se guarda una cuenta valorada (ver `src/features/cartera`). |
 | `useMoneda.ts` | Hooks para mostrar importes con la moneda elegida (`useMoneda`) y en corto para los ejes (`useMonedaCompacta`). Con el **modo privado** (1.7) devuelven «•••• €». |
 
+La versión de datos 9 (app 2.2) añade `transferencias` (dinero que pasa de una cuenta a otra), con las acciones `guardarTransferencia` y `eliminarTransferencia`: restan de una cuenta y suman en la otra. Al borrar una cuenta, la otra conserva su saldo. Sus pruebas, en `transferencias.test.ts`.
+
 La versión de datos 7 (app 2.0) añade `conflictos` (cambios hechos a la vez en dos dispositivos, pendientes de revisar).
 
 ### Datos nuevos de la 1.7 (versión de datos 5)

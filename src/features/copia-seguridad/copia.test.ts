@@ -408,3 +408,50 @@ describe('inversiones en la copia', () => {
     expect(leerCopiaSinCifrar(JSON.stringify(copia)).datos.posiciones).toEqual([]);
   });
 });
+
+// Transferencias entre cuentas (formato 6).
+describe('copias de la 2.2', () => {
+  // Dos cuentas.
+  const cuentas = [DATOS.cuentas[0], { ...DATOS.cuentas[0], id: 'c2', nombre: 'Ahorro' }];
+  // Transferencia buena.
+  const buena = { id: 't1', importe: 25.5, fecha: '2027-01-02', desdeId: 'c1', hastaId: 'c2', nota: 'Hucha' };
+
+  it('van en la copia y se recuperan igual, también con un lado vacío', () => {
+    // La de una cuenta borrada conserva el otro lado.
+    const transferencias = [buena, { ...buena, id: 't2', desdeId: null }];
+    // Copia.
+    const texto = crearTextoCopia({ ...DATOS, cuentas, transferencias }, new Date(2027, 0, 5));
+    // Formato 6.
+    expect(JSON.parse(texto).version).toBe(6);
+    // Iguales.
+    expect(leerCopiaSinCifrar(texto).datos.transferencias).toEqual(transferencias);
+  });
+
+  it('descarta las dañadas y limpia lo que sobra', () => {
+    // Copia.
+    const copia = JSON.parse(crearTextoCopia({ ...DATOS, cuentas }, new Date(2027, 0, 5)));
+    // Una buena con cosas raras y varias que no valen.
+    copia.datos.transferencias = [
+      { ...buena, nota: 7, sobra: 'x' }, // Se limpia.
+      { ...buena, id: 't2', importe: 0 }, // Sin importe.
+      { ...buena, id: 't3', importe: '5' }, // Importe de texto.
+      { ...buena, id: 't4', fecha: 'ayer' }, // Fecha mala.
+      { ...buena, id: 't5', hastaId: 'c1' }, // A la misma cuenta.
+      { ...buena, id: 't6', desdeId: 'no', hastaId: 'tampoco' }, // Sin ninguna cuenta.
+      { ...buena, id: 't7', hastaId: 'no', nota: 'y'.repeat(5000) }, // Un lado que no está.
+    ];
+    // Quedan la primera y la última.
+    expect(leerCopiaSinCifrar(JSON.stringify(copia)).datos.transferencias).toEqual([{ ...buena, nota: '' }, { ...buena, id: 't7', hastaId: null, nota: 'y'.repeat(500) }]);
+  });
+
+  it('las copias antiguas no traen ninguna', () => {
+    // Copia como la de la 2.1.
+    const copia = JSON.parse(crearTextoCopia(DATOS, new Date(2027, 0, 5)));
+    // Formato 5, sin el campo.
+    copia.version = 5;
+    // Fuera.
+    delete copia.datos.transferencias;
+    // Lista vacía.
+    expect(leerCopiaSinCifrar(JSON.stringify(copia)).datos.transferencias).toEqual([]);
+  });
+});

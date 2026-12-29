@@ -256,6 +256,8 @@ export default function LayoutRaiz() {
         <Stack.Screen name="editar-cuenta/[id]" options={{ presentation: 'modal', title: t('Cuenta') }} />
         {/* Formulario de movimiento, como ventana modal. */}
         <Stack.Screen name="movimiento/[id]" options={{ presentation: 'modal', title: t('Movimiento') }} />
+        {/* Formulario de transferencia entre cuentas, como ventana modal. */}
+        <Stack.Screen name="transferencia/[id]" options={{ presentation: 'modal', title: t('Transferencia') }} />
         {/* Formulario de ingreso mensual o gasto fijo, como ventana modal. */}
         <Stack.Screen name="recurrente/[id]" options={{ presentation: 'modal', title: t('Plan mensual') }} />
         {/* Formulario de categoría propia (icono de la galería y color), como ventana modal. */}

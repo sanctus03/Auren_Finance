@@ -18,7 +18,7 @@ import type { Colores } from '@/compartido/tema';
 import { t } from '@/compartido/idioma/traducir';
 
 // Identificadores de las opciones.
-export type IdOpcionApuntar = 'gasto' | 'ingreso' | 'fijo' | 'mensual' | 'extracto' | 'cuenta' | 'objetivo' | 'presupuesto';
+export type IdOpcionApuntar = 'gasto' | 'ingreso' | 'transferencia' | 'fijo' | 'mensual' | 'extracto' | 'cuenta' | 'objetivo' | 'presupuesto';
 
 // Una opción del menú.
 export interface OpcionApuntar {
@@ -47,6 +47,14 @@ export const OPCIONES_APUNTAR: OpcionApuntar[] = [
     icono: 'arrow-down', // Flecha de entrada.
     color: (c) => c.ingreso, // Verde.
     abrir: () => router.push({ pathname: '/movimiento/[id]', params: { id: 'nuevo', tipo: 'ingreso' } }), // Formulario de ingreso.
+  },
+  {
+    id: 'transferencia', // Dinero entre cuentas propias.
+    get titulo() { return t('Transferencia'); }, // Nombre.
+    get detalle() { return t('Mueve dinero entre tus cuentas'); }, // Explicación.
+    icono: 'swap-horizontal', // Flechas de ida y vuelta.
+    color: (c) => c.primario, // Color de la marca.
+    abrir: () => router.push({ pathname: '/transferencia/[id]', params: { id: 'nueva' } }), // Formulario de transferencia.
   },
   {
     id: 'fijo', // Gasto fijo del plan mensual.

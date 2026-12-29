@@ -53,6 +53,7 @@ export function PantallaPrimeraVez() {
   const nombres = [
     ['cuenta', t('Cuentas')],
     ['movimiento', t('Movimientos')],
+    ['transferencia', t('Transferencias')],
     ['recurrente', t('Plan mensual')],
     ['objetivo', t('Objetivos')],
     ['posicion', t('Inversiones')],

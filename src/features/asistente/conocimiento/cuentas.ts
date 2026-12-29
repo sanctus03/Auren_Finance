@@ -96,7 +96,7 @@ export const CUENTAS = conTema('cuentas', [
     id: 'aportacion-mensual',
     preguntas: ['¿Qué es la aportación mensual?', 'Aportar cada mes a una cuenta', '¿La aportación mensual mueve dinero?', 'Aportación periódica en la app'],
     claves: ['aportacion', 'aportar'],
-    respuesta: 'Es el dinero que **piensas añadir cada mes** a una cuenta de ahorro o inversión. **Solo se usa para la previsión** (para estimar cuánto tendrás dentro de 3, 6 o 12 meses): no mueve dinero ni cambia el saldo. Cuando hagas la aportación de verdad, actualiza el saldo de la cuenta.',
+    respuesta: 'Es el dinero que **piensas añadir cada mes** a una cuenta de ahorro o inversión. **Solo se usa para la previsión** (para estimar cuánto tendrás dentro de 3, 6 o 12 meses): no mueve dinero ni cambia el saldo. Cuando hagas la aportación de verdad desde otra cuenta tuya, apúntala como **Transferencia** (botón **+** → Transferencia).',
     relacionadas: ['prevision-cuenta', 'aportaciones-periodicas'],
   },
   // Previsión de una cuenta.
@@ -129,7 +129,8 @@ export const CUENTAS = conTema('cuentas', [
     id: 'tarjeta-credito-app',
     preguntas: ['¿Cómo apunto una tarjeta de crédito?', 'Saldo negativo', 'Cuenta en números rojos', 'Mi cuenta está en negativo', 'Tarjeta de crédito en la app', 'Deuda de la tarjeta'],
     claves: ['tarjeta', 'credito', 'negativo', 'numeros rojos'],
-    respuesta: 'Puedes crear una cuenta de tipo **Otra** para la tarjeta de crédito y apuntar en ella los gastos que pagas con tarjeta: su saldo irá en **negativo** (lo que debes). Inicio te avisa cuando alguna cuenta está en negativo. Cuando pagues la tarjeta, edita los saldos de la tarjeta y de la cuenta corriente para que cuadren (así no cuenta como gasto dos veces).',
+    respuesta: 'Puedes crear una cuenta de tipo **Otra** para la tarjeta de crédito y apuntar en ella los gastos que pagas con tarjeta: su saldo irá en **negativo** (lo que debes). Inicio te avisa cuando alguna cuenta está en negativo. Cuando pagues la tarjeta, apunta una **Transferencia** desde tu cuenta corriente a la cuenta de la tarjeta (así no cuenta como gasto dos veces).',
+    ir: 'nuevaTransferencia',
     relacionadas: ['transferencia-entre-cuentas', 'tarjeta-credito'],
   },
   // Transferencias entre mis cuentas.
@@ -137,7 +138,8 @@ export const CUENTAS = conTema('cuentas', [
     id: 'transferencia-entre-cuentas',
     preguntas: ['¿Cómo paso dinero de una cuenta a otra?', 'Transferencia entre mis cuentas', 'Mover dinero a la cuenta de ahorro', 'Traspaso entre cuentas', 'He pasado dinero al bróker', '¿Una transferencia a mi ahorro es un gasto?'],
     claves: ['transferencia', 'traspaso', 'mover'],
-    respuesta: 'Pasar dinero entre **tus propias cuentas no es un gasto ni un ingreso**, así que no lo apuntes en Movimientos (si no, la app pensaría que has gastado). Lo más sencillo: abre cada cuenta → **Editar cuenta** y ajusta los dos saldos. Al importar un extracto, la app ya detecta estos traspasos y no los cuenta como gasto.',
+    respuesta: 'Pasar dinero entre **tus propias cuentas no es un gasto ni un ingreso**, así que no lo apuntes como gasto (si no, la app pensaría que has gastado). Toca el botón **+** → **Transferencia** (o, dentro de una cuenta, **Transferir a otra cuenta**), escribe el importe y elige **Desde** y **Hacia**: se resta de una y se suma a la otra. Al importar un extracto, la app ya detecta estos traspasos y no los cuenta como gasto.',
+    ir: 'nuevaTransferencia',
     relacionadas: ['cuenta-editar-saldo', 'extracto-importar'],
   },
   // Efectivo.
@@ -145,7 +147,8 @@ export const CUENTAS = conTema('cuentas', [
     id: 'efectivo',
     preguntas: ['¿Cómo controlo el efectivo?', 'He sacado dinero del cajero', 'Gastos en efectivo', 'Apuntar el dinero de la cartera', 'Retirar dinero del cajero'],
     claves: ['efectivo', 'cajero', 'metalico'],
-    respuesta: 'Crea una cuenta de tipo **Efectivo**. Cuando saques dinero del cajero, súbele el saldo y bájaselo a tu cuenta corriente (con **Editar cuenta**: no es un gasto). Luego, cada gasto que pagues en efectivo apúntalo en Movimientos eligiendo esa cuenta, y su saldo bajará solo.',
+    respuesta: 'Crea una cuenta de tipo **Efectivo**. Cuando saques dinero del cajero, apunta una **Transferencia** (botón **+**) desde tu cuenta corriente a la de efectivo: no es un gasto. Luego, cada gasto que pagues en efectivo apúntalo en Movimientos eligiendo esa cuenta, y su saldo bajará solo.',
+    ir: 'nuevaTransferencia',
     relacionadas: ['transferencia-entre-cuentas', 'gasto-apuntar'],
   },
   // Gráfico de anillo.
@@ -162,7 +165,7 @@ export const CUENTAS = conTema('cuentas', [
     id: 'pantalla-cuenta',
     preguntas: ['¿Qué hay dentro de una cuenta?', 'Ver los movimientos de una cuenta', 'Pantalla de la cuenta', 'Abrir una cuenta', 'Últimos movimientos de la cuenta'],
     claves: ['dentro', 'detalle'],
-    respuesta: 'Al tocar una cuenta ves su **saldo**, el IBAN, la TAE y cada cuánto paga intereses, la **previsión** (si es remunerada o de inversión), el botón **Importar extracto (PDF)**, sus **ingresos y gastos fijos** y sus **últimos movimientos**. Abajo está **Editar cuenta**.',
+    respuesta: 'Al tocar una cuenta ves su **saldo**, el IBAN, la TAE y cada cuánto paga intereses y, justo debajo, el botón **Transferir a otra cuenta** (si tienes al menos dos). Después, la **previsión** (si es remunerada o de inversión), sus **ingresos y gastos fijos** y sus **últimos movimientos**. Abajo están **Importar extracto (PDF)** y **Editar cuenta**.',
     relacionadas: ['prevision-cuenta', 'extracto-importar', 'cuenta-editar-saldo'],
   },
 ]);

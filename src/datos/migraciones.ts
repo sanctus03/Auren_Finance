@@ -36,6 +36,9 @@
 //
 //   Versión 7 → 8 (app 2.1, carteras de inversión):
 //     - Se añaden las posiciones de inversión y los precios de mercado (vacíos).
+//
+//   Versión 8 → 9 (app 2.2, transferencias entre cuentas):
+//     - Se añade la lista de transferencias (empieza vacía).
 // =============================================================================
 
 // Tipo de la apariencia.
@@ -46,7 +49,7 @@ import { leerRepartoOInicial } from '@/features/reparto/calculos';
 import { leerDiseno } from '@/features/inicio/diseno';
 
 // Versión actual del formato de los datos guardados.
-export const VERSION_DATOS = 8;
+export const VERSION_DATOS = 9;
 
 // Comprueba que la apariencia guardada es una de las válidas (si no, "automático").
 export function leerApariencia(valor: unknown): Apariencia {
@@ -103,6 +106,11 @@ export function migrarDatos(guardados: unknown, version: number): Record<string,
     if (!Array.isArray(datos.posiciones)) datos.posiciones = [];
     // Ni precios consultados.
     if (typeof datos.precios !== 'object' || datos.precios === null) datos.precios = {};
+  }
+  // De la versión 8 a la 9: transferencias entre cuentas.
+  if (version < 9) {
+    // Sin transferencias todavía.
+    if (!Array.isArray(datos.transferencias)) datos.transferencias = [];
   }
   // Devolvemos los datos ya adaptados.
   return datos;

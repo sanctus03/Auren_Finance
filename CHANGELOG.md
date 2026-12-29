@@ -8,6 +8,45 @@ La versión que tienes instalada se ve en **Ajustes** (arriba, en la tarjeta con
 
 ---
 
+## 2.2 · Transferencias entre tus cuentas
+
+*29 de diciembre de 2026* · [Cambios respecto a la 2.1](https://github.com/sanctus03/Auren_Finance/compare/v2.1...v2.2)
+
+Puedes **pasar dinero de una cuenta tuya a otra**: se resta de la que envía y se suma en la que recibe. No cuenta como gasto ni como ingreso y tu dinero total no cambia.
+
+### Cómo se hace
+
+- Botón **+ → Transferencia**, o **Transferir a otra cuenta** dentro de cualquier cuenta (que sale ya elegida como origen).
+- Escribes el importe y eliges **Desde** y **Hacia**; **Intercambiar** les da la vuelta. Fecha y nota, si quieres.
+- Antes de guardar ves **cómo quedarán los dos saldos**, con un aviso si la cuenta de origen se queda en negativo.
+- Sirve para ahorrar, aportar al bróker (llega al efectivo de la cuenta de inversión), sacar dinero del cajero o pagar la tarjeta de crédito.
+
+### Dónde se ven
+
+- En **Movimientos**, en su día y con su filtro **Traspasos**; también las encuentra el buscador.
+- En los **últimos movimientos** de las dos cuentas: con − en la que envía y con + en la que recibe.
+- Al tocarlas se **editan o eliminan**, y los dos saldos se corrigen solos.
+- Resumen, presupuestos, calendario y capacidad de gasto **no cambian**. Un objetivo que vive en una cuenta sí avanza cuando le llega dinero.
+
+### Con el resto de la app
+
+- Se **sincronizan** entre dispositivos y van en la **copia de seguridad** (formato 6).
+- Al **importar un extracto**, el cargo o el abono de una transferencia que ya apuntaste no se añade otra vez.
+- Si borras una de las dos cuentas, la otra **conserva su saldo** y la transferencia dice «Cuenta borrada».
+- El asistente explica cómo hacerlas y lleva directo al formulario.
+
+### Al actualizar
+
+- Nada cambia en tus cuentas hasta que hagas una transferencia.
+- **Actualiza todos tus dispositivos** (cierra y vuelve a abrir la app en cada uno). Uno que siga en la 2.1 no ve las transferencias y enseña los saldos sin ellas; se corrige al actualizarlo. Una versión anterior tampoco puede recuperar una copia de formato 6.
+
+### Lo que todavía no
+
+- No hay transferencias **programadas** que se repitan cada mes.
+- Los traspasos que trae un extracto **no se convierten solos** en transferencias: si solo importas el de una cuenta, el saldo de la otra no cambia.
+
+---
+
 ## 2.1 · Tu cartera, a precio de mercado
 
 *29 de diciembre de 2026* · [Cambios respecto a la 2.0](https://github.com/sanctus03/Auren_Finance/compare/v2.0...v2.1)

@@ -25,6 +25,10 @@ import { infoTipoCuenta, type Cuenta, type TipoCuenta } from '@/features/cuentas
 import { buscarCategoria } from '@/features/movimientos/categorias';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
+// Cuánto cambia el saldo de cada cuenta.
+import { centimos, efectosPorCuenta } from '@/features/cuentas/efectos';
+// Tipo de las transferencias.
+import type { Transferencia } from '@/features/transferencias/tipos';
 // Cómo se tapa un importe en modo privado.
 import { CIFRA_OCULTA, ocultarImporte } from '@/features/privacidad/privacidad';
 
@@ -88,6 +92,7 @@ const NOMBRES_TIPO: [TipoRegistro, () => string, () => string][] = [
   ['cuenta', () => t('1 cuenta'), () => t('{0} cuentas')], // Cuentas.
   ['movimiento', () => t('1 movimiento'), () => t('{0} movimientos')], // Movimientos.
   ['recurrente', () => t('1 fijo'), () => t('{0} fijos')], // Ingresos mensuales y gastos fijos.
+  ['transferencia', () => t('1 transferencia'), () => t('{0} transferencias')], // Transferencias entre cuentas.
   ['objetivo', () => t('1 objetivo'), () => t('{0} objetivos')], // Objetivos.
   ['posicion', () => t('1 inversión'), () => t('{0} inversiones')], // Inversiones de las carteras.
   ['categoria', () => t('1 categoría'), () => t('{0} categorías')], // Categorías propias.
@@ -168,6 +173,7 @@ export function textoUltimaSync(fecha: string | null, ahora: Date = new Date()):
 export interface ContextoConflicto {
   cuentas: Cuenta[]; // Cuentas actuales.
   movimientos: Movimiento[]; // Movimientos actuales.
+  transferencias: Transferencia[]; // Transferencias actuales.
   moneda: CodigoMoneda; // Moneda de la app.
   privado?: boolean; // ¿Modo privado? (los importes salen como «•••• €»).
 }
@@ -204,14 +210,12 @@ function nombreCuenta(id: unknown, contexto: ContextoConflicto): string {
   return contexto.cuentas.find((c) => c.id === id)?.nombre ?? t('Cuenta borrada');
 }
 
-// Saldo que se vería: el saldo inicial más el efecto de los movimientos de la cuenta (en céntimos).
+// Saldo que se vería: el saldo inicial más el efecto de los movimientos y transferencias de la cuenta (en céntimos).
 function saldoVisible(cuentaId: string, saldoInicial: unknown, contexto: ContextoConflicto): number {
-  // Sumamos en céntimos enteros.
-  const efecto = contexto.movimientos
-    .filter((m) => m.cuentaId === cuentaId && m.origen !== 'extracto') // Los de la cuenta que cambian el saldo.
-    .reduce((suma, m) => suma + (m.tipo === 'ingreso' ? 1 : -1) * Math.round(m.importe * 100), 0); // Ingreso suma, gasto resta.
+  // Lo que cambian los movimientos y las transferencias, en céntimos.
+  const efecto = efectosPorCuenta(contexto.movimientos, contexto.transferencias).get(cuentaId) ?? 0;
   // Saldo en euros.
-  return (Math.round(numero(saldoInicial) * 100) + efecto) / 100;
+  return (centimos(numero(saldoInicial)) + efecto) / 100;
 }
 
 // Nombre de cada campo en pantalla.
@@ -224,6 +228,7 @@ function etiquetaCampo(campo: string): string {
     fecha: t('Fecha'), categoriaId: t('Categoría'), cuentaId: t('Cuenta'), nota: t('Nota'), recurrenteId: t('Plan mensual'),
     tickets: t('Fotos del ticket'), diaDelMes: t('Día del mes'), meta: t('Meta'), ahorrado: t('Apartado'), limite: t('Límite al mes'),
     secciones: t('Reparto'), base: t('Base del reparto'), valor: t('Moneda'),
+    desdeId: t('Desde'), hastaId: t('Hacia'),
     isin: t('ISIN'), simbolo: t('Símbolo'), participaciones: t('Participaciones'), estimadas: t('Participaciones estimadas'),
     valorReferencia: t('Valor'), fechaReferencia: t('Fecha del valor'), precioCompra: t('Precio de compra'),
   };
@@ -240,7 +245,7 @@ function valorCampo(campo: string, datos: Datos, id: string, contexto: ContextoC
   // La marca de «estimadas» solo está cuando es que sí.
   if (campo === 'estimadas') return valor ? t('Sí') : t('No');
   // Sin valor.
-  if (valor === null || valor === undefined || valor === '') return campo === 'cuentaId' ? t('Sin cuenta') : t('Vacío');
+  if (valor === null || valor === undefined || valor === '') return campo === 'cuentaId' || campo === 'desdeId' || campo === 'hastaId' ? t('Sin cuenta') : t('Vacío');
   // Importes.
   if (['importe', 'meta', 'ahorrado', 'limite', 'aportacionMensual', 'valorReferencia', 'precioCompra'].includes(campo)) return dinero(numero(valor), contexto);
   // Porcentajes.
@@ -250,7 +255,7 @@ function valorCampo(campo: string, datos: Datos, id: string, contexto: ContextoC
   // Fechas.
   if (campo === 'fecha' || campo === 'fechaReferencia') return fechaCorta(texto(valor));
   // Cuenta y categoría, por su nombre.
-  if (campo === 'cuentaId') return nombreCuenta(valor, contexto);
+  if (campo === 'cuentaId' || campo === 'desdeId' || campo === 'hastaId') return nombreCuenta(valor, contexto);
   if (campo === 'categoriaId') return buscarCategoria(texto(valor)).nombre;
   // Tipo de inversión.
   if (campo === 'tipo' && tipo === 'posicion') return infoTipoPosicion(valor as TipoPosicion).etiqueta;
@@ -283,6 +288,9 @@ function tituloElemento(conflicto: Conflicto, contexto: ContextoConflicto): stri
       const nombre = texto(datos.nota) || buscarCategoria(texto(datos.categoriaId)).nombre;
       return datos.tipo === 'ingreso' ? t('Ingreso «{0}»', nombre) : t('Gasto «{0}»', nombre);
     }
+    case 'transferencia':
+      // Nota o, si no tiene, de dónde a dónde.
+      return t('Transferencia «{0}»', texto(datos.nota) || `${nombreCuenta(datos.desdeId, contexto)} → ${nombreCuenta(datos.hastaId, contexto)}`);
     case 'recurrente':
       return datos.tipo === 'ingreso' ? t('Ingreso mensual «{0}»', texto(datos.nombre)) : t('Gasto fijo «{0}»', texto(datos.nombre));
     case 'objetivo':
@@ -301,7 +309,7 @@ function tituloElemento(conflicto: Conflicto, contexto: ContextoConflicto): stri
 }
 
 // Campos que se enseñan de algo borrado (los que sirven para reconocerlo).
-const CAMPOS_RESUMEN = ['nombre', 'importe', 'fecha', 'categoriaId', 'cuentaId', 'nota', 'meta', 'saldoInicial', 'limite', 'isin', 'participaciones', 'valorReferencia'];
+const CAMPOS_RESUMEN = ['nombre', 'importe', 'fecha', 'categoriaId', 'cuentaId', 'desdeId', 'hastaId', 'nota', 'meta', 'saldoInicial', 'limite', 'isin', 'participaciones', 'valorReferencia'];
 
 // Convierte un conflicto en texto para la pantalla.
 export function describirConflicto(conflicto: Conflicto, contexto: ContextoConflicto): ConflictoEnPalabras {

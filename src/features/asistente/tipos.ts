@@ -36,6 +36,7 @@ export type Destino =
   | 'nuevaCuenta' // Formulario de cuenta nueva.
   | 'nuevoGasto' // Formulario para apuntar un gasto.
   | 'nuevoIngreso' // Formulario para apuntar un ingreso extra.
+  | 'nuevaTransferencia' // Formulario de transferencia entre cuentas.
   | 'nuevoFijo' // Formulario de gasto fijo nuevo.
   | 'nuevoIngresoMensual' // Formulario de ingreso mensual nuevo.
   | 'nuevaCategoria'; // Formulario de categoría propia nueva.

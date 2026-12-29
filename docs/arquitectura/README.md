@@ -15,6 +15,25 @@ Aquí queda apuntado qué se revisó, qué se aplicó y qué se descartó (y por
 | **Localidad** | Que una regla esté en un solo sitio: un cambio o un error se arregla ahí y en ningún otro. |
 | **Apalancamiento** | Cuántos sitios se benefician de un módulo (pantallas, asistente, tests). |
 
+## 2.2 · 29 de diciembre de 2026
+
+Revisión al cambiar de versión. La 2.2 trae las transferencias entre cuentas, así que se miró sobre todo **quién decide cuánto cambia un saldo**: al añadir las transferencias hubo que enseñárselo a cuatro sitios. No cambia nada de lo que se ve; en lo que se guarda, solo una cosa: un importe con más de dos decimales se redondea a céntimos antes de sumarlo al saldo (el almacén y la sincronización podían diferir en un céntimo).
+
+### Aplicado
+
+| Módulo | Antes | Ahora |
+| --- | --- | --- |
+| `cuentas/efectos.ts` | Cuánto suma o resta un movimiento en su cuenta estaba escrito en el almacén, en la sincronización, en los textos de los conflictos y en la importación de extractos. Si uno se separaba de los demás, dos dispositivos podían enseñar saldos distintos. | Un solo módulo, en céntimos enteros, del que salen los cuatro. Una prueba de tabla comprueba que apuntar uno a uno da lo mismo que recalcular desde el saldo inicial. |
+| `transferencias/formulario.ts` → `previsualizarTransferencia` y `proponerCuentas` | El formulario calculaba dentro de la pantalla cómo quedarían los saldos, los avisos y qué cuentas proponer, sin pruebas. | Funciones puras con pruebas; la pantalla solo pinta. |
+| `movimientos/calculos.ts` → `ordenarPorFecha` y `coincidenPalabras` | Las transferencias repetían el orden por fecha y la búsqueda por palabras de los movimientos. | Las dos listas usan las mismas funciones. |
+
+### Descartado o pendiente
+
+| Candidato | Por qué no |
+| --- | --- |
+| Que una transferencia sea un `Movimiento` con otro `tipo` | Muchos cálculos tratan todo lo que no es ingreso como gasto, y una versión anterior de la app la contaría como un gasto. Como lista aparte, ningún total tiene que saber que existe. |
+| Un tipo común «apunte» (movimiento o transferencia) para todas las listas | Solo lo necesita la pantalla de una cuenta (`ultimosDeCuenta`). En Movimientos bastó con añadir las transferencias a cada día. |
+
 ## 2.1 · 28 de diciembre de 2026
 
 Revisión al cambiar de versión. La 2.1 trae la cartera de inversión y los precios de mercado, así que se miró sobre todo lo nuevo: reglas escritas a la vez en la app y en la función del servidor, y cuentas y decisiones metidas en las pantallas. No cambia nada de lo que se ve (salvo que un símbolo con forma imposible ahora da error en el formulario).

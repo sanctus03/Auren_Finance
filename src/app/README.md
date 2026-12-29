@@ -14,6 +14,7 @@ Expo Router convierte cada archivo de esta carpeta en una pantalla. Para que el 
 | `cuenta/[id].tsx` | `/cuenta/<id>` | Pantalla de una cuenta (saldo, previsión y movimientos). |
 | `editar-cuenta/[id].tsx` | `/editar-cuenta/nueva`, `/editar-cuenta/<id>` | Formulario de cuenta. |
 | `movimiento/[id].tsx` | `/movimiento/nuevo`, `/movimiento/<id>` | Formulario de gasto o ingreso (con hasta 3 fotos del ticket, cifradas, en la web app). |
+| `transferencia/[id].tsx` | `/transferencia/nueva` (opcional `?desde=<id>`), `/transferencia/<id>` | Formulario de transferencia entre cuentas (2.2). |
 | `categoria/[id].tsx` | `/categoria/nueva` (opcional `?tipo=gasto` o `?tipo=ingreso`), `/categoria/<id>` | Formulario de categoría propia (nombre, icono de la galería y color). |
 | `importar-extracto.tsx` | `/importar-extracto` (opcional `?cuenta=<id>`) | Importar el extracto del banco en PDF. |
 | `inversion.tsx` | `/inversion` | Inversión y mercados: tus cuentas de inversión y los mercados nacionales e internacionales. |

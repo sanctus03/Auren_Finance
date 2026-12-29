@@ -13,6 +13,11 @@ import type { Cuenta } from '@/features/cuentas/tipos';
 import type { Movimiento } from '@/features/movimientos/tipos';
 // Tipo Recurrente.
 import type { Recurrente } from '@/features/plan-mensual/tipos';
+// Cuánto cambia el saldo de cada cuenta.
+import { centimos, efectosPorCuenta } from '@/features/cuentas/efectos';
+// Referencias de las transferencias entre cuentas.
+import { sinCuentas } from '@/features/transferencias/calculos';
+import type { Transferencia } from '@/features/transferencias/tipos';
 // Tipo de las inversiones.
 import type { Posicion } from '@/features/cartera/tipos';
 // Tipo Objetivo.
@@ -40,7 +45,7 @@ export interface Pendiente extends RegistroLocal {
 // Tipos que entendía la 2.0, que no los apuntaba en su estado. Esta lista no cambia nunca.
 const TIPOS_DE_LA_20: readonly TipoRegistro[] = ['cuenta', 'movimiento', 'recurrente', 'objetivo', 'categoria', 'presupuesto', 'ignorada', 'ajuste', 'conflicto'];
 // Tipos que esta versión de la app entiende (los demás ni se aplican ni se borran). Un tipo nuevo se añade aquí.
-export const TIPOS_CONOCIDOS: readonly TipoRegistro[] = [...TIPOS_DE_LA_20, 'posicion'];
+export const TIPOS_CONOCIDOS: readonly TipoRegistro[] = [...TIPOS_DE_LA_20, 'posicion', 'transferencia'];
 
 // Adapta un estado guardado por una versión que entendía menos tipos. Esa versión bajaba los
 // registros nuevos y los apuntaba en la base sin aplicarlos: aquí parecerían borrados. Se olvidan
@@ -90,33 +95,6 @@ export function iguales(a: unknown, b: unknown): boolean {
   return a === b || canonico(a) === canonico(b);
 }
 
-// Pasa un importe a céntimos enteros.
-export function centimos(importe: number): number {
-  // Redondeo al céntimo (un valor que no es número cuenta como 0).
-  return Math.round((Number(importe) || 0) * 100);
-}
-
-// Efecto de un movimiento en el saldo de su cuenta, en céntimos.
-export function efectoCentimos(movimiento: Movimiento): number {
-  // Sin cuenta o importado de un extracto: no cambia ningún saldo.
-  if (!movimiento.cuentaId || movimiento.origen === 'extracto') return 0;
-  // Ingreso suma, gasto resta.
-  return movimiento.tipo === 'ingreso' ? centimos(movimiento.importe) : -centimos(movimiento.importe);
-}
-
-// Suma de efectos de los movimientos de cada cuenta, en céntimos.
-function efectosPorCuenta(movimientos: Movimiento[]): Map<string, number> {
-  // Acumulador por cuenta.
-  const sumas = new Map<string, number>();
-  // Recorremos los movimientos.
-  for (const m of movimientos) {
-    // Solo los que van a una cuenta.
-    if (m.cuentaId) sumas.set(m.cuentaId, (sumas.get(m.cuentaId) ?? 0) + efectoCentimos(m));
-  }
-  // Devolvemos las sumas.
-  return sumas;
-}
-
 // ¿Es un registro de ajuste con el valor con el que arranca la app?
 export function esAjusteInicial(id: string, datos: Datos | null): boolean {
   // Reparto inicial: 70/20/10 sobre los ingresos.
@@ -146,8 +124,8 @@ export function aRegistros(datos: DatosSincronizables, base: Record<Clave, Regis
     // Guardamos una copia sin campos "undefined".
     registros.set(clave, { tipo, id, orden, datos: limpiar(contenido) });
   };
-  // Efectos de los movimientos, para calcular el saldo inicial.
-  const sumas = efectosPorCuenta(datos.movimientos);
+  // Efectos de movimientos y transferencias, para calcular el saldo inicial.
+  const sumas = efectosPorCuenta(datos.movimientos, datos.transferencias);
   // Cuentas: viajan sin saldo y con saldo inicial.
   for (const cuenta of datos.cuentas) {
     // Separamos el saldo del resto (incluidos campos desconocidos).
@@ -165,6 +143,8 @@ export function aRegistros(datos: DatosSincronizables, base: Record<Clave, Regis
   for (const objetivo of datos.objetivos) anadir('objetivo', objetivo.id, objetivo);
   // Inversiones.
   for (const posicion of datos.posiciones) anadir('posicion', posicion.id, posicion);
+  // Transferencias entre cuentas.
+  for (const transferencia of datos.transferencias) anadir('transferencia', transferencia.id, transferencia);
   // Presupuestos (uno por categoría).
   for (const presupuesto of datos.presupuestos) anadir('presupuesto', presupuesto.categoriaId, presupuesto);
   // Suscripciones descartadas.
@@ -193,8 +173,10 @@ export function aDatos(registros: ReadonlyMap<Clave, RegistroLocal>, respaldo: D
   const de = <T>(tipo: TipoRegistro): T[] => vivos.filter((r) => r.tipo === tipo).map((r) => ({ ...r.datos }) as T);
   // Movimientos.
   const movimientos = de<Movimiento>('movimiento');
+  // Transferencias.
+  const transferencias = de<Transferencia>('transferencia');
   // Efectos por cuenta.
-  const sumas = efectosPorCuenta(movimientos);
+  const sumas = efectosPorCuenta(movimientos, transferencias);
   // Cuentas con el saldo recalculado.
   const cuentas = de<Cuenta & { saldoInicial?: number }>('cuenta').map(({ saldoInicial, ...cuenta }) => ({
     ...cuenta, // Resto de campos.
@@ -211,6 +193,7 @@ export function aDatos(registros: ReadonlyMap<Clave, RegistroLocal>, respaldo: D
     recurrentes: de<Recurrente>('recurrente'), // Fijos.
     objetivos: de<Objetivo>('objetivo'), // Objetivos.
     posiciones: de<Posicion>('posicion'), // Inversiones.
+    transferencias, // Transferencias.
     categoriasPropias: de<Categoria>('categoria'), // Categorías.
     presupuestos: de<Presupuesto>('presupuesto'), // Presupuestos.
     suscripcionesIgnoradas: de<{ clave: string }>('ignorada').map((i) => i.clave), // Descartadas.
@@ -258,6 +241,7 @@ export function normalizar(datos: DatosSincronizables): DatosSincronizables {
     }),
     objetivos: datos.objetivos.map((o) => (cuenta(o.cuentaId) === o.cuentaId ? o : { ...o, cuentaId: null })), // Objetivos sin su cuenta.
     posiciones: datos.posiciones.filter((p) => cuentas.has(p.cuentaId)), // Una inversión sin su cuenta desaparece.
+    transferencias: sinCuentas(datos.transferencias, (id) => cuentas.has(id)), // El lado de una cuenta que no está queda vacío.
     presupuestos: datos.presupuestos.filter((p) => !rota(p.categoriaId)), // El límite de una categoría borrada desaparece.
   };
 }

@@ -8,11 +8,13 @@ Permite registrar todas las cuentas del usuario (corriente, ahorro, inversión, 
 | --- | --- |
 | `tipos.ts` | Define una `Cuenta` (nombre, banco, tipo, saldo y color), los tipos de cuenta, los 36 colores (12 colores en tonos claros, medios y oscuros) y las frecuencias de abono de intereses. |
 | `calculos.ts` | Suma de saldos, saldo por tipo y cómo afecta un gasto/ingreso al saldo de una cuenta. |
+| `efectos.ts` | **La única regla** de cuánto cambia el saldo de una cuenta un movimiento o una transferencia (en céntimos); la usan el almacén, la sincronización y los extractos. |
+| `efectos.test.ts` | Pruebas: sumar los efectos da lo mismo que apuntarlos uno a uno. |
 | `iban.ts` | IBAN de la cuenta: limpiarlo, comprobar sus dígitos de control, mostrarlo en grupos de 4 y buscarlo dentro de un texto. |
 | `iban.test.ts` | Pruebas automáticas del IBAN. |
 | `intereses.ts` | Cálculo de los intereses de las cuentas remuneradas (TAE), con abono diario, mensual, trimestral, semestral o anual. |
 | `intereses.test.ts` | Pruebas automáticas de los intereses. |
-| `PantallaDetalleCuenta.tsx` | Pantalla de una cuenta: saldo, TAE y cada cuánto se abonan los intereses, previsión (en inversión y remuneradas), botón **Importar extracto (PDF)**, ingresos y gastos fijos y últimos movimientos. |
+| `PantallaDetalleCuenta.tsx` | Pantalla de una cuenta: saldo, TAE y cada cuánto se abonan los intereses; justo debajo, botón **Transferir a otra cuenta** (con dos cuentas o más); después la cartera (inversión), la previsión (en inversión y remuneradas), los ingresos y gastos fijos, los últimos movimientos y transferencias y, al final, los botones **Importar extracto (PDF)** y **Editar cuenta**. |
 | `FormularioCuenta.tsx` | Crear, editar o eliminar una cuenta (solo guarda lo escrito y lo dibuja). |
 | `formulario.ts` | **Reglas del formulario** (`prepararCuenta`): qué campos usa cada tipo de cuenta, los errores de cada campo y la cuenta lista para guardar, incluido desde cuándo cuentan los intereses (si se acaba de hacer remunerada empiezan hoy; si ya lo era, se conserva lo que llevaba). |
 | `formulario.test.ts` | Pruebas automáticas de esas reglas. |
@@ -26,6 +28,7 @@ La app **no se conecta al banco**: el saldo inicial lo escribe el usuario. Despu
 - Al apuntar un **gasto** en una cuenta, se **resta** de su saldo.
 - Al apuntar un **ingreso** (o marcar el sueldo como cobrado), se **suma**.
 - Al **editar** o **borrar** un movimiento, el saldo se corrige automáticamente.
+- Una [**transferencia**](../transferencias/README.md) entre dos cuentas resta de una y suma a la otra; al editarla o borrarla se corrigen las dos.
 - El usuario puede corregir el saldo a mano en cualquier momento.
 - Al **importar el extracto del banco** en PDF, el saldo pasa a ser el saldo final del extracto (más lo apuntado después). Los movimientos importados llevan `origen: 'extracto'` y no vuelven a cambiar el saldo. Ver [`src/features/extractos`](../extractos/README.md).
 

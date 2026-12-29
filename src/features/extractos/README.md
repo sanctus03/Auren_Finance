@@ -15,12 +15,12 @@ Se abre desde el botón **+** → **Extracto del banco** (en Movimientos y Plan)
 5. **Categoría** (`categorizar.ts`): por palabras del concepto (MERCADONA → Supermercado, NETFLIX → Suscripciones, NÓMINA → Sueldo...).
 6. **Comparar con lo que ya hay** (`comparar.ts`):
    - **Ya apuntado**: mismo tipo, mismo importe y fecha con 3 días de margen → no se repite.
-   - **Traspaso** entre tus cuentas (a la cuenta de ahorro, al bróker...) → no se añade, porque no es un gasto ni un ingreso. Si el concepto trae un IBAN y tus cuentas tienen el suyo apuntado, **decide el IBAN**: si es de una cuenta tuya, es traspaso; si es de otra persona, es un gasto o ingreso normal. Si no, se decide por palabras («traspaso», «a cuenta ahorro», el nombre de tu bróker...).
+   - **Traspaso** entre tus cuentas (a la cuenta de ahorro, al bróker...) → no se añade, porque no es un gasto ni un ingreso. Lo es, sin mirar nada más, una fila con el mismo importe (y 3 días de margen) que una **transferencia ya apuntada** desde o hacia la cuenta del extracto. Si el concepto trae un IBAN y tus cuentas tienen el suyo apuntado, **decide el IBAN**: si es de una cuenta tuya, es traspaso; si es de otra persona, es un gasto o ingreso normal. Si no, se decide por palabras («traspaso», «a cuenta ahorro», el nombre de tu bróker...).
    - **Fijo**: si es el pago de un gasto fijo o el cobro de un ingreso mensual que aún no estaba marcado ese mes (importe casi igual, nombre parecido o, al final, misma categoría e importe parecido), se marca como pagado o cobrado.
    - **Nuevo**: el resto.
 7. **Añadir** todo de golpe a la cuenta (`importarMovimientos` del almacén). Los movimientos llevan `origen: 'extracto'`.
 8. **Poner el saldo al día** (`cuenta.ts`):
-   - Si el extracto trae el **saldo final**, la cuenta pasa a tener ese saldo más lo que hayas apuntado en la app después de la última fecha del extracto.
+   - Si el extracto trae el **saldo final**, la cuenta pasa a tener ese saldo más lo que hayas apuntado en la app después de la última fecha del extracto (también las transferencias).
    - Si no lo trae, se suman los ingresos y se restan los gastos añadidos.
    - Si el extracto es **antiguo** (más de 45 días o anterior al último importado en esa cuenta), el saldo no se toca: ese dinero ya está en el saldo de hoy. Sus movimientos sí cuentan en el análisis de esos meses.
 9. La pantalla final muestra lo añadido, el saldo antes y ahora, y un botón para **deshacer** toda la importación.

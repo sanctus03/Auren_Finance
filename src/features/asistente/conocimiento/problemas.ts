@@ -14,7 +14,7 @@ export const PROBLEMAS = conTema('problemas', [
     id: 'saldo-no-cuadra',
     preguntas: ['El saldo no cuadra con el banco', 'Mi saldo está mal', 'El saldo de la app no coincide', '¿Por qué el saldo es distinto al del banco?', 'Me sale más dinero del que tengo', 'Me sale menos dinero del que tengo'],
     claves: ['no cuadra', 'no coincide', 'saldo mal', 'distinto'],
-    respuesta: 'Suele ser por una de estas razones:\n• Un gasto apuntado **sin cuenta** o en la cuenta equivocada.\n• Un **traspaso** entre tus cuentas apuntado como gasto o ingreso.\n• Un gasto fijo marcado como pagado y además apuntado a mano.\n• Comisiones o cargos del banco que no apuntaste.\nLo más rápido: abre la cuenta → **Editar cuenta** y pon el saldo que te marca el banco. Eso no crea gastos ni ingresos.',
+    respuesta: 'Suele ser por una de estas razones:\n• Un gasto apuntado **sin cuenta** o en la cuenta equivocada.\n• Un **traspaso** entre tus cuentas apuntado como gasto o ingreso (apúntalo como **Transferencia**, con el botón **+**).\n• Un gasto fijo marcado como pagado y además apuntado a mano.\n• Comisiones o cargos del banco que no apuntaste.\nLo más rápido: abre la cuenta → **Editar cuenta** y pon el saldo que te marca el banco. Eso no crea gastos ni ingresos.',
     relacionadas: ['cuenta-editar-saldo', 'transferencia-entre-cuentas', 'gasto-sin-cuenta'],
   },
   // Un gasto no aparece.

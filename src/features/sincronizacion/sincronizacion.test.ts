@@ -5,6 +5,8 @@
 // fusión, motor, planificador, cifrado, llaves y la primera vez.
 // =============================================================================
 
+// Aplica una transferencia como lo hace la app.
+import { aplicarTransferenciaACuentas } from '@/features/transferencias/calculos';
 // Reparto inicial.
 import { seccionesBasicas } from '@/features/reparto/tipos';
 // Cifrado de los registros.
@@ -30,7 +32,7 @@ import { ErrorSinConexion, type Datos, type DatosSincronizables, type EstadoMoto
 jest.setTimeout(60_000);
 
 // Datos vacíos.
-const vacios = (): DatosSincronizables => ({ cuentas: [], movimientos: [], recurrentes: [], objetivos: [], posiciones: [], categoriasPropias: [], presupuestos: [], suscripcionesIgnoradas: [], reparto: seccionesBasicas(70, 20, 10), baseReparto: 'ingresos', moneda: 'EUR', conflictos: [] });
+const vacios = (): DatosSincronizables => ({ cuentas: [], movimientos: [], recurrentes: [], objetivos: [], posiciones: [], transferencias: [], categoriasPropias: [], presupuestos: [], suscripcionesIgnoradas: [], reparto: seccionesBasicas(70, 20, 10), baseReparto: 'ingresos', moneda: 'EUR', conflictos: [] });
 // Cuenta de prueba.
 const cuenta = (id: string, saldo: number, extra: object = {}) => ({ id, nombre: 'Nómina', banco: 'BBVA', tipo: 'corriente' as const, saldo, color: '#000', ...extra });
 // Movimiento de prueba.
@@ -886,8 +888,155 @@ describe('tipos nuevos tras actualizar', () => {
     // De la 2.0 con una inversión.
     const viejo = ponerAlDia({ ...estado, tipos: undefined });
     // Retrocede.
-    expect([viejo.cursor, viejo.base['posicion:p1'], viejo.recienEntendidos]).toEqual([0, undefined, ['posicion']]);
+    expect([viejo.cursor, viejo.base['posicion:p1'], viejo.recienEntendidos]).toEqual([0, undefined, ['posicion', 'transferencia']]);
     // Aplicarlo otra vez no cambia nada.
     expect(ponerAlDia(viejo)).toBe(viejo);
+  });
+});
+
+// Transferencias entre cuentas (2.2).
+describe('transferencias', () => {
+  // Transferencia inventada, de «c» a «d».
+  const paso = (id: string, importe: number, extra: object = {}) => ({ id, importe, fecha: '2026-12-01', desdeId: 'c' as string | null, hastaId: 'd' as string | null, nota: '', ...extra });
+  // Dos cuentas con su saldo.
+  const dos_ = (c = 70, d = 35) => [cuenta('c', c), cuenta('d', d, { nombre: 'Ahorro' })];
+  // Saldos de un aparato.
+  const saldos = (a: { datos: DatosSincronizables }) => a.datos.cuentas.map((x) => x.saldo);
+
+  // Ida y vuelta.
+  test('viajan como registros y los saldos se reconstruyen igual', () => {
+    // Saldos ya con las transferencias hechas, más un movimiento.
+    const d = { ...vacios(), cuentas: dos_(), movimientos: [gasto('m', 0.1)], transferencias: [paso('t1', 0.1), paso('t2', 30, { nota: 'Hucha' })] };
+    // A registros.
+    const r = aRegistros(d, {});
+    // El saldo inicial descuenta las dos cosas, en céntimos.
+    expect([r.get('cuenta:c')!.datos!.saldoInicial, r.get('cuenta:d')!.datos!.saldoInicial]).toEqual([100.2, 4.9]);
+    // Al volver queda igual.
+    expect(canonico(aDatos(r, vacios()))).toBe(canonico(d));
+  });
+
+  // Sin una cuenta.
+  test('normalizar vacía el lado de la cuenta que no está y quita la que se queda sin ninguna', () => {
+    // Una cuenta menos.
+    expect(normalizar({ ...vacios(), cuentas: [cuenta('d', 1)], transferencias: [paso('t', 1)] }).transferencias).toEqual([paso('t', 1, { desdeId: null })]);
+    // Ninguna.
+    expect(normalizar({ ...vacios(), transferencias: [paso('t', 1)] }).transferencias).toEqual([]);
+  });
+
+  // Fusión.
+  test('origen y destino se fusionan por separado, pero nunca quedan iguales', () => {
+    // Base de A a B.
+    const b = paso('t', 1, { desdeId: 'A', hastaId: 'B' });
+    // Cambios distintos: se juntan.
+    expect(unir('transferencia', b, { ...b, desdeId: 'C' }, { ...b, importe: 2 })).toEqual({ datos: { ...b, desdeId: 'C', importe: 2 }, choque: null });
+    // Aquí cambia el destino a C y allí el origen: quedaría de C a C.
+    const r = unir('transferencia', b, { ...b, hastaId: 'C' }, { ...b, desdeId: 'C' });
+    // Mandan las dos del servidor y se avisa de las dos.
+    expect([r.datos!.desdeId, r.datos!.hastaId, r.choque]).toEqual(['C', 'B', { clase: 'edicion', campos: ['desdeId', 'hastaId'] }]);
+  });
+
+  // Recuperar la otra versión.
+  test('al recuperar la otra versión nunca queda de una cuenta a ella misma', async () => {
+    // Los dos, con una transferencia de «c» a «d» y una tercera cuenta.
+    const { uno, dos } = await pareja({ ...vacios(), cuentas: [...dos_(70, 30), cuenta('e', 0, { nombre: 'Otra' })], transferencias: [paso('t1', 30)] });
+    // Uno cambia el origen a «e»; el otro, el origen a «d» y el destino a «e» (ya sincronizados sus saldos).
+    uno.datos = { ...uno.datos, cuentas: [cuenta('c', 100), uno.datos.cuentas[1], cuenta('e', -30, { nombre: 'Otra' })], transferencias: [paso('t1', 30, { desdeId: 'e' })] };
+    dos.datos = { ...dos.datos, cuentas: [cuenta('c', 100), cuenta('d', -30, { nombre: 'Ahorro' }), cuenta('e', 30, { nombre: 'Otra' })], transferencias: [paso('t1', 30, { desdeId: 'd', hastaId: 'e' })] };
+    // Sincronizan.
+    for (const a of [uno, dos, uno]) await a.motor.sincronizar();
+    // Se elige la versión que se quedó fuera.
+    dos.motor.resolverConflicto(dos.datos.conflictos[0].id, 'descartada');
+    // Quedan dos cuentas distintas.
+    const [x] = dos.datos.transferencias;
+    expect(x.desdeId).not.toBe(x.hastaId);
+    // Y el dinero total no cambia.
+    expect(saldos(dos).reduce((s, v) => s + v, 0)).toBe(100);
+  });
+
+  // Primera vez.
+  test('la primera vez empareja por fecha, importe, cuentas y nota, y traduce las cuentas', () => {
+    // Nube.
+    const nube = { ...vacios(), cuentas: [cuenta('N', 70, { iban: 'ES11' }), cuenta('M', 35, { iban: 'ES22' })], transferencias: [paso('TN', 30, { desdeId: 'N', hastaId: 'M' })] };
+    // Aquí, la misma con otros ids y una más.
+    const aqui = { ...vacios(), cuentas: [cuenta('c', 65, { iban: 'ES11' }), cuenta('d', 40, { iban: 'ES22' })], transferencias: [paso('TL', 30), paso('TL2', 5)] };
+    // Compara.
+    const { unidos, resumen } = compararConNube(aqui, nube);
+    // Sin duplicar y con las cuentas de la nube.
+    expect(unidos.transferencias.map((x) => [x.id, x.desdeId, x.hastaId])).toEqual([['TN', 'N', 'M'], ['TL2', 'N', 'M']]);
+    // Recuento.
+    expect(resumen.porTipo.transferencia).toMatchObject({ nuevosAqui: 1, yaEstaban: 1, soloNube: 0 });
+    // Los saldos suman la nueva.
+    expect(unidos.cuentas.map((x) => x.saldo)).toEqual([65, 40]);
+  });
+
+  // Dos aparatos con las mismas dos cuentas.
+  async function pareja(datos: DatosSincronizables = { ...vacios(), cuentas: dos_(100, 0) }) {
+    // Servidor común.
+    const s = new ServidorEnMemoria();
+    // Los dos aparatos.
+    const uno = aparato(s, 'uno');
+    const dos = aparato(s, 'dos');
+    // El primero sube.
+    uno.datos = datos;
+    await uno.motor.sincronizar();
+    // El segundo baja.
+    await dos.motor.sincronizar();
+    // Los tres.
+    return { s, uno, dos };
+  }
+  // Apunta una transferencia como lo hace la app.
+  const apuntar = (a: { datos: DatosSincronizables }, x: ReturnType<typeof paso>) => {
+    // Saldos y lista.
+    a.datos = { ...a.datos, cuentas: aplicarTransferenciaACuentas(a.datos.cuentas, x, 1), transferencias: [...a.datos.transferencias, x] };
+  };
+
+  // Dos a la vez.
+  test('dos transferencias hechas a la vez en dos dispositivos suman las dos', async () => {
+    // Los dos.
+    const { uno, dos } = await pareja();
+    // Cada uno la suya.
+    apuntar(uno, paso('t1', 10));
+    apuntar(dos, paso('t2', 5.5));
+    // Sincronizan.
+    for (const a of [uno, dos, uno]) await a.motor.sincronizar();
+    // Las dos en los dos, sin avisos.
+    for (const a of [uno, dos]) expect([saldos(a), a.datos.transferencias.length, a.datos.conflictos]).toEqual([[84.5, 15.5], 2, []]);
+  });
+
+  // La 2.1 no conoce el tipo.
+  test('un dispositivo con la 2.1 no cambia el saldo inicial y al actualizarse queda bien, sin borrar nada', async () => {
+    // Los dos, ya con una transferencia subida.
+    const { s, uno, dos } = await pareja({ ...vacios(), cuentas: dos_(70, 30), transferencias: [paso('t1', 30)] });
+    // Como lo deja la 2.1: sin transferencias, con los saldos sin ellas y sin el tipo entre los que entiende.
+    const viejo = aparato(s, 'dos');
+    viejo.estado = { ...structuredClone(dos.estado as EstadoMotor), tipos: TIPOS_CONOCIDOS.filter((t) => t !== 'transferencia') };
+    viejo.datos = { ...structuredClone(dos.datos), cuentas: dos_(100, 0), transferencias: [] };
+    // Lo que subiría la 2.1 es el mismo saldo inicial.
+    expect(['c', 'd'].map((id) => aRegistros(viejo.datos, viejo.estado!.base).get(`cuenta:${id}`)!.datos!.saldoInicial)).toEqual([100, 0]);
+    // Apunta un gasto antes de actualizarse.
+    viejo.datos = { ...viejo.datos, cuentas: [cuenta('c', 99), viejo.datos.cuentas[1]], movimientos: [gasto('m', 1)] };
+    // Último cambio de la nube.
+    const antes = await s.ultimo();
+    // Actualizado: sincroniza.
+    await viejo.motor.sincronizar();
+    await uno.motor.sincronizar();
+    // Saldos correctos en los dos, con la transferencia y el gasto, sin avisos.
+    for (const a of [uno, viejo]) expect([saldos(a), a.datos.transferencias.map((x) => x.id), a.datos.conflictos]).toEqual([[69, 30], ['t1'], []]);
+    // Solo se ha subido el gasto.
+    expect((await s.ultimo()) - antes).toBe(1);
+  });
+
+  // Borrar una cuenta mientras se edita.
+  test('borrar una cuenta en un dispositivo mientras otro edita la transferencia', async () => {
+    // Los dos, con una transferencia de 30.
+    const { uno, dos } = await pareja({ ...vacios(), cuentas: dos_(70, 30), transferencias: [paso('t1', 30)] });
+    // Uno borra la cuenta de origen (como la app).
+    uno.datos = normalizar({ ...uno.datos, cuentas: uno.datos.cuentas.filter((x) => x.id !== 'c') });
+    // El otro cambia el importe a 40.
+    dos.datos = { ...dos.datos, cuentas: dos_(60, 40), transferencias: [paso('t1', 40)] };
+    // Sincronizan.
+    for (const a of [uno, dos, uno]) await a.motor.sincronizar();
+    // La otra cuenta recibe los 40, la transferencia queda con un lado vacío y los dos coinciden.
+    for (const a of [uno, dos]) expect([a.datos.cuentas.map((x) => [x.id, x.saldo]), a.datos.transferencias]).toEqual([[['d', 40]], [paso('t1', 40, { desdeId: null })]]);
   });
 });

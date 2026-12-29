@@ -13,6 +13,7 @@ Desde la versión 1.6.5, **todo lo que se puede crear en la app está en un solo
 | --- | --- |
 | Gasto | El formulario de movimiento, como gasto. |
 | Ingreso | El formulario de movimiento, como ingreso. |
+| Transferencia (2.2) | El formulario para mover dinero entre tus cuentas (ver [`../transferencias`](../transferencias/README.md)). |
 | Gasto fijo | El formulario del plan mensual, como gasto fijo. |
 | Ingreso mensual | El formulario del plan mensual, como ingreso mensual. |
 | Extracto del banco | La pantalla de importar el extracto en PDF. |

@@ -31,7 +31,7 @@ El diseño completo está en `docs/sincronizacion.md`.
 | `servidor.ts` | Las llamadas al servidor. |
 | `cifradoSync.ts`, `llaves.ts` | El cifrado, las llaves y el código de recuperación. |
 | `registros.ts` | Convierte los datos de la app en registros sueltos y al revés. |
-| `fusion.ts` | Junta los cambios de dos dispositivos y detecta conflictos. |
+| `fusion.ts` | Junta los cambios de dos dispositivos y detecta conflictos (también las reglas propias de inversiones y transferencias). |
 | `motor.ts`, `planificador.ts` | Cuándo y cómo se sube y se baja. |
 | `fotos.ts` | Sube, baja y borra las fotos de los tickets. |
 | `primeraVez.ts` | La primera sincronización, sin duplicados. |
