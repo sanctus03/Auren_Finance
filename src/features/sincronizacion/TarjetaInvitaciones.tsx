@@ -7,7 +7,7 @@
 // =============================================================================
 
 // Hooks de React.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState, useSyncExternalStore } from 'react';
 // Avisa cada vez que se vuelve a la pantalla.
 import { useFocusEffect } from 'expo-router';
 // Componentes básicos de React Native.
@@ -35,6 +35,21 @@ function hayRed(): boolean {
   return typeof navigator === 'undefined' || navigator.onLine !== false;
 }
 
+// Avisa cuando se va o vuelve la red (y devuelve cómo dejar de escuchar).
+function suscribirRed(avisar: () => void): () => void {
+  // Solo en el navegador.
+  if (typeof window === 'undefined' || !window.addEventListener) return () => undefined;
+  // Al volver...
+  window.addEventListener('online', avisar);
+  // ...y al irse.
+  window.addEventListener('offline', avisar);
+  // Dejar de escuchar.
+  return () => {
+    window.removeEventListener('online', avisar);
+    window.removeEventListener('offline', avisar);
+  };
+}
+
 // Componente TarjetaInvitaciones.
 export function TarjetaInvitaciones() {
   // Colores y textos del modo actual.
@@ -43,8 +58,8 @@ export function TarjetaInvitaciones() {
   const estilos = useEstilos();
   // ¿Puede invitar esta cuenta?
   const invitador = useSesion((s) => s.invitador);
-  // ¿Hay conexión?
-  const [conectado, setConectado] = useState(hayRed);
+  // ¿Hay conexión? Se relee también al volver a una pestaña que estaba oculta.
+  const conectado = useSyncExternalStore(suscribirRed, hayRed, hayRed);
   // Invitaciones sin usar.
   const [pendientes, setPendientes] = useState<InvitacionPendiente[]>([]);
   // Enlace recién creado (null = hoja cerrada).
@@ -55,23 +70,6 @@ export function TarjetaInvitaciones() {
   const [error, setError] = useState<string | null>(null);
   // Resultado de «Copiar».
   const [copiado, setCopiado] = useState<string | null>(null);
-
-  // Escucha cuándo se va o vuelve la red.
-  useEffect(() => {
-    // Solo en el navegador.
-    if (typeof window === 'undefined' || !window.addEventListener) return;
-    // Actualiza el dato.
-    const mirar = () => setConectado(hayRed());
-    // Al volver...
-    window.addEventListener('online', mirar);
-    // ...y al irse.
-    window.addEventListener('offline', mirar);
-    // Al quitar la tarjeta, se deja de escuchar.
-    return () => {
-      window.removeEventListener('online', mirar);
-      window.removeEventListener('offline', mirar);
-    };
-  }, []);
 
   // Trae la lista de pendientes.
   const cargar = useCallback(() => {

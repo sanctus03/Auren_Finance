@@ -86,6 +86,17 @@ export const NOVEDADES: readonly Novedad[] = [
       t('Un PDF demasiado largo ya no deja la app congelada.'), // PDF.
     ],
   },
+  {
+    numero: 6, // Ordenar Inicio en la propia página, sin cambio de versión.
+    version: '2.2.0', // Versión.
+    fecha: '2026-12-29', // Día.
+    titulo: () => t('Ordenar Inicio, más fácil'), // Título.
+    cambios: () => [
+      t('Ordena Inicio sin salir de Inicio: arrastra las tres rayas (≡) de la esquina de cada bloque.'), // En la página.
+      t('Ordenar va mucho más suave, también en «Personalizar Inicio».'), // Fluidez.
+      t('En modo automático, todas las pestañas cambian a la vez entre claro y oscuro.'), // Tema.
+    ],
+  },
 ];
 
 // El número de la más nueva.

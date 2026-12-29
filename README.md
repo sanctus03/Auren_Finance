@@ -37,13 +37,13 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
     <td align="center"><img src="docs/capturas/cartera.png" width="180" alt="Cartera de una cuenta de inversión: valor, cambio del último día, ganancia, reparto y cada inversión" /><br /><sub>Cartera y último día</sub></td>
     <td align="center"><img src="docs/capturas/importar-cartera.png" width="180" alt="Importar el PDF de cartera: el valor total y las cuatro inversiones reconocidas con su importe" /><br /><sub>Importar el PDF de cartera</sub></td>
     <td align="center"><img src="docs/capturas/anadir-inversion.png" width="180" alt="Añadir una inversión a mano, con el precio de mercado, el valor y la ganancia en la vista previa" /><br /><sub>Añadir una inversión</sub></td>
-    <td align="center"><img src="docs/capturas/personalizar-inicio.png" width="180" alt="Personalizar Inicio: un bloque levantado mientras se arrastra por sus tres rayas para cambiar el orden" /><br /><sub>Ordenar Inicio arrastrando</sub></td>
+    <td align="center"><img src="docs/capturas/personalizar-inicio.png" width="180" alt="Personalizar Inicio: un bloque levantado mientras se arrastra por sus tres rayas para cambiar el orden" /><br /><sub>Personalizar Inicio</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/transferencia.png" width="180" alt="Nueva transferencia de 250 € de la cuenta nómina a la de ahorro, con cómo quedarán los dos saldos" /><br /><sub>Transferencia entre cuentas</sub></td>
     <td align="center"><img src="docs/capturas/cuenta-movimientos.png" width="180" alt="Cuenta de ahorro con el botón «Transferir a otra cuenta» debajo del saldo y su previsión" /><br /><sub>Transferir desde una cuenta</sub></td>
     <td align="center"><img src="docs/capturas/traspasos.png" width="180" alt="Movimientos con el filtro «Traspasos»: solo las transferencias entre cuentas" /><br /><sub>Traspasos en Movimientos</sub></td>
-    <td></td>
+    <td align="center"><img src="docs/capturas/ordenar-inicio.png" width="180" alt="Inicio con los accesos rápidos levantados mientras se arrastran por las tres rayas de su esquina" /><br /><sub>Ordenar Inicio en la propia página</sub></td>
   </tr>
   <tr>
     <td align="center"><img src="docs/capturas/entrar.png" width="180" alt="Pantalla para entrar con correo y contraseña o crear una cuenta" /><br /><sub>Entrar</sub></td>
@@ -79,7 +79,7 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 ### Tu dinero de un vistazo
 
 - **Inicio**: el dinero total entre todas tus cuentas en una tarjeta 3D, como una tarjeta de pago, que se inclina hacia el dedo (tócalo para ver **cómo evolucionaría** en 6 meses, 1, 3 o 5 años con los intereses y la rentabilidad previstos), **accesos rápidos** para apuntar un gasto, un ingreso o importar el extracto, tu **capacidad de gasto, ahorro e inversión** del mes con una barra que cambia de color según te acercas al límite y tus cuentas en un bloque con su gráfico de anillo en 3D.
-- **Inicio a tu gusto**: elige qué bloques ves y en qué orden (en *Ajustes*, al final de Inicio o manteniendo pulsada la pestaña *Inicio*).
+- **Inicio a tu gusto**: elige qué bloques ves y en qué orden (en *Ajustes*, al final de Inicio o manteniendo pulsada la pestaña *Inicio*). El orden también se cambia en la propia página de *Inicio*, arrastrando las tres rayas (≡) de la esquina de cada bloque.
 - **Modo privado**: el ojo de la cabecera, en todas las pantallas, cambia todas las cifras por «•••• €» (también en el asistente), para enseñar la app o usarla en público. La app recuerda cómo lo dejas y, si quieres, puede ocultarlas cada vez que vuelves a ella.
 - **Cuentas bancarias** (corriente, ahorro, inversión, efectivo...) con 36 colores. Dentro de cada cuenta, toca el IBAN para verlo completo.
 - **Cuentas remuneradas con TAE**: la app suma los intereses el día en que los paga tu banco: cada día (como Revolut), cada mes, cada 3 o 6 meses o una vez al año.

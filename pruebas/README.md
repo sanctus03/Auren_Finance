@@ -77,3 +77,15 @@ La vieja tiene que ser la 2.1 (lo publicado antes de la 2.2) y las dos se export
 ```bash
 DIST_VIEJA=/tmp/auren-vieja/dist DIST_NUEVA=/tmp/dist-nueva BD_LOCAL=postgresql://postgres:postgres@127.0.0.1:54322/postgres node pruebas/transferencias.mjs
 ```
+
+# Ordenar Inicio y modo automático
+
+`inicio-y-tema.mjs` crea una cuenta inventada con los datos de ejemplo en un móvil de 390×844 con toque y **con las animaciones puestas**. Comprueba que las cinco pestañas pasan de claro a oscuro (y al revés) al cambiar el modo del móvil, y que los bloques de Inicio se ordenan arrastrando sus tres rayas: con el dedo (siguiéndolo, volviendo a cogerlos al vuelo, con desplazamiento automático), desde la hoja «Personalizar Inicio», con «reducir movimiento» y con el ratón en 1280×800. Tarda alrededor de un minuto.
+
+Usa la app exportada contra el Supabase local, como en la primera prueba de este archivo:
+
+```bash
+CARPETA_DIST=dist-local BD_LOCAL=postgresql://postgres:postgres@127.0.0.1:54322/postgres node pruebas/inicio-y-tema.mjs
+```
+
+Las fotos de los fallos quedan en `CAPTURAS` (por defecto `/tmp/capturas-inicio`).

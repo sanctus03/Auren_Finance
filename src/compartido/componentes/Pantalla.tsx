@@ -58,6 +58,7 @@ interface Props {
   titulo?: string; // Título grande (pestañas): se va con el desplazamiento y deja paso al título pequeño de la barra.
   centro?: ReactNode; // Algo centrado en la barra en lugar del título (el logo de Inicio).
   accion?: ReactNode; // Botón a la derecha de la barra (siempre visible).
+  cascadaPropia?: boolean; // El contenido anima él su entrada: no se envuelve bloque a bloque.
 }
 
 // Convierte los hijos en una lista plana de bloques (deshace los <>...</>) con una clave estable para cada uno.
@@ -78,7 +79,7 @@ function aplanar(hijos: ReactNode, prefijo = ''): { clave: string; elemento: Rea
 }
 
 // Componente Pantalla.
-export function Pantalla({ children, flotante, titulo, centro, accion }: Props) {
+export function Pantalla({ children, flotante, titulo, centro, accion, cascadaPropia }: Props) {
   // Estilos del modo actual.
   const estilos = useEstilos();
   // Márgenes del móvil.
@@ -165,12 +166,14 @@ export function Pantalla({ children, flotante, titulo, centro, accion }: Props) 
         ) : null}
         {/* Columna centrada con ancho máximo (para tablets y web). */}
         <View style={estilos.columna}>
-          {/* Cada bloque entra con su animación, en cascada. */}
-          {bloques.map(({ clave, elemento }, indice) => (
-            <Aparecer key={clave} retraso={enCascada ? Math.min(indice, MAXIMO_CASCADA) * PASO_CASCADA : 0}>
-              {elemento}
-            </Aparecer>
-          ))}
+          {/* Cada bloque entra con su animación, en cascada (salvo si el contenido ya lo hace él). */}
+          {cascadaPropia
+            ? children // Tal cual.
+            : bloques.map(({ clave, elemento }, indice) => (
+                <Aparecer key={clave} retraso={enCascada ? Math.min(indice, MAXIMO_CASCADA) * PASO_CASCADA : 0}>
+                  {elemento}
+                </Aparecer>
+              ))}
         </View>
       </ScrollView>
       {/* Barra compacta de cristal (pestañas): transparente en reposo. */}

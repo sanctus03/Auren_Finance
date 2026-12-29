@@ -19,7 +19,7 @@ Si todavía no hay cuentas, la página invita a empezar por las cuentas (o a pro
 
 ## Novedades de la 1.7
 
-- **Inicio a tu gusto**: los bloques (dinero total, accesos rápidos, tu mes, tus cuentas, objetivos de ahorro, inversión y asistente, y la nota de los saldos) se **ordenan y se ocultan** en la hoja **«Personalizar Inicio»** (`HojaPersonalizarInicio.tsx`). Para ordenarlos se **arrastran sus tres rayas (≡)**: el bloque sigue al dedo, los demás se apartan para dejarle hueco y al soltarlo cae en su sitio (las cuentas del arrastre están en `arrastre.ts`). Con un lector de pantalla, las tres rayas ofrecen «Subir» y «Bajar». Se abre manteniendo pulsada la **pestaña Inicio**, con el enlace del final de Inicio o en **Ajustes → Apariencia** (`TarjetaPersonalizarInicio.tsx`). El diseño (`diseno.ts`) se guarda en el dispositivo con el resto de los datos (`inicio`). Las baldosas de **inversión y asistente no se pueden ocultar**: son el único acceso al asistente. Al leer un diseño guardado se quitan los bloques desconocidos o repetidos y los bloques nuevos de versiones futuras entran en su sitio.
+- **Inicio a tu gusto**: los bloques (dinero total, accesos rápidos, tu mes, tus cuentas, objetivos de ahorro, inversión y asistente, y la nota de los saldos) se **ordenan y se ocultan** en la hoja **«Personalizar Inicio»** (`HojaPersonalizarInicio.tsx`). El orden también se cambia **en la propia página de Inicio** (`BloquesInicio.tsx`): cada bloque tiene sus tres rayas en la esquina de arriba a la derecha (las cabeceras de las tarjetas les dejan hueco); al cogerlas el bloque se levanta y, si el dedo se acerca al borde de arriba o de abajo, la página se desplaza sola (en iOS y Android nativos no). Los bloques ocultos conservan su sitio. Para ordenarlos se **arrastran sus tres rayas (≡)**: el bloque sigue al dedo, los demás se apartan para dejarle hueco y al soltarlo cae en su sitio. En la web no se redibuja React mientras se arrastra: se mueven los elementos directamente (una vez por fotograma), los demás se apartan con una transición CSS, en los extremos hay una «goma» y al soltar el bloque se posa con un muelle que hereda la velocidad del dedo; se puede volver a coger antes de que llegue. El orden se ve al momento y se guarda medio segundo después (o al cerrar la hoja u ocultar la página), para que el guardado no coincida con un arrastre. Con un lector de pantalla, las tres rayas ofrecen «Subir» y «Bajar». Se abre manteniendo pulsada la **pestaña Inicio**, con el enlace del final de Inicio o en **Ajustes → Apariencia** (`TarjetaPersonalizarInicio.tsx`). El diseño (`diseno.ts`) se guarda en el dispositivo con el resto de los datos (`inicio`). Las baldosas de **inversión y asistente no se pueden ocultar**: son el único acceso al asistente. Al leer un diseño guardado se quitan los bloques desconocidos o repetidos y los bloques nuevos de versiones futuras entran en su sitio.
 - **Objetivos de ahorro**: un bloque nuevo con tus 3 metas más cercanas (ver [`../objetivos`](../objetivos/README.md)).
 - **Modo privado**: el **ojo** de la cabecera (está en todas las pantallas) oculta todas las cifras y la app recuerda cómo lo dejas (ver [`../privacidad`](../privacidad/README.md)).
 
@@ -45,8 +45,13 @@ El gráfico de anillo en sí es un componente reutilizable que vive en [`src/com
 
 | `diseno.ts` | Bloques de Inicio, diseño de fábrica, lectura limpia del diseño guardado, mover y ocultar (1.7). Pruebas en `diseno.test.ts`. |
 | `personalizar.ts` | Si está abierta la hoja «Personalizar Inicio» y cómo abrirla desde cualquier sitio. |
-| `HojaPersonalizarInicio.tsx` | La hoja con las tres rayas para arrastrar y el ojo de cada bloque, y «Restablecer». |
-| `arrastre.ts` | Cuentas del arrastre: a qué puesto va el bloque, cuánto se apartan los demás, dónde cae al soltarlo y hasta dónde puede llegar (con sus pruebas en `arrastre.test.ts`). |
+| `HojaPersonalizarInicio.tsx` | La hoja y sus filas: las tres rayas para arrastrar, el ojo de cada bloque y «Restablecer». |
+| `BloquesInicio.tsx` | Los bloques visibles en la página de Inicio, en su orden, que se arrastran allí mismo. |
+| `AsaMover.tsx` | Las tres rayas (≡), comunes a la hoja y a Inicio. |
+| `useArrastreFilas.web.ts` | El arrastre en la web: eventos de puntero y animaciones del navegador, sin redibujar React. |
+| `useArrastreFilas.ts` | El arrastre en iOS y Android nativos (PanResponder y Animated) y los tipos comunes. |
+| `useDisenoDiferido.ts` | El diseño que se ve en la hoja y en Inicio y su guardado un momento después. |
+| `arrastre.ts` | Cuentas del arrastre: a qué puesto va el bloque, cuánto se apartan los demás, dónde cae al soltarlo, hasta dónde puede llegar, la goma de los extremos, la velocidad del dedo, el muelle y la velocidad del desplazamiento automático (con sus pruebas en `arrastre.test.ts`). |
 | `TarjetaPersonalizarInicio.tsx` | La tarjeta de Ajustes → Apariencia que abre la hoja. |
 
 ## Cómo se calculan los porcentajes

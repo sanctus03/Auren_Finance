@@ -21,19 +21,24 @@
 // Si todavía no hay cuentas, invita a crear la primera o a probar la app con
 // datos de ejemplo.
 //
-// Inicio a tu gusto (1.7): el orden y los bloques que se ven los eliges tú
-// en la hoja «Personalizar Inicio» (pulsación larga en la pestaña Inicio, el
-// enlace del final o Ajustes → Apariencia). Se guarda en el dispositivo.
+// Inicio a tu gusto (1.7): el orden de los bloques se cambia aquí mismo,
+// arrastrando las tres rayas de la esquina de cada uno (BloquesInicio.tsx), o en
+// la hoja «Personalizar Inicio» (pulsación larga en la pestaña Inicio, el enlace
+// del final o Ajustes → Apariencia), que además permite ocultarlos. Se guarda en
+// el dispositivo.
 // En la cabecera, el ojo del modo privado oculta todas las cifras.
 // =============================================================================
 
 // router permite navegar entre pantallas.
 import { router } from 'expo-router';
-// Fragment agrupa sin caja; useMemo evita repetir cálculos si los datos no han cambiado; useState guarda si se ve la evolución.
-import { Fragment, useMemo, useState } from 'react';
+// useMemo evita repetir cálculos si los datos no han cambiado; useState guarda si se ve la evolución.
+import { useMemo, useState } from 'react';
 // Componentes básicos de React Native.
 import { Text, View } from 'react-native';
 
+// Sitio libre en la esquina de los bloques y animación de entrada.
+import { HuecoEsquina } from '@/compartido/componentes/HuecoEsquina';
+import { Aparecer } from '@/compartido/efectos/Aparecer';
 // Componentes compartidos.
 import { Boton } from '@/compartido/componentes/Boton';
 import { EstadoVacio } from '@/compartido/componentes/Listas';
@@ -77,8 +82,8 @@ import { TarjetaAccesoInversion } from '@/features/inversion/TarjetaAccesoInvers
 import { TarjetaAccesoAsistente } from '@/features/asistente/TarjetaAccesoAsistente';
 // Bloque de objetivos de ahorro.
 import { TarjetaObjetivosInicio } from '@/features/objetivos/TarjetaObjetivosInicio';
-// Diseño de Inicio (orden y bloques ocultos).
-import { bloquesVisibles, leerDiseno, type IdBloqueInicio } from './diseno';
+// Bloques en su orden, que se ordenan arrastrando.
+import { BloquesInicio } from './BloquesInicio';
 // Hoja «Personalizar Inicio» y cómo abrirla.
 import { HojaPersonalizarInicio } from './HojaPersonalizarInicio';
 import { abrirPersonalizarInicio } from './personalizar';
@@ -111,9 +116,6 @@ export default function PantallaInicio() {
   const baseReparto = useAlmacen((estado) => estado.baseReparto); // Base del reparto.
   const hayOtrosDatos = useAlmacen((estado) => estado.movimientos.length > 0 || estado.recurrentes.length > 0); // ¿Hay algo más guardado?
   const cargarDatosEjemplo = useAlmacen((estado) => estado.cargarDatosEjemplo); // Acción de datos de ejemplo.
-  const inicio = useAlmacen((estado) => estado.inicio); // Diseño de Inicio guardado.
-  // Bloques que se ven, en su orden.
-  const bloques = useMemo(() => bloquesVisibles(leerDiseno(inicio)), [inicio]);
 
   // Cuentas ordenadas de más a menos dinero, con su parte del total (solo se recalcula si cambian).
   const porciones = useMemo(() => repartoPorCuenta(cuentas), [cuentas]);
@@ -135,54 +137,49 @@ export default function PantallaInicio() {
     if (aceptado) cargarDatosEjemplo();
   }
 
-  // Dibuja un bloque de Inicio (null si no tiene nada que enseñar).
-  function bloque(id: IdBloqueInicio) {
-    // Según el bloque.
-    switch (id) {
-      // Dinero total y, si se ha abierto, su evolución.
-      case 'total':
-        return (
-          <Fragment key={id}>
-            <TarjetaTotal cuentas={cuentas} interesesMes={interesesMes} abierta={verEvolucion} onPress={() => setVerEvolucion((v) => !v)} />
-            {verEvolucion ? <TarjetaEvolucion cuentas={cuentas} /> : null}
-          </Fragment>
-        );
-      // Accesos rápidos: Gasto, Ingreso, Extracto y Más.
-      case 'accesos':
-        return <AccionesRapidas key={id} />;
-      // Tu mes: capacidad de gasto, ahorro e inversión.
-      case 'mes':
-        return <TarjetaCapacidades key={id} resumen={resumen} reparto={reparto} />;
-      // Tus cuentas: gráfico de anillo y fichas en un solo bloque.
-      case 'cuentas':
-        return <TarjetaCuentas key={id} porciones={porciones} hayDinero={hayDinero} onAbrir={abrirCuenta} onNueva={nuevaCuenta} />;
-      // Objetivos de ahorro más cercanos.
-      case 'objetivos':
-        return <TarjetaObjetivosInicio key={id} />;
-      // Baldosas: inversión y mercados, y el asistente.
-      case 'baldosas':
-        return (
-          <View key={id} style={estilos.baldosas}>
-            <TarjetaAccesoInversion />
-            <TarjetaAccesoAsistente />
-          </View>
-        );
-      // Recordatorio de cómo se actualizan los saldos.
-      case 'nota':
-        return (
-          <Text key={id} style={[texto.secundario, estilos.nota]}>
-            {t('Los saldos los pones tú: la app no se conecta a tu banco. Cada gasto o ingreso que apuntas actualiza su cuenta, y puedes corregir el saldo cuando quieras desde la cuenta.')}
-          </Text>
-        );
-      // Cualquier otro (no debería pasar): nada.
-      default:
-        return null;
-    }
-  }
+  // Contenido de cada bloque de Inicio (el orden y lo que se ve los decide BloquesInicio).
+  const contenidos = {
+    // Dinero total y, si se ha abierto, su evolución (que no lleva rayas: no deja hueco).
+    total: (
+      <>
+        <TarjetaTotal cuentas={cuentas} interesesMes={interesesMes} abierta={verEvolucion} onPress={() => setVerEvolucion((v) => !v)} />
+        {verEvolucion ? (
+          <HuecoEsquina.Provider value={0}>
+            <Aparecer>
+              <TarjetaEvolucion cuentas={cuentas} />
+            </Aparecer>
+          </HuecoEsquina.Provider>
+        ) : null}
+      </>
+    ),
+    // Accesos rápidos: Gasto, Ingreso, Extracto y Más.
+    accesos: <AccionesRapidas />,
+    // Tu mes: capacidad de gasto, ahorro e inversión.
+    mes: <TarjetaCapacidades resumen={resumen} reparto={reparto} />,
+    // Tus cuentas: gráfico de anillo y fichas en un solo bloque.
+    cuentas: <TarjetaCuentas porciones={porciones} hayDinero={hayDinero} onAbrir={abrirCuenta} onNueva={nuevaCuenta} />,
+    // Objetivos de ahorro más cercanos.
+    objetivos: <TarjetaObjetivosInicio />,
+    // Baldosas: inversión y mercados, y el asistente (las rayas van en la segunda).
+    baldosas: (
+      <View style={estilos.baldosas}>
+        <HuecoEsquina.Provider value={0}>
+          <TarjetaAccesoInversion />
+        </HuecoEsquina.Provider>
+        <TarjetaAccesoAsistente />
+      </View>
+    ),
+    // Recordatorio de cómo se actualizan los saldos.
+    nota: (
+      <Text style={[texto.secundario, estilos.nota]}>
+        {t('Los saldos los pones tú: la app no se conecta a tu banco. Cada gasto o ingreso que apuntas actualiza su cuenta, y puedes corregir el saldo cuando quieras desde la cuenta.')}
+      </Text>
+    ),
+  };
 
   // Dibujamos la pantalla.
   return (
-    <Pantalla centro={<LogoCabecera />} accion={<BotonModoPrivado />}>
+    <Pantalla centro={<LogoCabecera />} accion={<BotonModoPrivado />} cascadaPropia={cuentas.length > 0}>
       {/* Sin cuentas: el total, el mensaje de bienvenida y el asistente. Con cuentas: los bloques elegidos, en su orden. */}
       {cuentas.length === 0 ? (
         <>
@@ -210,10 +207,12 @@ export default function PantallaInicio() {
         </>
       ) : (
         <>
-          {/* Bloques elegidos, en su orden. */}
-          {bloques.map(bloque)}
-          {/* Enlace para personalizar Inicio. */}
-          <Boton titulo={t('Personalizar Inicio')} icono="options-outline" variante="texto" compacto onPress={abrirPersonalizarInicio} />
+          {/* Bloques elegidos, en su orden, que se arrastran por sus tres rayas. */}
+          <BloquesInicio contenidos={contenidos} totalAbierto={verEvolucion} />
+          {/* Enlace para personalizar Inicio (entra el último de la cascada). */}
+          <Aparecer retraso={210}>
+            <Boton titulo={t('Personalizar Inicio')} icono="options-outline" variante="texto" compacto onPress={abrirPersonalizarInicio} />
+          </Aparecer>
         </>
       )}
       {/* Hoja «Personalizar Inicio». */}
@@ -226,6 +225,6 @@ export default function PantallaInicio() {
 const useEstilos = crearEstilos(() => ({
   // Fila de las dos baldosas (cada una ocupa la mitad).
   baldosas: { flexDirection: 'row', gap: espacio.m },
-  // Nota final, centrada.
-  nota: { textAlign: 'center', paddingHorizontal: espacio.s },
+  // Nota final, centrada y con margen para las tres rayas.
+  nota: { textAlign: 'center', paddingHorizontal: espacio.l },
 }));

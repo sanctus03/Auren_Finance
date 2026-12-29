@@ -26,13 +26,15 @@
 //   const estilos = useEstilos();              // Estilos del componente (ver crearEstilos).
 // =============================================================================
 
-// StyleSheet crea estilos; useColorScheme dice si el móvil está en modo claro u oscuro; Platform distingue la web.
-import { Platform, StyleSheet, useColorScheme, type ViewStyle } from 'react-native';
+// StyleSheet crea estilos; Platform distingue la web.
+import { Platform, StyleSheet, type ViewStyle } from 'react-native';
 
 // Almacén de datos: ahí se guarda la apariencia elegida por el usuario.
 import { useAlmacen } from '@/datos/almacen';
 // Preferencia de transparencia (cristal o sólida).
 import { useEfectos } from './efectos/efectos';
+// Modo claro u oscuro del móvil. No se usa useColorScheme: en la web no relee el valor al volver a una pestaña oculta.
+import { useModoSistema } from './modoSistema';
 // Oscurecedor de colores (está con la geometría de los quesitos, que también lo usa).
 import { sombrear } from './componentes/geometria3d';
 
@@ -321,8 +323,8 @@ export function useTema(): Tema {
   useAlmacen((estado) => estado.idioma);
   // Transparencia elegida en Ajustes → Apariencia (cristal o sólida).
   const transparencia = useEfectos((estado) => estado.transparencia);
-  // Modo del móvil (o del navegador): 'light', 'dark' o null.
-  const modoSistema = useColorScheme();
+  // Modo del móvil (o del navegador): 'light' o 'dark'.
+  const modoSistema = useModoSistema();
   // Devolvemos el tema que toca (claro u oscuro, con cristal o sólido).
   return elegirTema(usarModoOscuro(apariencia, modoSistema), transparencia === 'cristal');
 }
