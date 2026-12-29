@@ -685,6 +685,8 @@ export function crearMotor({ servidor, cifrador, dispositivo, usuarioId, alCambi
           // Con valor: se pone.
           else datos[campo] = fuera[campo];
         }
+        // Una transferencia no puede quedar de una cuenta a ella misma: entonces, las dos de la otra versión.
+        if (conflicto.tipo === 'transferencia' && datos.desdeId && datos.desdeId === datos.hastaId) Object.assign(datos, { desdeId: fuera.desdeId, hastaId: fuera.hastaId });
         // Posición: la de la lápida si la hay; si no, al final.
         const orden = actual?.orden ?? estado?.base[clave]?.orden ?? dispositivo.ahora().getTime() * 1000;
         // Queda puesto.

@@ -1,20 +1,25 @@
 // =============================================================================
 // MOVIMIENTOS · CÁLCULOS
 // -----------------------------------------------------------------------------
-// Funciones para filtrar, agrupar y sumar los gastos e ingresos de un mes.
+// Funciones para filtrar, agrupar y sumar los gastos e ingresos de un mes. Al
+// agrupar por día se pueden añadir las transferencias entre cuentas, que se ven
+// en la lista pero no suman ni restan en ningún total.
 // =============================================================================
 
 // Importamos la función que saca el mes ('AAAA-MM') de una fecha.
 import { mesDeFecha } from '@/compartido/fechas';
 // Importamos el redondeo a céntimos.
 import { redondear } from '@/compartido/formato';
+// Tipo de las transferencias entre cuentas.
+import type { Transferencia } from '@/features/transferencias/tipos';
 // Importamos los tipos de datos de los movimientos.
 import type { Movimiento, TipoMovimiento } from './tipos';
 
 // Copia ordenada del más reciente al más antiguo (la lista original no se toca).
-export function ordenarPorFecha(movimientos: Movimiento[]): Movimiento[] {
+// Sirve para cualquier lista con fecha: movimientos, transferencias...
+export function ordenarPorFecha<T extends { fecha: string }>(lista: T[]): T[] {
   // Copiamos y damos la vuelta para que, dentro del mismo día, el último apuntado salga primero.
-  const copia = [...movimientos].reverse();
+  const copia = [...lista].reverse();
   // Ordenamos por fecha descendente; localeCompare compara textos ('2026-12-05' > '2026-12-01').
   return copia.sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
@@ -40,31 +45,43 @@ export function movimientosSueltos(movimientos: Movimiento[], tipo: TipoMovimien
   return movimientos.filter((movimiento) => movimiento.tipo === tipo && movimiento.recurrenteId === null);
 }
 
-// Agrupa movimientos por día para mostrarlos en la lista con un encabezado por fecha.
+// Un día de la lista de Movimientos.
+export interface GrupoDia {
+  fecha: string; // Día.
+  movimientos: Movimiento[]; // Gastos e ingresos del día.
+  transferencias: Transferencia[]; // Transferencias del día.
+  balance: number; // Ingresos menos gastos (las transferencias no cuentan).
+}
+
+// Agrupa movimientos y transferencias por día para mostrarlos en la lista con un encabezado por fecha.
 export function agruparPorDia(
   movimientos: Movimiento[], // Movimientos ya ordenados por fecha.
-): { fecha: string; movimientos: Movimiento[]; balance: number }[] {
-  // Aquí iremos construyendo los grupos.
-  const grupos: { fecha: string; movimientos: Movimiento[]; balance: number }[] = [];
+  transferencias: Transferencia[] = [], // Transferencias, también de la más reciente a la más antigua.
+): GrupoDia[] {
+  // Un grupo por fecha.
+  const grupos = new Map<string, GrupoDia>();
+  // Devuelve el grupo de una fecha (lo crea vacío si no existía).
+  const grupoDe = (fecha: string) => {
+    // El que ya hubiera.
+    let grupo = grupos.get(fecha);
+    // Si no lo hay, lo creamos.
+    if (!grupo) grupos.set(fecha, (grupo = { fecha, movimientos: [], transferencias: [], balance: 0 }));
+    // Lo devolvemos.
+    return grupo;
+  };
   // Recorremos los movimientos uno a uno.
   for (const movimiento of movimientos) {
-    // Miramos el último grupo creado.
-    const ultimo = grupos[grupos.length - 1];
+    // Grupo de su día.
+    const grupo = grupoDe(movimiento.fecha);
+    // Lo añadimos.
+    grupo.movimientos.push(movimiento);
     // Ingreso suma y gasto resta al balance del día.
-    const efecto = movimiento.tipo === 'ingreso' ? movimiento.importe : -movimiento.importe;
-    // Si el último grupo es del mismo día, añadimos el movimiento a ese grupo.
-    if (ultimo && ultimo.fecha === movimiento.fecha) {
-      // Lo añadimos a la lista del grupo.
-      ultimo.movimientos.push(movimiento);
-      // Y actualizamos el balance del día.
-      ultimo.balance = redondear(ultimo.balance + efecto);
-    } else {
-      // Si es un día nuevo, creamos un grupo nuevo con este movimiento.
-      grupos.push({ fecha: movimiento.fecha, movimientos: [movimiento], balance: redondear(efecto) });
-    }
+    grupo.balance = redondear(grupo.balance + (movimiento.tipo === 'ingreso' ? movimiento.importe : -movimiento.importe));
   }
-  // Devolvemos todos los grupos.
-  return grupos;
+  // Las transferencias se apuntan en su día, sin tocar el balance.
+  for (const transferencia of transferencias) grupoDe(transferencia.fecha).transferencias.push(transferencia);
+  // Del día más reciente al más antiguo.
+  return [...grupos.values()].sort((a, b) => b.fecha.localeCompare(a.fecha));
 }
 
 // Calcula cuánto se ha gastado en cada categoría y qué parte del total supone.
@@ -187,22 +204,27 @@ export function textoComparable(texto: string): string {
   return texto.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
 }
 
+// ¿Aparece cada palabra buscada en alguno de los textos o en el importe? (da igual el orden).
+export function coincidenPalabras(busqueda: string, partes: string[], importe: number): boolean {
+  // Palabras buscadas, ya preparadas.
+  const palabras = textoComparable(busqueda).split(' ').filter(Boolean);
+  // Sin nada escrito, todo coincide.
+  if (palabras.length === 0) return true;
+  // Importe en dos formatos ("12.5" y "12,50") para poder buscar por cantidad.
+  const cifras = `${importe} ${importe.toFixed(2).replace('.', ',')}`;
+  // Todo el texto donde buscar, preparado.
+  const donde = textoComparable([...partes, cifras].join(' '));
+  // Cada palabra debe estar en algún sitio.
+  return palabras.every((palabra) => donde.includes(palabra));
+}
+
 // ¿El movimiento coincide con lo buscado? Mira la nota, la categoría, la cuenta y el importe.
-// Cada palabra buscada tiene que aparecer en alguno de esos datos (da igual el orden).
 export function coincideBusqueda(
   movimiento: Movimiento, // Movimiento a revisar.
   busqueda: string, // Texto escrito en el buscador.
   nombreCategoria: string, // Nombre de su categoría.
   nombreCuenta: string, // Nombre de su cuenta ('' si no tiene).
 ): boolean {
-  // Palabras buscadas, ya preparadas.
-  const palabras = textoComparable(busqueda).split(' ').filter(Boolean);
-  // Sin nada escrito, todo coincide.
-  if (palabras.length === 0) return true;
-  // Importe en dos formatos ("12.5" y "12,50") para poder buscar por cantidad.
-  const importe = `${movimiento.importe} ${movimiento.importe.toFixed(2).replace('.', ',')}`;
-  // Todo el texto donde buscar, preparado.
-  const donde = textoComparable([movimiento.nota, nombreCategoria, nombreCuenta, importe].join(' '));
-  // Cada palabra debe estar en algún sitio.
-  return palabras.every((palabra) => donde.includes(palabra));
+  // Sus datos donde buscar.
+  return coincidenPalabras(busqueda, [movimiento.nota, nombreCategoria, nombreCuenta], movimiento.importe);
 }

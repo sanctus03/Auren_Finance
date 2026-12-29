@@ -62,6 +62,19 @@ export const NOVEDADES: readonly Novedad[] = [
       t('Para consultar precios solo se envían ISIN o símbolos y la moneda, nunca tus importes.'), // Privacidad.
     ],
   },
+  {
+    numero: 4, // Transferencias entre cuentas.
+    version: '2.2.0', // Versión.
+    fecha: '2026-12-29', // Día.
+    titulo: () => t('Transferencias entre tus cuentas'), // Título.
+    cambios: () => [
+      t('Pasa dinero de una cuenta a otra: se resta de una y se suma a la otra.'), // Qué hace.
+      t('Está en el botón +, en «Transferencia», y dentro de cada cuenta.'), // Dónde está.
+      t('No cuenta como gasto ni como ingreso, así que tus resúmenes no cambian.'), // Totales.
+      t('Las verás en Movimientos y en cada cuenta, y puedes editarlas o eliminarlas.'), // Historial.
+      t('Para verlas en tus otros dispositivos, recarga o actualiza la app en ellos.'), // Sincronización.
+    ],
+  },
 ];
 
 // El número de la más nueva.

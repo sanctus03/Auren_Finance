@@ -6,7 +6,7 @@ Este documento es el contrato de la sincronización (desde la 2.0): qué hace ca
 
 `src/compartido/entorno.ts` reúne todo lo que cambia con `EXPO_PUBLIC_ENTORNO=prueba`: nombres de almacenamiento, cerrojo, caché del service worker y nombre de la app. Las dos comparten dominio y proyecto de Supabase, así que la de prueba no tiene Dropbox y envía a Supabase el correo con `+prueba` antes de la `@` (en pantalla se ve el normal): son cuentas distintas. Sin la variable, los nombres son los de siempre de la app real.
 
-En un dispositivo que ya tenía datos, al actualizar se pide entrar o crear una cuenta (con la opción de guardar antes una copia); la primera vez se hace una copia previa y se sube todo. La versión de datos es la 8 (la 7 añadió `conflictos`; la 8, `posiciones` y los precios).
+En un dispositivo que ya tenía datos, al actualizar se pide entrar o crear una cuenta (con la opción de guardar antes una copia); la primera vez se hace una copia previa y se sube todo. La versión de datos es la 9 (la 7 añadió `conflictos`; la 8, `posiciones` y los precios; la 9, `transferencias`).
 
 ## La idea en una frase
 
@@ -30,6 +30,7 @@ Cada cosa que guardas (una cuenta, un movimiento, un objetivo…) es un **regist
 | `recurrente` | id | el ingreso mensual o gasto fijo |
 | `objetivo` | id | el objetivo |
 | `posicion` | id | la inversión (fondo, acción…) de una cuenta, con `nombreInforme` (opcional: cómo venía en el PDF importado) |
+| `transferencia` | id de la transferencia | la transferencia entre dos cuentas (`importe`, `fecha`, `desdeId`, `hastaId`, `nota`) |
 | `categoria` | id | la categoría propia |
 | `presupuesto` | `categoriaId` | el límite |
 | `ignorada` | la clave descartada | `{ clave }` |
@@ -42,7 +43,7 @@ No se sincronizan (son de cada dispositivo): apariencia, idioma, diseño de Inic
 
 ### El saldo
 
-`saldo` se puede cambiar desde dos dispositivos a la vez con dos gastos distintos, así que **no viaja**. Viaja `saldoInicial = saldo − Σ efecto(movimientos de la cuenta)`, que no cambia al apuntar, editar o borrar movimientos; solo cuando se escribe el saldo a mano o se importa un extracto. Al recibir: `saldo = saldoInicial + Σ efecto`. El efecto es el de `aplicarMovimientoACuentas`: +importe si es ingreso, −importe si es gasto, 0 si `origen === 'extracto'` o no hay `cuentaId`. Se suma en céntimos enteros (`Math.round(importe * 100)`).
+`saldo` se puede cambiar desde dos dispositivos a la vez con dos gastos distintos, así que **no viaja**. Viaja `saldoInicial = saldo − Σ efecto(movimientos de la cuenta) − Σ efecto(transferencias de la cuenta)`, que no cambia al apuntar, editar o borrar movimientos ni transferencias; solo cuando se escribe el saldo a mano o se importa un extracto. Al recibir: `saldo = saldoInicial + Σ efecto` (de las dos cosas). El efecto lo decide solo `cuentas/efectos.ts` (también para el almacén): +importe si es ingreso, −importe si es gasto, 0 si `origen === 'extracto'` o no hay `cuentaId`. Una transferencia resta su importe en `desdeId` y lo suma en `hastaId` (nada si los dos son la misma cuenta). Se suma en céntimos enteros (`Math.round(importe * 100)`).
 
 ### Lo que la app crea sola
 
@@ -78,7 +79,9 @@ Excepciones automáticas, sin preguntar:
 | `posicion.valorReferencia` + `fechaReferencia` | juntos, los del lado con `fechaReferencia` mayor (a igualdad, el remoto) |
 | `posicion.participaciones` (+ `estimadas`) que en la base no se sabían (`null`) y los dos han fijado | las del servidor |
 
-Después de aplicar **todas** las páginas de una bajada se normaliza: `cuentaId` o `recurrenteId` que ya no existen pasan a `null`, una categoría propia borrada pasa a `otros-gastos` u `otros-ingresos` y una inversión cuya cuenta no existe se quita.
+En una `transferencia`, `desdeId` y `hastaId` se fusionan cada uno por su lado; si el resultado quedara de una cuenta a ella misma, se ponen los dos del servidor y los dos cuentan como conflicto (al recuperar la otra versión pasa igual: se ponen sus dos cuentas).
+
+Después de aplicar **todas** las páginas de una bajada se normaliza: `cuentaId` o `recurrenteId` que ya no existen pasan a `null`, una categoría propia borrada pasa a `otros-gastos` u `otros-ingresos`, una inversión cuya cuenta no existe se quita y el lado de una transferencia cuya cuenta no existe pasa a `null` (sin ninguna cuenta, la transferencia se quita).
 
 ## Motor
 
@@ -114,7 +117,7 @@ Un ciclo:
 
 ### La subida va por dependencias
 
-Los cambios se suben en este orden: conflictos nuevos (así el aviso nunca llega después del cambio), cuentas y categorías, fijos, el resto; después los borrados al revés (primero lo que usa a otros, al final lo usado) y por último los conflictos resueltos. Así, si la subida se corta entre dos lotes, los demás dispositivos no reciben un movimiento que apunte a una cuenta que aún no existe.
+Los cambios se suben en este orden: conflictos nuevos (así el aviso nunca llega después del cambio), cuentas y categorías, fijos, el resto (movimientos, transferencias…); después los borrados al revés (primero lo que usa a otros, al final lo usado) y por último los conflictos resueltos. Así, si la subida se corta entre dos lotes, los demás dispositivos no reciben un movimiento que apunte a una cuenta que aún no existe.
 
 Las peticiones no se reintentan dentro de la librería (`db.retry: false`): sin internet se sabe al momento y los reintentos son solo los del planificador.
 
@@ -189,6 +192,7 @@ Al entrar en un dispositivo que ya tiene datos sin sincronizar:
    - cuentas: mismo IBAN; si alguna no tiene IBAN, mismo tipo, nombre y banco (sin mayúsculas, acentos ni espacios de más);
    - categorías, recurrentes y objetivos: mismo nombre y tipo (más importe y día en los recurrentes; más meta en los objetivos);
    - movimientos: mismos tipo, fecha, importe, cuenta (ya emparejada) y nota; se emparejan **de uno en uno**, así dos cafés iguales el mismo día siguen siendo dos;
+   - transferencias: misma fecha, importe, cuentas de origen y destino (ya emparejadas) y nota, también de una en una;
    - inversiones: misma cuenta (ya emparejada) y mismo ISIN o símbolo; si no, mismo nombre en el informe importado; si ninguna tiene código, mismo nombre.
 3. Se enseña el resumen (nuevos aquí, ya estaban, solo en la nube) y se elige **Unir y subir** o **Usar solo lo de la nube**.
 4. Lo emparejado adopta el id de la nube; el resto se sube.
@@ -199,6 +203,8 @@ Al entrar en un dispositivo que ya tiene datos sin sincronizar:
 
 ## Límites conocidos
 
+- Al borrar las dos cuentas de una transferencia, desaparece sin aviso.
+- Una versión anterior a la 2.2 no ve las transferencias: sus saldos salen sin ellas. No cambia nada al sincronizar, pero si allí se escribe el saldo a mano o se importa un extracto, al actualizarse la transferencia se sumará encima de ese saldo.
 - Al borrar una cuenta se borran sus inversiones. Si otro dispositivo, sin conexión, había añadido una inversión a esa cuenta, se quita sin aviso (un movimiento, en cambio, se queda sin cuenta).
 - Si se borra la cuenta en Supabase y se crea otra, los movimientos no se vuelven a enlazar solos con la nueva.
 - Si importas el mismo extracto en dos dispositivos a la vez y sin conexión, los movimientos salen duplicados.

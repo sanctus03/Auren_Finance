@@ -9,7 +9,7 @@ Un **movimiento** es cualquier gasto o ingreso concreto: la compra del supermerc
 | `tipos.ts` | Define un `Movimiento`: tipo, importe, fecha, categoría, cuenta, nota y si viene de un ingreso/gasto fijo. |
 | `categorias.ts` | Lista de categorías de gasto e ingreso con su icono y color. Para añadir una, copia una línea. |
 | `calculos.ts` | Filtrar por mes, agrupar por día, sumar importes, totales por categoría, los sectores del gráfico circular y los totales de cada día del calendario. |
-| `calculos.test.ts` | Pruebas automáticas de los totales por categoría, de los sectores del gráfico y del calendario. |
+| `calculos.test.ts` | Pruebas automáticas de los totales por categoría, de los sectores del gráfico, del calendario, del buscador y de los días de la lista. |
 | `PantallaMovimientos.tsx` | Pestaña **Movimientos** (reordenada en la 1.6.5): arriba el periodo (ruedas estilo iPhone), los totales del periodo, el calendario, el **buscador** (nota, categoría, cuenta o importe) con los filtros, el historial del periodo agrupado por días y, al final, la tarjeta de **Categorías** propias (ver `src/features/categorias`). El botón **+** abre el menú «¿Qué quieres apuntar?» (ver `src/features/apuntar`). |
 | `TarjetaGastosCategoria.tsx` | Tarjeta **¿En qué se va tu dinero?**: gráfico circular con los gastos por categoría y su leyenda. La usa la pestaña Resumen para el periodo elegido. |
 | `CalendarioMes.tsx` | Tarjeta **Calendario**: cada día con lo que entró (verde) y salió (rojo); cuanto más gasto, más rojo. Si el periodo tiene varios meses, unas píldoras eligen cuál se ve. |
@@ -50,3 +50,7 @@ Desde la versión 1.6 las categorías propias se crean, editan y borran **aquí*
 - **Tickets adjuntos**: en el formulario de un gasto o ingreso se pueden guardar hasta 3 fotos del ticket o la factura, cifradas (ver [`../tickets`](../tickets/README.md)). Al guardar, primero se cifran las fotos nuevas y después se guarda el movimiento con sus ids (`tickets`). En la lista, los movimientos con foto llevan un icono de ticket.
 - **Avisos de presupuesto**: arriba de la pestaña, un aviso por cada categoría que llega al 80 % de su límite del mes o se pasa (ver [`../presupuestos`](../presupuestos/README.md)).
 - **Modo privado**: con el modo privado, también las casillas del calendario muestran «••••».
+
+## Transferencias (2.2)
+
+El historial mezcla las [transferencias entre cuentas](../transferencias/README.md) con los gastos e ingresos: salen en su día, se pueden buscar y, si hay alguna, el filtro **Traspasos** las enseña solas. No cuentan en los totales, en el balance del día ni en el calendario.

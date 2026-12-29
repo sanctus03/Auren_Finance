@@ -114,6 +114,7 @@ export default function PantallaImportarExtracto() {
   const cuentas = useAlmacen((estado) => estado.cuentas); // Cuentas.
   const movimientos = useAlmacen((estado) => estado.movimientos); // Movimientos.
   const recurrentes = useAlmacen((estado) => estado.recurrentes); // Fijos.
+  const transferencias = useAlmacen((estado) => estado.transferencias); // Transferencias entre cuentas.
   const importarMovimientos = useAlmacen((estado) => estado.importarMovimientos); // Acción de importar.
   const deshacerImportacion = useAlmacen((estado) => estado.deshacerImportacion); // Acción de deshacer.
   const cambiarMes = useAlmacen((estado) => estado.cambiarMes); // Cambiar el mes que se ve.
@@ -157,8 +158,8 @@ export default function PantallaImportarExtracto() {
   const filas = useMemo(() => aplicarCambios(analisis?.movimientos ?? [], cambios), [analisis, cambios]);
   // Qué pasa con cada fila (nuevo, ya apuntado, fijo o traspaso).
   const coincidencias = useMemo(
-    () => buscarCoincidencias(filas, movimientos, recurrentes, cuenta, cuentas), // Comparación.
-    [filas, movimientos, recurrentes, cuenta, cuentas], // Datos de los que depende.
+    () => buscarCoincidencias(filas, movimientos, recurrentes, cuenta, cuentas, transferencias), // Comparación.
+    [filas, movimientos, recurrentes, cuenta, cuentas, transferencias], // Datos de los que depende.
   );
   // ¿Se añade la fila? Lo que diga el usuario o, si no ha dicho nada, lo de por defecto.
   const incluida = (id: string) => cambios[id]?.incluir ?? incluidaPorDefecto(coincidencias[id]);
@@ -177,6 +178,7 @@ export default function PantallaImportarExtracto() {
           recurrentes, // Fijos.
           cuentas, // Cuentas.
           existentes: movimientos, // Lo que ya hay.
+          transferencias, // Transferencias apuntadas.
           cuentaId: cuenta, // Cuenta del extracto.
           saldoFinal: analisis.saldoFinal, // Saldo final del extracto.
           hasta: analisis.hasta, // Último día del extracto.
@@ -217,6 +219,7 @@ export default function PantallaImportarExtracto() {
       recurrentes, // Fijos.
       cuentas, // Cuentas.
       existentes: movimientos, // Lo que ya hay.
+      transferencias, // Transferencias apuntadas.
       cuentaId: idCuenta, // Cuenta del extracto.
       saldoFinal: resultado.saldoFinal, // Saldo final del extracto.
       hasta: resultado.hasta, // Último día del extracto.
@@ -275,7 +278,7 @@ export default function PantallaImportarExtracto() {
       if (revisar || resultado.movimientos.length === 0) return setFase('revision');
       // Si no, añadimos ya: comparamos con lo que hay y añadimos lo de por defecto.
       const idCuenta = usada === '' ? null : usada;
-      const todas = buscarCoincidencias(resultado.movimientos, movimientos, recurrentes, idCuenta, cuentas);
+      const todas = buscarCoincidencias(resultado.movimientos, movimientos, recurrentes, idCuenta, cuentas, transferencias);
       anadir(
         resultado.movimientos.filter((f) => incluidaPorDefecto(todas[f.id])), // Filas que se añaden.
         todas, // Coincidencias.

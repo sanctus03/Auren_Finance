@@ -22,6 +22,8 @@ import type { CambioCuentaExtracto } from '@/datos/almacen';
 import type { Cuenta } from '@/features/cuentas/tipos';
 // Tipos de los movimientos.
 import type { Movimiento, TipoMovimiento } from '@/features/movimientos/tipos';
+// Tipo de las transferencias entre cuentas.
+import type { Transferencia } from '@/features/transferencias/tipos';
 // Tipo Recurrente (ingresos mensuales y gastos fijos).
 import type { Recurrente } from '@/features/plan-mensual/tipos';
 // Comparación con lo que ya hay y creación de los movimientos.
@@ -73,6 +75,7 @@ export interface DatosImportacion {
   recurrentes: Recurrente[]; // Ingresos mensuales y gastos fijos (para enlazar los pagos de fijos).
   cuentas: Cuenta[]; // Cuentas de la app.
   existentes: Movimiento[]; // Movimientos que ya hay en la app.
+  transferencias?: Transferencia[]; // Transferencias entre cuentas ya apuntadas.
   cuentaId: string | null; // Cuenta del extracto (null si no hay ninguna).
   saldoFinal: number | null; // Saldo final del extracto (si lo trae).
   hasta: string | null; // Último día del extracto.
@@ -103,7 +106,7 @@ export function prepararImportacion(datos: DatosImportacion): PlanImportacion {
   const cuentaAnterior = datos.cuentas.find((c) => c.id === datos.cuentaId) ?? null;
   // Saldo nuevo de la cuenta (con el del banco, sumando lo añadido o sin tocar si el extracto es antiguo).
   const saldo = cuentaAnterior
-    ? saldoTrasImportar(cuentaAnterior, datos.saldoFinal, datos.hasta, movimientos, datos.existentes, datos.hoy)
+    ? saldoTrasImportar(cuentaAnterior, datos.saldoFinal, datos.hasta, movimientos, datos.existentes, datos.hoy, datos.transferencias)
     : null;
   // Cómo queda la cuenta: saldo nuevo, número e IBAN del extracto y fecha del extracto.
   const cambioCuenta: CambioCuentaExtracto | undefined =

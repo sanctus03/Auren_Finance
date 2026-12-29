@@ -10,6 +10,9 @@
 
 // Efecto de un movimiento en el saldo (el de la app).
 import { aplicarMovimientoACuentas } from '@/features/cuentas/calculos';
+// Transferencias: cómo cambian los saldos y qué pasa sin una cuenta.
+import { aplicarTransferenciaACuentas, efectoEnCuenta, sinCuentas } from '@/features/transferencias/calculos';
+import type { Transferencia } from '@/features/transferencias/tipos';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
 // Reparto inicial.
@@ -17,14 +20,16 @@ import { seccionesBasicas } from '@/features/reparto/tipos';
 // El motor.
 import { crearMotor, type MotorSync } from './motor';
 // Utilidades de registros.
-import { aRegistros, canonico, centimos, claveDe, efectoCentimos } from './registros';
+import { aRegistros, canonico, claveDe } from './registros';
+// Importes en céntimos y efecto de cada movimiento.
+import { centimos, efectoDeMovimiento } from '@/features/cuentas/efectos';
 // Servidor y cifrador en memoria.
 import { cifradorClaro, ServidorEnMemoria } from './servidorEnMemoria';
 // Tipos.
 import { ErrorSinConexion, type Conflicto, type DatosSincronizables, type Dispositivo, type Registro, type Servidor } from './tipos';
 
 // Datos vacíos de una app recién instalada.
-const vacios = (): DatosSincronizables => ({ cuentas: [], movimientos: [], recurrentes: [], objetivos: [], posiciones: [], categoriasPropias: [], presupuestos: [], suscripcionesIgnoradas: [], reparto: seccionesBasicas(70, 20, 10), baseReparto: 'ingresos', moneda: 'EUR', conflictos: [] });
+const vacios = (): DatosSincronizables => ({ cuentas: [], movimientos: [], recurrentes: [], objetivos: [], posiciones: [], transferencias: [], categoriasPropias: [], presupuestos: [], suscripcionesIgnoradas: [], reparto: seccionesBasicas(70, 20, 10), baseReparto: 'ingresos', moneda: 'EUR', conflictos: [] });
 
 // Generador de azar con semilla (mulberry32).
 function azarDe(semilla: number): () => number {
@@ -54,10 +59,11 @@ interface Libro {
   saldoInicial: Map<string, number>; // Saldo con el que se creó cada cuenta (céntimos).
   conflictos: number; // Conflictos vistos.
   cuentaDe: Map<string, string>; // Cuenta de cada texto de una inversión.
+  cuentasDe: Map<string, string[]>; // Las dos cuentas de cada texto de una transferencia.
 }
 
 // Campo de texto que se sigue en cada tipo.
-const TEXTO: Record<string, 'nombre' | 'nota'> = { cuenta: 'nombre', movimiento: 'nota', recurrente: 'nombre', objetivo: 'nombre', posicion: 'nombre', categoria: 'nombre' };
+const TEXTO: Record<string, 'nombre' | 'nota'> = { cuenta: 'nombre', movimiento: 'nota', recurrente: 'nombre', objetivo: 'nombre', posicion: 'nombre', transferencia: 'nota', categoria: 'nombre' };
 
 // Error de apagón.
 class Apagon extends Error {}
@@ -228,7 +234,7 @@ class Simulacion {
   reloj = 1_800_000_000; // Segundos.
   contador = 0; // Ids y textos.
   aparatos: Aparato[]; // Los tres.
-  libro: Libro = { escritos: new Set(), superados: new Set(), enConflicto: new Set(), borradas: new Set(), recreadas: new Set(), saldosTocados: new Set(), saldoInicial: new Map(), conflictos: 0, cuentaDe: new Map() }; // Anotaciones.
+  libro: Libro = { escritos: new Set(), superados: new Set(), enConflicto: new Set(), borradas: new Set(), recreadas: new Set(), saldosTocados: new Set(), saldoInicial: new Map(), conflictos: 0, cuentaDe: new Map(), cuentasDe: new Map() }; // Anotaciones.
   private quieto = false; // En la fase final no hay interrupciones.
   lote: number; // Tamaño de las subidas (a veces pequeñísimo, para partirlas).
   pagina: number; // Tamaño de las páginas de bajada.
@@ -292,6 +298,16 @@ class Simulacion {
     return nuevo;
   }
 
+  // Texto de una transferencia: además se anotan sus dos cuentas.
+  private textoTransferencia(a: Aparato, lados: (string | null)[], anterior?: string): string {
+    // Texto nuevo.
+    const nuevo = this.texto(a, anterior);
+    // Sus cuentas.
+    this.libro.cuentasDe.set(nuevo, lados.filter((id): id is string => id !== null));
+    // Devolvemos.
+    return nuevo;
+  }
+
   // Texto de una inversión: además se anota de qué cuenta es.
   private textoInversion(a: Aparato, cuentaId: string, anterior?: string): string {
     // Texto nuevo.
@@ -329,6 +345,22 @@ class Simulacion {
     else d.movimientos = [...d.movimientos, nuevo];
   }
 
+  // Apunta, edita o borra una transferencia como lo hace la app.
+  private transferencia(a: Aparato, nueva: Transferencia | null, anterior?: Transferencia): void {
+    // Datos.
+    const d = a.memoria;
+    // Deshacemos la anterior.
+    if (anterior) d.cuentas = aplicarTransferenciaACuentas(d.cuentas, anterior, -1);
+    // Aplicamos la nueva.
+    if (nueva) d.cuentas = aplicarTransferenciaACuentas(d.cuentas, nueva, 1);
+    // Lista.
+    if (!nueva) d.transferencias = d.transferencias.filter((x) => x.id !== anterior?.id);
+    // Sustitución.
+    else if (anterior) d.transferencias = d.transferencias.map((x) => (x.id === anterior.id ? nueva : x));
+    // Alta.
+    else d.transferencias = [...d.transferencias, nueva];
+  }
+
   // Una acción del usuario al azar.
   editar(a: Aparato): void {
     // Solo uno edita en algunas pruebas.
@@ -347,8 +379,12 @@ class Simulacion {
     const cat = this.uno(d.categoriasPropias);
     // Inversión.
     const inv = this.uno(d.posiciones);
+    // Transferencia.
+    const paso = this.uno(d.transferencias);
+    // Otra cuenta distinta de la primera.
+    const otra = this.uno(d.cuentas.filter((c) => c.id !== cuenta?.id));
     // Acción.
-    switch (this.n(23)) {
+    switch (this.n(26)) {
       // Alta de cuenta.
       case 0: {
         // Cuenta nueva.
@@ -397,6 +433,12 @@ class Simulacion {
           for (const p of d.posiciones.filter((p) => p.cuentaId === cuenta.id)) this.borrado(a, claveDe({ tipo: 'posicion', id: p.id }), p.nombre);
           // Fuera.
           d.posiciones = d.posiciones.filter((p) => p.cuentaId !== cuenta.id);
+          // Sus transferencias pierden ese lado; las que se quedan sin ninguno desaparecen.
+          const quedan = sinCuentas(d.transferencias, (id) => id !== cuenta.id);
+          // Anotadas las que desaparecen.
+          for (const x of d.transferencias) if (!quedan.some((y) => y.id === x.id)) this.borrado(a, claveDe({ tipo: 'transferencia', id: x.id }), x.nota);
+          // Fuera.
+          d.transferencias = quedan;
         }
         // Fin del borrado.
         break;
@@ -601,6 +643,38 @@ class Simulacion {
         }
         // Fin del borrado.
         break;
+      // Transferencia nueva.
+      case 23:
+        // Entre dos cuentas distintas.
+        if (cuenta && otra) this.transferencia(a, { id: `t${this.contador++}`, importe: (1 + this.n(5000)) / 100, fecha: '2026-12-10', desdeId: cuenta.id, hastaId: otra.id, nota: this.textoTransferencia(a, [cuenta.id, otra.id]) });
+        // Fin del alta.
+        break;
+      // Edición de transferencia: importe, nota, cuentas o intercambio.
+      case 24:
+        // Editar una.
+        if (paso) {
+          // ¿Se intercambian, se cambia el destino o se quedan?
+          const suerte = this.azar();
+          // Cuentas nuevas.
+          const lados = suerte < 0.2 ? { desdeId: paso.hastaId, hastaId: paso.desdeId } : suerte < 0.5 && cuenta && cuenta.id !== paso.desdeId ? { hastaId: cuenta.id } : {};
+          // Con las cuentas cambiadas.
+          const cambiada = { ...paso, ...lados, importe: (1 + this.n(5000)) / 100 };
+          // Cambio.
+          this.transferencia(a, { ...cambiada, nota: this.textoTransferencia(a, [cambiada.desdeId, cambiada.hastaId], paso.nota) }, paso);
+        }
+        // Fin de la edición.
+        break;
+      // Borrado de transferencia.
+      case 25:
+        // Borrar una.
+        if (paso) {
+          // Anotado.
+          this.borrado(a, claveDe({ tipo: 'transferencia', id: paso.id }), paso.nota);
+          // Fuera.
+          this.transferencia(a, null, paso);
+        }
+        // Fin del borrado.
+        break;
       // El resto de números no hace nada.
       default:
         // Fin.
@@ -719,11 +793,13 @@ class Simulacion {
     // Saldo = saldo inicial + efectos.
     for (const c of d.cuentas) {
       // Efectos.
-      const suma = d.movimientos.filter((m) => m.cuentaId === c.id).reduce((s, m) => s + efectoCentimos(m), 0);
+      const suma = d.movimientos.filter((m) => m.cuentaId === c.id).reduce((s, m) => s + efectoDeMovimiento(m), 0);
+      // Más lo que entra y sale por transferencias.
+      const pasos = d.transferencias.reduce((s, x) => s + efectoEnCuenta(x, c.id), 0);
       // Saldo inicial del servidor.
       const inicial = centimos(enServidor.get(`cuenta:${c.id}`)?.datos?.saldoInicial as number);
       // Cuadra.
-      expect(centimos(c.saldo)).toBe(inicial + suma);
+      expect(centimos(c.saldo)).toBe(inicial + suma + pasos);
       // Y si nadie escribió el saldo, el inicial es el de creación.
       if (!this.libro.saldosTocados.has(c.id)) expect(inicial).toBe(this.libro.saldoInicial.get(c.id));
     }
@@ -736,8 +812,10 @@ class Simulacion {
     // LÍMITE CONOCIDO del diseño: una inversión cuya cuenta se ha borrado se quita sin aviso (también la creada
     // en otro aparato que aún no lo sabía).
     const sinCuenta = (v: string): boolean => this.libro.borradas.has(`cuenta:${this.libro.cuentaDe.get(v)}`);
+    // LÍMITE CONOCIDO: una transferencia cuyas dos cuentas se han borrado desaparece sin aviso.
+    const sinNinguna = (v: string): boolean => this.libro.cuentasDe.get(v)?.every((id) => this.libro.borradas.has(`cuenta:${id}`)) ?? false;
     // Sin justificar.
-    expect([...this.libro.escritos].filter((v) => !vivos.has(v) && !this.libro.superados.has(v) && !this.libro.enConflicto.has(v) && !sinCuenta(v))).toEqual([]);
+    expect([...this.libro.escritos].filter((v) => !vivos.has(v) && !this.libro.superados.has(v) && !this.libro.enConflicto.has(v) && !sinCuenta(v) && !sinNinguna(v))).toEqual([]);
   }
 }
 

@@ -51,6 +51,8 @@ export function datosDestino(destino: Destino): DatosDestino {
       return { titulo: t('Nuevo gasto'), ruta: { pathname: '/movimiento/[id]', params: { id: 'nuevo', tipo: 'gasto' } }, pestana: false }; // Gasto.
     case 'nuevoIngreso':
       return { titulo: t('Nuevo ingreso'), ruta: { pathname: '/movimiento/[id]', params: { id: 'nuevo', tipo: 'ingreso' } }, pestana: false }; // Ingreso.
+    case 'nuevaTransferencia':
+      return { titulo: t('Nueva transferencia'), ruta: { pathname: '/transferencia/[id]', params: { id: 'nueva' } }, pestana: false }; // Transferencia.
     case 'nuevoFijo':
       return { titulo: t('Añadir gasto fijo'), ruta: { pathname: '/recurrente/[id]', params: { id: 'nuevo', tipo: 'gasto' } }, pestana: false }; // Gasto fijo.
     case 'nuevoIngresoMensual':

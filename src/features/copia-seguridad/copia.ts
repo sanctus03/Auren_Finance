@@ -15,6 +15,7 @@
 // los presupuestos, el diseño de Inicio, el modo privado y las FOTOS de los
 // tickets (dentro del bloque cifrado, como todo lo demás).
 // Desde la 2.1 (formato 5), además, las inversiones de las carteras.
+// Desde la 2.2 (formato 6), además, las transferencias entre cuentas.
 // =============================================================================
 
 // Lista de monedas válidas.
@@ -37,6 +38,8 @@ import type { Recurrente } from '@/features/plan-mensual/tipos';
 import { leerDiseno } from '@/features/inicio/diseno';
 // Tipos de los objetivos y su galería de iconos.
 import { ICONOS_OBJETIVO, LARGO_NOMBRE_OBJETIVO, META_MAXIMA, type Objetivo } from '@/features/objetivos/tipos';
+// Tipo de las transferencias entre cuentas.
+import type { Transferencia } from '@/features/transferencias/tipos';
 // Tipo de los presupuestos por categoría.
 import type { Presupuesto } from '@/features/presupuestos/tipos';
 // Fotos de los tickets: tipo, comprobaciones y límites.
@@ -59,8 +62,9 @@ const PREFIJO_ARCHIVO = 'auren-finance';
 // la 3 añade el idioma y el cifrado con contraseña; la 4 (app 1.7), los objetivos, los
 // presupuestos, el diseño de Inicio, el modo privado y las fotos de los tickets.
 // La 5 (app 2.1), las inversiones de las carteras.
+// La 6 (app 2.2), las transferencias entre cuentas.
 // Las copias de las versiones anteriores se siguen pudiendo recuperar (se adaptan solas).
-export const VERSION_COPIA = 5;
+export const VERSION_COPIA = 6;
 // Contexto del cifrado de las copias (un archivo cifrado para otra cosa no sirve como copia).
 const CONTEXTO_COPIA = 'auric-copia-v1';
 // Tamaño máximo de un archivo de copia (80 millones de caracteres, unas 300 fotos de tickets):
@@ -121,6 +125,7 @@ export function crearTextoCopia(datos: DatosGuardados, ahora: Date, adjuntos: Ad
       inicio: datos.inicio, // Diseño de Inicio.
       privadoAlAbrir: datos.privadoAlAbrir, // Modo privado al abrir.
       posiciones: datos.posiciones, // Inversiones (los precios de mercado no van en la copia).
+      transferencias: datos.transferencias, // Transferencias entre cuentas.
     },
     adjuntos, // Fotos de los tickets.
   };
@@ -336,6 +341,22 @@ function limpiarPosicion(p: Record<string, unknown>, cuentas: Set<string>): Posi
   return posicion;
 }
 
+// Transferencia limpia (null si le falta algo imprescindible: entonces se descarta).
+function limpiarTransferencia(x: Record<string, unknown>, cuentas: Set<string>): Transferencia | null {
+  // Imprescindible: un importe mayor que 0 y una fecha válida.
+  if (!esNumero(x.importe) || x.importe <= 0 || !esFecha(x.fecha)) return null;
+  // Cada lado: una cuenta de la copia o ninguna.
+  const lado = (valor: unknown): string | null => (typeof valor === 'string' && cuentas.has(valor) ? valor : null);
+  // Origen.
+  const desdeId = lado(x.desdeId);
+  // Destino.
+  const hastaId = lado(x.hastaId);
+  // Sin ninguna cuenta, o de una a ella misma: fuera.
+  if (desdeId === hastaId) return null;
+  // Transferencia limpia.
+  return { id: x.id as string, importe: x.importe, fecha: x.fecha, desdeId, hastaId, nota: texto(x.nota, '', 500) };
+}
+
 // Lee los presupuestos de una copia: solo categoría de texto y límite mayor que 0 (sin repetir).
 function leerPresupuestos(valor: unknown): Presupuesto[] {
   // Si no es una lista, ninguno.
@@ -548,6 +569,9 @@ export function leerCopiaSinCifrar(texto: string): CopiaLeida {
   // Inversiones (las copias antiguas no traen ninguna).
   const posiciones = listaConIds(datos.posiciones) ? datos.posiciones.map((p) => limpiarPosicion(p, idsCuentas)).filter((p): p is Posicion => p !== null) : [];
 
+  // Transferencias (las copias antiguas no traen ninguna).
+  const transferencias = listaConIds(datos.transferencias) ? datos.transferencias.map((x) => limpiarTransferencia(x, idsCuentas)).filter((x): x is Transferencia => x !== null) : [];
+
   // Devolvemos los datos ya comprobados.
   return {
     datos: {
@@ -566,6 +590,7 @@ export function leerCopiaSinCifrar(texto: string): CopiaLeida {
       inicio: leerDiseno(datos.inicio), // Diseño de Inicio (si no venía, el de siempre).
       privadoAlAbrir: datos.privadoAlAbrir === true, // Modo privado al abrir.
       posiciones, // Inversiones de las carteras.
+      transferencias, // Transferencias entre cuentas.
       conflictos: [], // Las copias no guardan conflictos.
     },
     adjuntos, // Fotos de los tickets.

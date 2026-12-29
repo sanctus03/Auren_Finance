@@ -4,9 +4,9 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 
 **Úsala ya:** <https://sanctus03.github.io/Auren_Finance/> (cómo instalarla en el iPhone, [más abajo](#instalarla-en-el-iphone)). La web app **necesita una cuenta**, que se crea con una [invitación](#en-todos-tus-dispositivos); si ya tenías datos en el dispositivo, se conservan y se suben al crearla.
 
-> **Versión actual: 2.1** · 29 de diciembre de 2026 · **Tu cartera, a precio de mercado**
+> **Versión actual: 2.2** · 29 de diciembre de 2026 · **Transferencias entre tus cuentas**
 >
-> Las cuentas de inversión importan el PDF «X-Ray de Cartera» de MyInvestor o se rellenan a mano, y su valor se actualiza solo. [Todo lo que trae](https://github.com/sanctus03/Auren_Finance/releases/tag/v2.1) · [Todas las versiones](#versiones)
+> Pasa dinero de una cuenta a otra: se resta de la que envía y se suma en la que recibe, sin contar como gasto ni como ingreso. [Todo lo que trae](https://github.com/sanctus03/Auren_Finance/releases/tag/v2.2) · [Todas las versiones](#versiones)
 
 <table>
   <tr>
@@ -40,10 +40,16 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
     <td align="center"><img src="docs/capturas/personalizar-inicio.png" width="180" alt="Personalizar Inicio: un bloque levantado mientras se arrastra por sus tres rayas para cambiar el orden" /><br /><sub>Ordenar Inicio arrastrando</sub></td>
   </tr>
   <tr>
+    <td align="center"><img src="docs/capturas/transferencia.png" width="180" alt="Nueva transferencia de 250 € de la cuenta nómina a la de ahorro, con cómo quedarán los dos saldos" /><br /><sub>Transferencia entre cuentas</sub></td>
+    <td align="center"><img src="docs/capturas/cuenta-movimientos.png" width="180" alt="Cuenta de ahorro con el botón «Transferir a otra cuenta» debajo del saldo y su previsión" /><br /><sub>Transferir desde una cuenta</sub></td>
+    <td align="center"><img src="docs/capturas/traspasos.png" width="180" alt="Movimientos con el filtro «Traspasos»: solo las transferencias entre cuentas" /><br /><sub>Traspasos en Movimientos</sub></td>
+    <td></td>
+  </tr>
+  <tr>
     <td align="center"><img src="docs/capturas/entrar.png" width="180" alt="Pantalla para entrar con correo y contraseña o crear una cuenta" /><br /><sub>Entrar</sub></td>
     <td align="center"><img src="docs/capturas/sincronizacion.png" width="180" alt="Ajustes, apartado Sincronización: todo al día, la cuenta de ejemplo e «Invitar a alguien»" /><br /><sub>Sincronización e invitaciones</sub></td>
     <td align="center"><img src="docs/capturas/conflictos.png" width="180" alt="Cambios por revisar: el mismo gasto con un importe distinto en el ordenador y en el iPhone" /><br /><sub>Cambios por revisar</sub></td>
-    <td align="center"><img src="docs/capturas/novedades.png" width="180" alt="Hoja «Novedades de la 2.1» con lo que trae la actualización" /><br /><sub>Novedades</sub></td>
+    <td align="center"><img src="docs/capturas/novedades.png" width="180" alt="Hoja «Novedades de la 2.2» con lo que trae la actualización" /><br /><sub>Novedades</sub></td>
   </tr>
 </table>
 
@@ -77,12 +83,13 @@ Aplicación para **iPhone, Android y navegador** para controlar tus gastos mes a
 - **Modo privado**: el ojo de la cabecera, en todas las pantallas, cambia todas las cifras por «•••• €» (también en el asistente), para enseñar la app o usarla en público. La app recuerda cómo lo dejas y, si quieres, puede ocultarlas cada vez que vuelves a ella.
 - **Cuentas bancarias** (corriente, ahorro, inversión, efectivo...) con 36 colores. Dentro de cada cuenta, toca el IBAN para verlo completo.
 - **Cuentas remuneradas con TAE**: la app suma los intereses el día en que los paga tu banco: cada día (como Revolut), cada mes, cada 3 o 6 meses o una vez al año.
+- **Transferencias entre tus cuentas**: pasa dinero de una a otra y los dos saldos se actualizan solos. No cuentan como gasto ni como ingreso, y antes de guardar ves cómo quedarán las dos cuentas.
 - **Previsión a 3, 6 y 12 meses** de tus cuentas de inversión y remuneradas, con un **gráfico interactivo**: toca o arrastra el dedo para ver el valor de cada mes.
 - **IRPF**: actívalo en una cuenta y la previsión descuenta el impuesto sobre lo ganado (tramos del ahorro).
 
 ### Gastos e ingresos
 
-- **Apunta tus gastos e ingresos** por categorías desde el botón **+** (un solo menú para todo: gasto, ingreso, gasto fijo, ingreso mensual, extracto y cuenta), con un **calendario** que muestra qué días entró y salió dinero y, debajo, el historial del periodo con un **buscador** (por nota, categoría, cuenta o importe).
+- **Apunta tus gastos e ingresos** por categorías desde el botón **+** (un solo menú para todo: gasto, ingreso, transferencia, gasto fijo, ingreso mensual, extracto y cuenta), con un **calendario** que muestra qué días entró y salió dinero y, debajo, el historial del periodo con un **buscador** (por nota, categoría, cuenta o importe).
 - **Importa el extracto del banco en PDF**: sus movimientos se añaden solos a la cuenta, sin repetir lo que ya tenías ni contar como gasto los traspasos entre tus cuentas, y el saldo se pone al día (solo en la web app).
 - **Categorías propias** de gasto o de ingreso, con icono y color, al final de la pestaña *Movimientos*.
 - **Fotos de tickets y facturas**: hasta 3 por movimiento, reducidas, sin datos ocultos (como la ubicación) y **cifradas** como el resto de tus datos (en la web app).
@@ -132,12 +139,13 @@ Las actualizaciones llegan solas al abrir la app con conexión. Más detalles en
 
 ## Versiones
 
-La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "2.1.0"`; las que acaban en `.0` se muestran sin él: `2.1.0` → **2.1**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión.
+La versión se ve arriba y abajo del todo en **Ajustes**. Se guarda en `app.json` (`"version": "2.2.0"`; las que acaban en `.0` se muestran sin él: `2.2.0` → **2.2**). Solo sube con un paquete grande de cambios; los arreglos pequeños mantienen la versión.
 
 El registro completo de cambios de cada versión está en [`CHANGELOG.md`](CHANGELOG.md), y cada versión tiene su propia página en [Releases](https://github.com/sanctus03/Auren_Finance/releases) (con su etiqueta `vX.Y` y el enlace para comparar con la anterior).
 
 | Versión | Qué trajo |
 | --- | --- |
+| 2.2 | **Transferencias entre tus cuentas**: pasa dinero de una cuenta a otra (se resta de la que envía y se suma en la que recibe) desde el botón + o desde la propia cuenta, viendo antes cómo quedarán los dos saldos. No cuentan como gasto ni como ingreso; salen en Movimientos con su filtro y en las dos cuentas, se editan y eliminan, se sincronizan y van en la copia de seguridad. |
 | 2.1 | **Tu cartera, a precio de mercado**: las cuentas de inversión pueden importar el PDF «X-Ray de Cartera» de MyInvestor o anotar a mano fondos, ETF, acciones y cripto; su valor se actualiza solo (en la web app con sesión) y cuenta en el dinero total, la previsión y los objetivos, con la variación del último día, el reparto y la ganancia. Solo se envían ISIN, símbolos y moneda. |
 | 2.0 | **Tus datos, en todos tus dispositivos**: sincronización entre móvil y ordenador en la web app, con cuenta y contraseña y cifrada de extremo a extremo; funciona sin internet, los cambios a la vez se revisan sin perder nada y las fotos de los tickets también viajan. Cuentas solo con invitación y hoja de novedades tras cada actualización. Ajuste posterior: la lista de Movimientos va del más reciente al más antiguo y cada día sale una sola vez. |
 | 1.7.6 | **Nuevo diseño, más limpio y con profundidad real**: rediseño gráfico completo sin funciones nuevas. Fuera el destello que recorría cada tarjeta y todas las capas de brillo, halos, gemas y gel: tarjetas claras con sombras reales, cristal desenfocado solo en la barra de pestañas, la cabecera y las hojas, iconos en azulejos de color, cifras en letra redondeada y títulos grandes que se recogen al bajar. Gráfico circular 3D con luz y sombra realistas, gráfico de líneas como el de una app de bolsa, calendario más limpio, pantalla de bloqueo con teclado redondo y chat con burbujas. Todo lo que se toca responde igual (se hunde y vuelve con un muelle; las filas se iluminan). Cambiar de pestaña, un 23 % más rápido. Ajuste posterior: el ojo de las cifras, en todas las pantallas y con memoria. |

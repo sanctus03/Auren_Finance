@@ -62,8 +62,18 @@ Con `PERFILES=pin,libre,contrasena` (por defecto, los tres) se recorren solo alg
 
 `cartera.mjs` comprueba que un dispositivo que aún va en la 2.0 (sin inversiones) no hace perder la cartera al actualizarse. A y B están en la 2.0 con una cuenta de inversión; A se actualiza y añade dos inversiones; B las sincroniza aún en la 2.0 y se actualiza después. Comprueba que se ven, se editan y se borran en los dos y que la cuenta vale lo mismo. Tarda alrededor de un minuto. Los precios son falsos (la función `precios` no hace falta).
 
-Usa las mismas dos exportaciones que `actualizacion.mjs` (la 2.0, exportada también contra el Supabase local):
+Usa las mismas dos exportaciones que `actualizacion.mjs`, pero la vieja tiene que ser la 2.0 (`git worktree add /tmp/auren-2.0 78c2786`, exportada también contra el Supabase local, y `DIST_VIEJA=/tmp/auren-2.0/dist`):
 
 ```bash
 DIST_VIEJA=/tmp/auren-vieja/dist DIST_NUEVA=/tmp/dist-nueva BD_LOCAL=postgresql://postgres:postgres@127.0.0.1:54322/postgres node pruebas/cartera.mjs
+```
+
+# Transferencias entre la 2.1 y la 2.2
+
+`transferencias.mjs` comprueba que mover dinero entre cuentas cuadra en dos dispositivos aunque uno vaya atrasado. A y B están en la 2.1 (sin transferencias) con dos cuentas; A se actualiza y transfiere, B sigue un rato en la 2.1 (apunta un gasto) y se actualiza después. Recorre crear, editar, intercambiar, transferir desde una cuenta, sin conexión en los dos, borrar una transferencia y borrar una cuenta, mirando en cada paso los saldos. Tarda un par de minutos.
+
+La vieja tiene que ser la 2.1 (lo publicado antes de la 2.2) y las dos se exportan contra el Supabase local, como en `actualizacion.mjs`:
+
+```bash
+DIST_VIEJA=/tmp/auren-vieja/dist DIST_NUEVA=/tmp/dist-nueva BD_LOCAL=postgresql://postgres:postgres@127.0.0.1:54322/postgres node pruebas/transferencias.mjs
 ```

@@ -60,6 +60,8 @@ Desde la **1.7 (formato 4)** dentro de `datos` van también los **objetivos de a
 
 Desde la **2.1 (formato 5)** `datos` lleva también las **posiciones** de las carteras de inversión (los precios de mercado no). Al leerlas, una inversión sin valor o sin fecha, o de una cuenta que no está en la copia, se descarta; un ISIN o un símbolo mal formado se quita. Una versión anterior de la app pide actualizar antes de recuperar una copia de formato 5.
 
+Desde la **2.2 (formato 6)** `datos` lleva también las **transferencias** entre cuentas. Al leerlas, una sin importe mayor que 0 o sin fecha válida se descarta; un lado cuya cuenta no está en la copia queda vacío, y si quedan los dos vacíos o iguales se descarta. Las copias anteriores no traen ninguna.
+
 Las copias de los formatos 1 y 2 (sin cifrar) se siguen pudiendo recuperar.
 
 La marca `"app": "cuentas-claras"` viene del primer nombre de la app y no se cambia: así la app reconoce todas las copias, también las antiguas.

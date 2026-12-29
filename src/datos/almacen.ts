@@ -50,6 +50,9 @@ import { crearMovimientoDeRecurrente, movimientosDeRecurrente } from '@/features
 import type { Recurrente } from '@/features/plan-mensual/tipos';
 // Diseño de Inicio (qué bloques se ven y en qué orden) y su valor de siempre.
 import { DISENO_INICIAL, type DisenoInicio } from '@/features/inicio/diseno';
+// Transferencias entre cuentas: tipo y cálculos.
+import { aplicarTransferenciaACuentas, sinCuentas } from '@/features/transferencias/calculos';
+import type { Transferencia } from '@/features/transferencias/tipos';
 // Tipo Objetivo (metas de ahorro).
 import type { Objetivo } from '@/features/objetivos/tipos';
 // Presupuestos por categoría: tipo y función que pone o quita un límite.
@@ -97,6 +100,8 @@ export interface DatosGuardados {
   privadoAlAbrir: boolean; // Si es true, la app se abre con las cifras ocultas (modo privado).
   // ----- Cartera de inversión (2.1) -----
   posiciones: Posicion[]; // Inversiones (fondos, acciones...) de las cuentas de inversión.
+  // ----- Transferencias entre cuentas (2.2) -----
+  transferencias: Transferencia[]; // Dinero que pasa de una cuenta a otra (ni gasto ni ingreso).
   // ----- Sincronización -----
   conflictos: Conflicto[]; // Cambios dobles pendientes de que el usuario elija (no van en las copias de seguridad).
 }
@@ -148,6 +153,8 @@ interface Acciones {
   aplicarPrecios: (nuevos: PrecioMercado[]) => void; // Guarda los precios recién consultados.
   cambiarModoPrivado: (privado: boolean) => void; // Oculta o muestra las cifras ahora mismo.
   cambiarPrivadoAlAbrir: (privado: boolean) => void; // Elige si la app se abre con las cifras ocultas.
+  guardarTransferencia: (transferencia: Transferencia) => void; // Crea o actualiza una transferencia (y mueve el dinero).
+  eliminarTransferencia: (id: string) => void; // Borra una transferencia y devuelve el dinero.
   cargarDatosEjemplo: () => void; // Rellena la app con datos de prueba.
   restaurarDatos: (datos: DatosGuardados) => void; // Sustituye todo por los datos de una copia de seguridad.
   borrarTodo: () => void; // Elimina todos los datos.
@@ -178,6 +185,7 @@ export const DATOS_INICIALES: DatosGuardados = {
   inicio: DISENO_INICIAL, // Inicio con todos sus bloques en el orden de siempre.
   privadoAlAbrir: false, // La app se abre con las cifras a la vista.
   posiciones: [], // Sin inversiones.
+  transferencias: [], // Sin transferencias.
   conflictos: [], // Sin conflictos por revisar.
 };
 
@@ -245,6 +253,8 @@ export const useAlmacen = create<EstadoApp>()(
           cuentas: estado.cuentas.filter((cuenta) => cuenta.id !== id),
           // Su cartera de inversión desaparece con ella.
           posiciones: estado.posiciones.filter((p) => p.cuentaId !== id),
+          // En sus transferencias ese lado queda vacío; la otra cuenta conserva su saldo.
+          transferencias: sinCuentas(estado.transferencias, (cuentaId) => cuentaId !== id),
           // Desvinculamos los movimientos que apuntaban a esa cuenta.
           movimientos: estado.movimientos.map((m) => (m.cuentaId === id ? { ...m, cuentaId: null } : m)),
           // Desvinculamos los ingresos mensuales y gastos fijos que la usaban.
@@ -310,6 +320,35 @@ export const useAlmacen = create<EstadoApp>()(
           return {
             cuentas: aplicarMovimientoACuentas(estado.cuentas, movimiento, -1), // Saldo corregido.
             movimientos: estado.movimientos.filter((m) => m.id !== id), // Lista sin él.
+          };
+        }),
+
+      // ----- TRANSFERENCIAS ENTRE CUENTAS -----
+      // Guarda una transferencia: deshace el efecto que tuviera y aplica el nuevo.
+      guardarTransferencia: (transferencia) =>
+        set((estado) => {
+          // ¿Ya existía? (es una edición).
+          const anterior = estado.transferencias.find((x) => x.id === transferencia.id);
+          // Cuentas sin el efecto antiguo.
+          const sinAnterior = anterior ? aplicarTransferenciaACuentas(estado.cuentas, anterior, -1) : estado.cuentas;
+          // Guardamos la transferencia y las cuentas con el efecto nuevo.
+          return {
+            cuentas: aplicarTransferenciaACuentas(sinAnterior, transferencia, 1), // Saldos al día.
+            transferencias: reemplazarOAnadir(estado.transferencias, transferencia), // Lista al día.
+          };
+        }),
+
+      // Borra una transferencia y devuelve el dinero a las dos cuentas.
+      eliminarTransferencia: (id) =>
+        set((estado) => {
+          // Buscamos la que se borra.
+          const transferencia = estado.transferencias.find((x) => x.id === id);
+          // Si no existe, no hacemos nada.
+          if (!transferencia) return {};
+          // Deshacemos su efecto y la quitamos.
+          return {
+            cuentas: aplicarTransferenciaACuentas(estado.cuentas, transferencia, -1), // Saldos corregidos.
+            transferencias: estado.transferencias.filter((x) => x.id !== id), // Lista sin ella.
           };
         }),
 
@@ -557,6 +596,7 @@ export const useAlmacen = create<EstadoApp>()(
         inicio: estado.inicio, // Diseño de Inicio.
         privadoAlAbrir: estado.privadoAlAbrir, // Modo privado al abrir.
         posiciones: estado.posiciones, // Inversiones.
+        transferencias: estado.transferencias, // Transferencias entre cuentas.
         // Los precios se guardan solo en este dispositivo (ni copia de seguridad ni sincronización).
         precios: estado.precios, // Últimos precios de mercado.
         // El ojo es un ajuste de este dispositivo: se guarda, pero no está en DatosGuardados ni en DATOS_INICIALES

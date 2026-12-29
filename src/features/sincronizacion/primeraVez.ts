@@ -13,7 +13,9 @@ import { codigoDe, mismoCodigo, mismoNombreInforme } from '@/features/cartera/mi
 // Fusión sin base.
 import { fusionar } from './fusion';
 // Conversiones.
-import { aDatos, aRegistros, centimos, claveDe, iguales, normalizar, type RegistroLocal } from './registros';
+import { aDatos, aRegistros, claveDe, iguales, normalizar, type RegistroLocal } from './registros';
+// Importes en céntimos.
+import { centimos } from '@/features/cuentas/efectos';
 // Tipos.
 import type { Clave, Conflicto, Datos, DatosSincronizables, TipoRegistro } from './tipos';
 
@@ -69,10 +71,11 @@ const PARECIDOS: Partial<Record<TipoRegistro, ((a: Datos, b: Datos) => boolean) 
   posicion: MISMA_POSICION, // Inversiones.
   objetivo: (a, b) => plano(a.nombre) === plano(b.nombre) && centimos(a.meta as number) === centimos(b.meta as number), // Objetivos.
   movimiento: (a, b) => a.tipo === b.tipo && a.fecha === b.fecha && centimos(a.importe as number) === centimos(b.importe as number) && a.cuentaId === b.cuentaId && plano(a.nota) === plano(b.nota), // Movimientos.
+  transferencia: (a, b) => a.fecha === b.fecha && centimos(a.importe as number) === centimos(b.importe as number) && a.desdeId === b.desdeId && a.hastaId === b.hastaId && plano(a.nota) === plano(b.nota), // Transferencias.
 };
 
 // Orden en el que se emparejan (primero lo que otros usan).
-const TIPOS: TipoRegistro[] = ['cuenta', 'categoria', 'recurrente', 'movimiento', 'objetivo', 'posicion', 'presupuesto', 'ignorada', 'ajuste', 'conflicto'];
+const TIPOS: TipoRegistro[] = ['cuenta', 'categoria', 'recurrente', 'movimiento', 'transferencia', 'objetivo', 'posicion', 'presupuesto', 'ignorada', 'ajuste', 'conflicto'];
 
 // Compara los datos de aquí con los de la nube y los une.
 export function compararConNube(locales: DatosSincronizables, nube: DatosSincronizables, opciones: OpcionesComparar = {}): Comparacion {
@@ -103,6 +106,8 @@ export function compararConNube(locales: DatosSincronizables, nube: DatosSincron
     const datos: Datos = { ...(r.datos as Datos) };
     // Cuenta.
     if (datos.cuentaId) datos.cuentaId = traducir('cuenta', datos.cuentaId);
+    // Cuentas de una transferencia.
+    for (const lado of ['desdeId', 'hastaId']) if (datos[lado]) datos[lado] = traducir('cuenta', datos[lado]);
     // Fijo.
     if (datos.recurrenteId) datos.recurrenteId = traducir('recurrente', datos.recurrenteId);
     // Categoría.

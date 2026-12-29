@@ -12,7 +12,7 @@
 //   2. ¿CÓMO QUEDA EL SALDO?
 //      - Si el extracto trae el saldo final, la cuenta pasa a tener ese saldo
 //        (lo que dice el banco) más lo que hayas apuntado en la app después de
-//        la última fecha del extracto.
+//        la última fecha del extracto (también las transferencias).
 //      - Si no lo trae, al saldo se le suman los ingresos y se le restan los
 //        gastos añadidos.
 //      - Si el extracto es antiguo (de hace más de 45 días o anterior al último
@@ -22,12 +22,14 @@
 
 // Redondeo a céntimos.
 import { redondear } from '@/compartido/formato';
-// Efecto de un movimiento sobre el saldo de su cuenta.
-import { aplicarMovimientoACuentas } from '@/features/cuentas/calculos';
+// Cuánto cambia el saldo de cada cuenta.
+import { efectosPorCuenta } from '@/features/cuentas/efectos';
 // Tipo Cuenta.
 import type { Cuenta } from '@/features/cuentas/tipos';
 // Tipo Movimiento.
 import type { Movimiento } from '@/features/movimientos/tipos';
+// Tipo de las transferencias.
+import type { Transferencia } from '@/features/transferencias/tipos';
 // IBAN: búsqueda en un texto y últimas cifras.
 import { buscarIban, finalIban, type IbanEncontrado } from '@/features/cuentas/iban';
 // Normalización de textos.
@@ -93,6 +95,7 @@ export function saldoTrasImportar(
   nuevos: Movimiento[], // Movimientos que se añaden.
   existentes: Movimiento[], // Movimientos que ya había en la app.
   hoy: string, // Fecha de hoy ('AAAA-MM-DD').
+  transferencias: Transferencia[] = [], // Transferencias entre cuentas ya apuntadas.
 ): { saldo: number; motivo: MotivoSaldo } {
   // ¿El extracto es antiguo? (más de 45 días, o anterior al último importado en esta cuenta).
   const antiguo =
@@ -101,14 +104,13 @@ export function saldoTrasImportar(
   if (antiguo) return { saldo: cuenta.saldo, motivo: 'antiguo' };
   // Si trae saldo final: el del banco más lo apuntado en la app después del extracto.
   if (saldoFinal !== null && hasta !== null) {
-    // Partimos de la cuenta con el saldo del banco.
-    const inicial: Cuenta[] = [{ ...cuenta, saldo: saldoFinal }];
-    // Aplicamos los movimientos de esta cuenta posteriores al extracto.
-    const final = existentes
-      .filter((m) => m.cuentaId === cuenta.id && m.fecha > hasta) // De esta cuenta y posteriores.
-      .reduce((lista, m) => aplicarMovimientoACuentas(lista, m, 1), inicial); // Uno a uno.
-    // Saldo resultante.
-    return { saldo: redondear(final[0].saldo), motivo: 'extracto' };
+    // Lo que cambian los movimientos y las transferencias posteriores al extracto.
+    const efectos = efectosPorCuenta(
+      existentes.filter((m) => m.fecha > hasta), // Movimientos posteriores.
+      transferencias.filter((x) => x.fecha > hasta), // Transferencias posteriores.
+    );
+    // El saldo del banco más lo de esta cuenta.
+    return { saldo: redondear(saldoFinal + (efectos.get(cuenta.id) ?? 0) / 100), motivo: 'extracto' };
   }
   // Si no trae saldo final: sumamos ingresos y restamos gastos de lo añadido.
   const cambio = nuevos

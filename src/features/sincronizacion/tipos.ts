@@ -13,6 +13,7 @@ export type TipoRegistro =
   | 'recurrente' // Un ingreso mensual o gasto fijo.
   | 'objetivo' // Un objetivo de ahorro.
   | 'posicion' // Una inversión de la cartera de una cuenta.
+  | 'transferencia' // Dinero que pasa de una cuenta a otra.
   | 'categoria' // Una categoría creada por el usuario.
   | 'presupuesto' // El límite al mes de una categoría.
   | 'ignorada' // Una suscripción detectada que se ha descartado.
@@ -133,6 +134,7 @@ export type DatosSincronizables = Pick<
   | 'recurrentes'
   | 'objetivos'
   | 'posiciones'
+  | 'transferencias'
   | 'categoriasPropias'
   | 'presupuestos'
   | 'suscripcionesIgnoradas'

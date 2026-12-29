@@ -38,7 +38,7 @@ export const MOVIMIENTOS = conTema('movimientos', [
     id: 'boton-mas',
     preguntas: ['¿Qué hace el botón +?', '¿Dónde se añade algo?', 'Añadir cosas a la app', '¿Qué puedo apuntar?', 'El botón redondo verde', 'Crear algo nuevo'],
     claves: ['boton', 'mas', 'anadir', 'crear', 'nuevo'],
-    respuesta: 'El botón redondo **+** (abajo a la derecha en **Movimientos** y **Plan**, y «Más» en **Inicio**) abre el menú **¿Qué quieres apuntar?** con todo lo que se puede crear:\n• **Gasto** o **Ingreso** sueltos.\n• **Gasto fijo** o **Ingreso mensual** (se repiten cada mes, en Plan).\n• **Extracto del banco** (importar un PDF).\n• **Cuenta** nueva.',
+    respuesta: 'El botón redondo **+** (abajo a la derecha en **Movimientos** y **Plan**, y «Más» en **Inicio**) abre el menú **¿Qué quieres apuntar?** con todo lo que se puede crear:\n• **Gasto** o **Ingreso** sueltos.\n• **Transferencia** entre tus cuentas.\n• **Gasto fijo** o **Ingreso mensual** (se repiten cada mes, en Plan).\n• **Extracto del banco** (importar un PDF).\n• **Cuenta** nueva.',
     relacionadas: ['gasto-apuntar', 'ingreso-extra', 'extracto-importar'],
   },
   // Editar o borrar un movimiento.

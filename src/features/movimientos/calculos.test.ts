@@ -2,11 +2,11 @@
 // PRUEBAS DE LOS CÁLCULOS DE MOVIMIENTOS
 // -----------------------------------------------------------------------------
 // Comprueban que los gastos se reparten bien entre las categorías del gráfico
-// de quesitos.
+// de quesitos, el calendario, el buscador y los días de la lista.
 // =============================================================================
 
 // Funciones a probar.
-import { casillasCalendario, coincideBusqueda, ID_OTRAS, quesitosPorCategoria, textoComparable, totalesPorCategoria, totalesPorDia } from './calculos';
+import { agruparPorDia, casillasCalendario, coincideBusqueda, ID_OTRAS, quesitosPorCategoria, textoComparable, totalesPorCategoria, totalesPorDia } from './calculos';
 // Tipo de los movimientos.
 import type { Movimiento } from './tipos';
 
@@ -126,5 +126,32 @@ describe('buscador de movimientos', () => {
     expect(coincideBusqueda(m, 'cena pedro', 'Restaurantes', 'Nómina')).toBe(false);
     // Sin nada escrito: coincide todo.
     expect(coincideBusqueda(m, '   ', 'Restaurantes', '')).toBe(true);
+  });
+});
+
+// Pruebas de los días de la lista.
+describe('agruparPorDia', () => {
+  // Una transferencia de prueba en la fecha indicada.
+  const transferencia = (id: string, fecha: string) => ({ id, importe: 100, fecha, desdeId: 'a', hastaId: 'b', nota: '' });
+
+  // Las transferencias salen en su día, en orden, y no cuentan en el balance.
+  test('mezcla las transferencias sin contarlas en el balance', () => {
+    // Un gasto el día 1 y transferencias el día 1 y el día 3.
+    const grupos = agruparPorDia([gasto('ocio', 10)], [transferencia('t1', '2026-12-03'), transferencia('t2', '2026-12-01')]);
+    // El día con solo una transferencia también sale, y va primero.
+    expect(grupos.map((g) => [g.fecha, g.movimientos.length, g.transferencias.length, g.balance])).toEqual([
+      ['2026-12-03', 0, 1, 0],
+      ['2026-12-01', 1, 1, -10],
+    ]);
+  });
+
+  // Sin transferencias funciona como siempre.
+  test('sin transferencias agrupa solo los movimientos', () => {
+    // Dos gastos del mismo día.
+    const grupos = agruparPorDia([gasto('ocio', 10), gasto('ropa', 5)]);
+    // Un solo día, sin transferencias.
+    expect(grupos).toHaveLength(1);
+    expect(grupos[0].transferencias).toEqual([]);
+    expect(grupos[0].balance).toBe(-15);
   });
 });

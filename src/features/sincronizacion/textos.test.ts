@@ -39,6 +39,7 @@ describe('textos de los conflictos', () => {
   const contexto = {
     cuentas: [{ id: 'c1', nombre: 'Nómina', banco: '', tipo: 'corriente' as const, saldo: 100, color: '#000' }],
     movimientos: [{ id: 'm9', tipo: 'gasto' as const, importe: 20, fecha: '2026-12-01', categoriaId: 'ocio', cuentaId: 'c1', nota: '', recurrenteId: null }],
+    transferencias: [] as { id: string; importe: number; fecha: string; desdeId: string | null; hastaId: string | null; nota: string }[],
     moneda: 'EUR' as const,
   };
 
@@ -144,5 +145,52 @@ describe('identificadores de lo que la app crea sola', () => {
     // Volver a marcar diciembre crea otro.
     useAlmacen.getState().marcarRecurrente('r1', '2026-12', true);
     expect(useAlmacen.getState().movimientos).toHaveLength(2);
+  });
+});
+
+// Conflictos de transferencias entre cuentas.
+describe('textos de las transferencias', () => {
+  // Dos cuentas y una transferencia de 30 de la primera a la segunda.
+  const contexto = {
+    cuentas: [{ id: 'c1', nombre: 'Nómina', banco: '', tipo: 'corriente' as const, saldo: 70, color: '#000' }, { id: 'c2', nombre: 'Ahorro', banco: '', tipo: 'ahorro' as const, saldo: 30, color: '#000' }],
+    movimientos: [],
+    transferencias: [{ id: 't1', importe: 30, fecha: '2026-12-01', desdeId: 'c1', hastaId: 'c2', nota: '' }],
+    moneda: 'EUR' as const,
+  };
+  // Versión de la transferencia.
+  const datos = { importe: 30, fecha: '2026-12-01', desdeId: 'c1', hastaId: 'c2', nota: '' };
+
+  // Título y campos.
+  it('las nombra con la nota o con las dos cuentas y enseña «Desde» y «Hacia»', () => {
+    // Cambio doble de las cuentas.
+    const conflicto: Conflicto = {
+      id: 'x', clase: 'edicion', tipo: 'transferencia', registroId: 't1', campos: ['desdeId', 'hastaId'], fecha: '2026-12-02T10:00:00Z',
+      aplicada: { dispositivo: 'iPhone', datos },
+      descartada: { dispositivo: 'iPad', datos: { ...datos, desdeId: 'c2', hastaId: null } },
+    };
+    // En palabras.
+    const palabras = describirConflicto(conflicto, contexto);
+    // Sin nota: de dónde a dónde.
+    expect(palabras.titulo).toBe('Transferencia «Nómina → Ahorro»');
+    // Las cuentas por su nombre.
+    expect(palabras.aplicada.lineas).toEqual(['Desde: Nómina', 'Hacia: Ahorro']);
+    expect(palabras.descartada.lineas).toEqual(['Desde: Ahorro', 'Hacia: Sin cuenta']);
+    // Con nota, la nota.
+    expect(describirConflicto({ ...conflicto, aplicada: { dispositivo: 'iPhone', datos: { ...datos, nota: 'Hucha' } } }, contexto).titulo).toBe('Transferencia «Hucha»');
+  });
+
+  // Saldo y recuento.
+  it('cuenta las transferencias en el saldo que enseña y en el resumen de borrados', () => {
+    // Cuenta borrada contra editada.
+    const conflicto: Conflicto = {
+      id: 'y', clase: 'borrado', tipo: 'cuenta', registroId: 'c2', campos: [], fecha: '2026-12-02T10:00:00Z',
+      aplicada: { dispositivo: 'iPhone', datos: null },
+      descartada: { dispositivo: 'iPad', datos: { nombre: 'Ahorro', saldoInicial: 120 } },
+    };
+    // 120 + 30 que llegaron.
+    expect(describirConflicto(conflicto, contexto).descartada.lineas.join('|')).toMatch(/Saldo: 150,00/);
+    // Singular y plural.
+    expect(resumenBorrado(1, { transferencia: 1 })).toBe('1 transferencia');
+    expect(resumenBorrado(3, { transferencia: 3 })).toBe('3 transferencias');
   });
 });
